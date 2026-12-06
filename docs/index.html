@@ -3,62 +3,178 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>讀欣樹（DuXinShu Reader）— 純淨無廣告的直橫排電子書與漫畫閱讀器</title>
+  <title>讀欣樹電子書閱讀器（DuXinShu Reader）— 繁中直橫排與電子紙閱讀軟體官方網站</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; line-height: 1.75; color: #1F2D24; background: linear-gradient(180deg, #EEF5F0 0%, #F8FAF8 100%); margin: 0; padding: 36px 16px; }
-    .container { max-width: 840px; margin: 0 auto; background: #FFFFFF; border-radius: 20px; padding: 40px 30px; box-shadow: 0 10px 32px rgba(20, 45, 30, 0.08); border: 1px solid #DCE6DE; }
+    .container { max-width: 860px; margin: 0 auto; background: #FFFFFF; border-radius: 20px; padding: 40px 30px; box-shadow: 0 10px 32px rgba(20, 45, 30, 0.08); border: 1px solid #DCE6DE; }
     .badge { display: inline-block; background: #E4F1EA; color: #1D5B3E; padding: 4px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; margin-bottom: 12px; }
-    h1 { color: #194730; margin: 0 0 10px 0; font-size: 2rem; }
-    .subtitle { font-size: 1.05rem; color: #4A5E51; margin-bottom: 26px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 24px 0; }
+    h1 { color: #194730; margin: 0 0 10px 0; font-size: 1.95rem; }
+    .subtitle { font-size: 1.04rem; color: #4A5E51; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 22px 0; }
     .feature { background: #F7FAF8; border: 1px solid #E3ECE5; border-radius: 14px; padding: 16px; }
     .feature h3 { margin: 0 0 6px 0; font-size: 1.02rem; color: #21543B; }
     .feature p { margin: 0; font-size: 0.9rem; color: #44564B; }
-    h2 { color: #265C42; margin-top: 30px; font-size: 1.2rem; border-bottom: 1px solid #E5EDE7; padding-bottom: 6px; }
-    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
-    .btn { display: inline-block; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.94rem; }
+    h2 { color: #265C42; margin-top: 34px; font-size: 1.25rem; border-bottom: 1px solid #E5EDE7; padding-bottom: 8px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 18px; }
+    .plan-card { border-radius: 16px; padding: 22px; border: 1px solid #DCE6DE; background: #FAFCFA; display: flex; flex-direction: column; justify-content: space-between; }
+    .plan-card.pro { border: 2px solid #1E5E3F; background: #F3F9F5; position: relative; }
+    .plan-tag { display: inline-block; background: #1E5E3F; color: #FFFFFF; font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; align-self: flex-start; }
+    .plan-title { font-size: 1.15rem; font-weight: 700; color: #194730; margin: 0 0 6px 0; }
+    .plan-price { font-size: 1.75rem; font-weight: 800; color: #194730; margin: 6px 0 4px 0; }
+    .plan-price span { font-size: 0.9rem; font-weight: 500; color: #4A5E51; }
+    .plan-list { padding-left: 20px; margin: 12px 0 18px 0; font-size: 0.92rem; color: #2F3E35; }
+    .plan-list li { margin-bottom: 6px; }
+    .order-box { margin-top: 18px; background: #FFFFFF; border: 1px solid #CDE0D4; border-radius: 14px; padding: 20px; }
+    .order-box h3 { margin: 0 0 10px 0; font-size: 1.06rem; color: #194730; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .form-field label { display: block; font-size: 0.86rem; font-weight: 600; color: #2F3E35; margin-bottom: 4px; }
+    .form-field input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #C5D6CC; border-radius: 8px; font-size: 0.95rem; }
+    .consent-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.86rem; color: #3E5045; margin: 10px 0 14px 0; }
+    .consent-row input { margin-top: 4px; }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.94rem; cursor: pointer; border: none; text-align: center; }
     .btn-primary { background: #1E5E3F; color: #FFFFFF; }
+    .btn-primary:hover { background: #174931; }
     .btn-outline { background: #F2F7F4; color: #1E5E3F; border: 1px solid #C8DDD1; }
-    .footer { margin-top: 34px; padding-top: 18px; border-top: 1px solid #E5EDE7; font-size: 0.88rem; color: #5F7266; }
+    .policy-list { padding-left: 20px; font-size: 0.92rem; color: #34463B; }
+    .policy-list li { margin-bottom: 8px; }
+    .msg-box { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #EDF7F1; border: 1px solid #B7DAC5; color: #1A4D33; font-size: 0.9rem; }
+    .footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid #E5EDE7; font-size: 0.88rem; color: #5F7266; }
     a { color: #1D6A46; }
+    code { background: #EEF4F0; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
   </style>
 </head>
 <body>
   <div class="container">
-    <span class="badge">Android 電子書閱讀器 · 零廣告 · 本機優先</span>
-    <h1>讀欣樹（DuXinShu Reader）</h1>
-    <p class="subtitle">專為繁體中文直橫排閱讀、漫畫雙頁智慧裁切與開放式電子紙（E-Ink）閱讀器打造的純淨本地電子書閱讀應用程式。</p>
+    <span class="badge">Android 電子書閱讀軟體 · 零廣告 · 本機優先</span>
+    <h1>讀欣樹電子書閱讀器（DuXinShu Reader）</h1>
+    <p class="subtitle">專為繁體中文直橫排精細排版、漫畫智慧裁切、自由筆記工坊與開放式電子紙（E-Ink）閱讀器打造的純淨本地電子書閱讀應用程式。</p>
 
     <div class="grid">
       <div class="feature">
         <h3>📖 全格式與直橫排精排</h3>
-        <p>支援 EPUB、TXT、PDF、MOBI、AZW3、CBZ，內建一鍵直橫排切換、繁簡轉換與標點避頭尾排版。</p>
+        <p>支援 EPUB、TXT、PDF、MOBI、AZW3、CBZ，內建一鍵直橫排切換、繁簡轉換、自訂字型與標點避頭尾排版。</p>
       </div>
       <div class="feature">
-        <h3>🖼️ 漫畫雙頁轉單頁 ＆ E-Ink</h3>
-        <p>支援漫畫跨頁自動切單頁、全面自選左右翻頁方向、九宮格觸控自訂與電子紙高對比無殘影模式。</p>
+        <h3>🖼️ 漫畫裁切、PDF 批註 ＆ E-Ink</h3>
+        <p>支援漫畫雙頁智慧切單頁、PDF 壓感手寫批註與筆跡匯出、九宮格觸控自訂及電子紙高對比無殘影模式。</p>
       </div>
       <div class="feature">
-        <h3>☁️ 個人 Google Drive 同步</h3>
-        <p>採用最小必要 <code>drive.file</code> 權限直連您個人的 Google 雲端硬碟，安全同步閱讀進度、系列套書與重點筆記。</p>
+        <h3>📓 自由筆記工坊與邊讀邊寫</h3>
+        <p>整合打字排版、雙向連結、離線手寫選字、原跡繪圖畫布、音筆同步錄音與閱讀器同螢幕雙開筆記。</p>
       </div>
       <div class="feature">
-        <h3>🌱 閱讀年輪與林間夥伴</h3>
-        <p>記錄每日閱讀時光，搭配不干擾閱讀的溫馨書屋養成，全程零廣告、無外部追蹤伺服器。</p>
+        <h3>☁️ 四大雲端跨裝置同步</h3>
+        <p>支援 Google Drive、Dropbox、OneDrive 與 WebDAV 個人雲端空間，安全同步閱讀進度、系列套書與重點筆記。</p>
       </div>
     </div>
 
-    <h2>隱私保護與官方政策文件（Official Policies）</h2>
-    <p>《讀欣樹》（Google Play 套件代號：<code>com.duxinshu.app</code>）嚴格遵循本機優先（Local-First）原則，開發者不收集任何個人資料或閱讀內容。詳情請參閱以下公開文件：</p>
+    <h2 id="pricing">軟體版本規格與買斷授權方案（Pricing &amp; Plans）</h2>
+    <p style="font-size:0.93rem; color:#44564B;">《讀欣樹》為純客戶端閱讀器工具軟體（不販售任何電子書內容檔案）。我們提供全功能免費體驗額度，建議您先免費下載安裝，確認閱讀器裝置相容與功能合用後再購買終身買斷授權：</p>
+
+    <div class="pricing-grid">
+      <div class="plan-card">
+        <div>
+          <h3 class="plan-title">🌱 免費體驗版（Free Trial）</h3>
+          <div class="plan-price">NT$ 0 <span>／ 免費下載體驗</span></div>
+          <ul class="plan-list">
+            <li>免費體驗 <strong>5 本個人藏書額度</strong>（單本上限 60 萬字／400 頁）</li>
+            <li>直橫排切換、電子紙無殘影模式、自由筆記工坊完整開放試用</li>
+            <li>全程零廣告、不綁定信用卡、無試用期限壓力</li>
+            <li>支援 Android 8.0 以上之手機、平板與開放式電子紙閱讀器</li>
+          </ul>
+        </div>
+        <a class="btn btn-outline" href="https://github.com/c091746/duxinshu-releases/releases/latest/download/DuXinShu-EInk-latest.apk">📥 免費下載電子紙閱讀器專用版 APK</a>
+      </div>
+
+      <div class="plan-card pro">
+        <div>
+          <span class="plan-tag">單次買斷 · 終身有效 · 免訂閱</span>
+          <h3 class="plan-title">🌳 讀欣樹・終身完整買斷版授權</h3>
+          <div class="plan-price">NT$ 60 <span>（新台幣陸拾元整 ／ 一次付費永久解鎖）</span></div>
+          <ul class="plan-list">
+            <li>永久解除 5 本藏書與單本字數／頁數上限，支援無限本數書櫃</li>
+            <li>完整啟用 Google Drive / Dropbox / OneDrive / WebDAV 跨機同步</li>
+            <li>完整啟用 PDF 手寫批註匯出、自訂字型匯入與 Wi-Fi／OPDS 傳書</li>
+            <li>解鎖全階段林間閱讀夥伴養成上限，未來功能更新免費享有</li>
+          </ul>
+        </div>
+        <a class="btn btn-primary" href="#buy-license">🔑 購買電子紙離線啟用碼（NT$ 60）</a>
+      </div>
+    </div>
+
+    <div class="order-box" id="buy-license">
+      <h3>🛒 無內建商店之電子紙閱讀器：購買「終身完整買斷版離線啟用碼」（NT$ 60）</h3>
+      <p style="font-size:0.9rem; color:#44564B; margin-top:0;">
+        • <strong>有 Google Play 商店之手機／平板用戶</strong>：請直接透過 Google Play 商店下載《讀欣樹》（<code>com.duxinshu.app</code>）並於 App 內單次買斷。<br />
+        • <strong>無內建 Google Play 商店之電子紙閱讀器用戶</strong>（如封閉／半開放式墨水屏閱讀器）：請先免費下載上方電子紙專用版 APK 安裝體驗，開啟 App「雲林設定 → 升級完整買斷版」查看本機專屬 <strong>8 碼裝置識別碼</strong>（例如 <code>K7M9-P4X2</code>），於下方填寫購買：
+      </p>
+      <form id="licenseOrderForm" onsubmit="return handleLicenseOrder(event)">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="deviceCode">閱讀器 8 碼裝置識別碼 *</label>
+            <input type="text" id="deviceCode" name="deviceCode" placeholder="例如：K7M9-P4X2" maxlength="9" required />
+          </div>
+          <div class="form-field">
+            <label for="buyerEmail">接收啟用碼與付款通知之 Email *</label>
+            <input type="email" id="buyerEmail" name="buyerEmail" placeholder="name@example.com" required />
+          </div>
+        </div>
+        <label class="consent-row">
+          <input type="checkbox" id="agreeTerms" required />
+          <span>我已先免費下載測試確認閱讀器裝置相容，了解本商品為「非以有形媒介提供之數位軟體授權碼（單次買斷售價 NT$ 60，無實體商品寄送）」，並已詳閱且同意下方《數位商品交付與退換貨政策》及《服務條款》。</span>
+        </label>
+        <button type="submit" class="btn btn-primary">前往付款購買啟用碼（NT$ 60）</button>
+      </form>
+      <div id="orderMessage" class="msg-box"></div>
+    </div>
+
+    <h2 id="delivery-refund">數位商品交付方式與退換貨／退款政策（Delivery &amp; Refund Policy）</h2>
+    <ul class="policy-list">
+      <li><strong>商品性質與交付方式（免運費、無實體寄送）</strong>：本店販售之項目為《讀欣樹電子書閱讀器》軟體功能解鎖之「數位離線啟用授權碼（<code>DXS1-...</code>）」，純屬非實體數位軟體授權服務，無實體光碟或包裝寄送。線上付款完成後，系統即自動簽發綁定您所填寫 8 碼裝置識別碼之專屬啟用碼，於網頁即時顯示並寄送至您的電子信箱，輸入 App 內即可永久離線驗證解鎖。</li>
+      <li><strong>免費試用保障</strong>：為保障消費者權益，軟體安裝檔提供免費下載及 5 本藏書完整功能試用額度，請務必於購買前實際安裝確認符合需求。</li>
+      <li><strong>消保法數位內容規範</strong>：依中華民國《消費者保護法》第 19 條及《通訊交易解除權合理例外情事適用準則》第 2 條第 5 款規定，「非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供者」，於專屬離線啟用碼核發並於裝置完成啟用後，恕不適用 7 日無條件解除權（猶豫期）。</li>
+      <li><strong>異常與未使用退款保障</strong>：若您付款後因裝置識別碼填寫有誤需重發，我們提供免費更正補發服務；若尚未啟用授權碼、重複扣款，或經客服協助仍因軟體相容性異常無法於您的 Android 8.0+ 裝置正常啟用，請於購買後 <strong>7 日內</strong> 來信客服信箱並附上訂單編號申請，我們將於 3 個工作天內為您辦理<strong>全額原路刷退</strong>。</li>
+    </ul>
+
+    <h2>隱私保護、服務條款與客服聯絡資訊（Official Policies &amp; Contact）</h2>
+    <p style="font-size:0.93rem;">《讀欣樹電子書閱讀器》嚴格遵循本機優先（Local-First）原則，開發者不收集任何個人閱讀內容。詳情請參閱以下公開文件：</p>
     <div class="links">
       <a class="btn btn-primary" href="./privacy-policy.html">閱讀《隱私權政策（Privacy Policy）》</a>
-      <a class="btn btn-outline" href="./terms.html">閱讀《服務條款與免責聲明（Terms of Service）》</a>
+      <a class="btn btn-outline" href="./terms.html">閱讀《服務條款與退換貨說明（Terms of Service）》</a>
     </div>
 
     <div class="footer">
-      開發者：黃欣（Hsin） ｜ 聯絡信箱：<a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a><br />
-      © 2026 讀欣樹（DuXinShu Reader）. All rights reserved.
+      <strong>商店名稱</strong>：讀欣樹電子書閱讀器（DuXinShu Reader） ｜ <strong>開發者／負責人</strong>：黃欣（Hsin）<br />
+      <strong>客服與爭議處理信箱</strong>：<a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a>（服務時間：週一至週五 10:00–18:00，例假日來信於次一營業日優先處理）<br />
+      © 2026 讀欣樹電子書閱讀器（DuXinShu Reader）. All rights reserved.
     </div>
   </div>
+
+  <script>
+    function handleLicenseOrder(e) {
+      e.preventDefault();
+      var rawCode = document.getElementById('deviceCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      var email = document.getElementById('buyerEmail').value.trim();
+      var box = document.getElementById('orderMessage');
+      if (rawCode.length !== 8) {
+        box.style.display = 'block';
+        box.textContent = '請輸入正確的 8 碼英數裝置識別碼（例如 K7M9-P4X2，可於閱讀器「雲林設定 → 升級完整買斷版」查看）。';
+        return false;
+      }
+      var formatted = rawCode.slice(0, 4) + '-' + rawCode.slice(4);
+      var subject = encodeURIComponent('《讀欣樹》電子紙完整買斷版授權購買申請（裝置碼：' + formatted + '）');
+      var body = encodeURIComponent(
+        '您好，我想購買《讀欣樹・終身完整買斷版離線啟用碼》（單次買斷 NT$ 60）：\n\n' +
+        '• 閱讀器 8 碼裝置識別碼：' + formatted + '\n' +
+        '• 接收啟用碼信箱：' + email + '\n\n' +
+        '請提供線上付款連結，謝謝！'
+      );
+      box.style.display = 'block';
+      box.innerHTML = '已確認裝置識別碼 <strong>' + formatted + '</strong>（單次買斷金額：<strong>NT$ 60</strong>）。正在為您開啟訂單信件視窗，或請直接寄信至 <a href="mailto:kashiwaforyt@gmail.com?subject=' + subject + '&body=' + body + '">kashiwaforyt@gmail.com</a> 完成訂購！';
+      window.location.href = 'mailto:kashiwaforyt@gmail.com?subject=' + subject + '&body=' + body;
+      return false;
+    }
+  </script>
 </body>
 </html>
