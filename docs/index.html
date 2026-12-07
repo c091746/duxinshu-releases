@@ -38,7 +38,8 @@
     .btn-outline { background: #F2F7F4; color: #1E5E3F; border: 1px solid #C8DDD1; }
     .policy-list { padding-left: 20px; font-size: 0.92rem; color: #34463B; }
     .policy-list li { margin-bottom: 8px; }
-    .msg-box { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #EDF7F1; border: 1px solid #B7DAC5; color: #1A4D33; font-size: 0.9rem; }
+    .msg-box { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #EDF7F1; border: 1px solid #B7DAC5; color: #1A4D33; font-size: 0.9rem; word-break: break-all; }
+    .code-mono { font-family: monospace; background: #FFFFFF; border: 1px dashed #1E5E3F; padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 0.9rem; }
     .footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid #E5EDE7; font-size: 0.88rem; color: #5F7266; }
     a { color: #1D6A46; }
     code { background: #EEF4F0; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
@@ -78,10 +79,10 @@
           <h3 class="plan-title">🌱 免費體驗版（Free Trial）</h3>
           <div class="plan-price">NT$ 0 <span>／ 免費下載體驗</span></div>
           <ul class="plan-list">
-            <li>免費體驗 <strong>5 本個人藏書額度</strong>（單本上限 60 萬字／400 頁）</li>
-            <li>直橫排切換、電子紙無殘影模式、自由筆記工坊完整開放試用</li>
+            <li>免費體驗累計 <strong>5 本個人藏書額度</strong>（單本上限 60 萬字／400 頁／80 MB）</li>
+            <li>自由筆記體驗累計 <strong>3 篇</strong>（單篇上限 5 頁畫布／3,000 字／3 段錄音）與 <strong>15 張記憶閃卡</strong></li>
+            <li>直橫排切換、電子紙無殘影模式、同螢幕邊讀邊寫完整開放試用</li>
             <li>全程零廣告、不綁定信用卡、無試用期限壓力</li>
-            <li>支援 Android 8.0 以上之手機、平板與開放式電子紙閱讀器</li>
           </ul>
         </div>
         <a class="btn btn-outline" href="https://github.com/c091746/duxinshu-releases/releases/latest/download/DuXinShu-EInk-latest.apk">📥 免費下載電子紙閱讀器專用版 APK</a>
@@ -94,47 +95,68 @@
           <div class="plan-price">NT$ 60 <span>（新台幣陸拾元整 ／ 一次付費永久解鎖）</span></div>
           <ul class="plan-list">
             <li>永久解除 5 本藏書與單本字數／頁數上限，支援無限本數書櫃</li>
-            <li>完整啟用 Google Drive / Dropbox / OneDrive / WebDAV 跨機同步</li>
-            <li>完整啟用 PDF 手寫批註匯出、自訂字型匯入與 Wi-Fi／OPDS 傳書</li>
-            <li>解鎖全階段林間閱讀夥伴養成上限，未來功能更新免費享有</li>
+            <li>永久解除自由筆記篇數、手寫畫布頁數、音筆錄音與記憶閃卡上限</li>
+            <li>完整啟用 Google Drive / Dropbox / OneDrive / WebDAV 全書庫跨機同步</li>
+            <li>解鎖全階段林間閱讀夥伴養成上限與 +200 欣樹幣感謝禮</li>
           </ul>
         </div>
-        <a class="btn btn-primary" href="#buy-license">🔑 購買電子紙離線啟用碼（NT$ 60）</a>
+        <a class="btn btn-primary" href="#buy-license">🔑 線上購買電子紙離線啟用碼（NT$ 60）</a>
       </div>
     </div>
 
     <div class="order-box" id="buy-license">
-      <h3>🛒 無內建商店之電子紙閱讀器：購買「終身完整買斷版離線啟用碼」（NT$ 60）</h3>
+      <h3>🛒 無內建商店之電子紙閱讀器：線上購買「一機一碼永久離線啟用碼」（NT$ 60）</h3>
       <p style="font-size:0.9rem; color:#44564B; margin-top:0;">
-        • <strong>有 Google Play 商店之手機／平板用戶</strong>：請直接透過 Google Play 商店下載《讀欣樹》（<code>com.duxinshu.app</code>）並於 App 內單次買斷。<br />
-        • <strong>無內建 Google Play 商店之電子紙閱讀器用戶</strong>（如封閉／半開放式墨水屏閱讀器）：請先免費下載上方電子紙專用版 APK 安裝體驗，開啟 App「雲林設定 → 升級完整買斷版」查看本機專屬 <strong>8 碼裝置識別碼</strong>（例如 <code>K7M9-P4X2</code>），於下方填寫購買：
+        • <strong>有 Google Play 商店之手機／平板用戶</strong>：請直接透過 Google Play 商店下載《讀欣樹》（<code>com.duxinshu.app</code>）並於 App 內單次買斷（登入同一雲端硬碟同步可免費附屬啟用最多 2 台本人電子紙閱讀器，綁定在線雲端帳號，登出即恢復免費版）。<br />
+        • <strong>無內建 Google Play 商店之電子紙閱讀器直購用戶</strong>：請先免費下載上方電子紙專用版 APK 安裝體驗，開啟 App「雲端設定 → 升級完整買斷版」查看本機專屬 <strong>8 碼裝置識別碼</strong>（例如 <code>K7M9-P4X2</code>），於下方填寫並透過藍新金流線上刷卡／行動支付，<strong>付款完成 3 秒內閱讀器即自動認領永久離線解鎖</strong>（每組離線啟用碼綁定 1 台閱讀器，免綁雲端永久有效）：
       </p>
-      <form id="licenseOrderForm" onsubmit="return handleLicenseOrder(event)">
+      <form id="licenseOrderForm" method="POST" action="https://duxinshu-license.duxinshu.workers.dev/api/v1/newebpay/create-order" onsubmit="return validateLicenseOrder(event)">
         <div class="form-row">
           <div class="form-field">
             <label for="deviceCode">閱讀器 8 碼裝置識別碼 *</label>
             <input type="text" id="deviceCode" name="deviceCode" placeholder="例如：K7M9-P4X2" maxlength="9" required />
           </div>
           <div class="form-field">
-            <label for="buyerEmail">接收啟用碼與付款通知之 Email *</label>
-            <input type="email" id="buyerEmail" name="buyerEmail" placeholder="name@example.com" required />
+            <label for="buyerEmail">付款通知與日後自助查碼之 Email *</label>
+            <input type="email" id="buyerEmail" name="email" placeholder="name@example.com" required />
           </div>
         </div>
         <label class="consent-row">
           <input type="checkbox" id="agreeTerms" required />
-          <span>我已先免費下載測試確認閱讀器裝置相容，了解本商品為「非以有形媒介提供之數位軟體授權碼（單次買斷售價 NT$ 60，無實體商品寄送）」，並已詳閱且同意下方《數位商品交付與退換貨政策》及《服務條款》。</span>
+          <span>我已先免費下載測試確認閱讀器裝置相容，了解本商品為「一機一碼非以有形媒介提供之數位軟體授權碼（單次買斷售價 NT$ 60，無實體商品寄送）」，並已詳閱且同意下方《數位商品交付與退換貨政策》及《服務條款》。</span>
         </label>
-        <button type="submit" class="btn btn-primary">前往付款購買啟用碼（NT$ 60）</button>
+        <button type="submit" class="btn btn-primary">💳 前往藍新金流安全付款（NT$ 60 · 立即自動發碼）</button>
       </form>
       <div id="orderMessage" class="msg-box"></div>
     </div>
 
+    <div class="order-box" id="lookup-license">
+      <h3>🔍 已購買啟用碼 24 小時自助查詢</h3>
+      <p style="font-size:0.89rem; color:#44564B; margin-top:0;">
+        若您已完成藍新線上付款但關閉了結帳完成頁，或日後重裝 App 想查回您的 <code>DXS1-...</code> 專屬離線啟用碼，輸入購買時的 8 碼裝置碼與 Email 即可立即顯示（重裝 App 時直接打開閱讀器內的掃碼視窗，亦會於 3 秒內自動認領解鎖）：
+      </p>
+      <form id="lookupForm" onsubmit="return handleLicenseLookup(event)">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="lookupDeviceCode">閱讀器 8 碼裝置識別碼 *</label>
+            <input type="text" id="lookupDeviceCode" placeholder="例如：K7M9-P4X2" maxlength="9" required />
+          </div>
+          <div class="form-field">
+            <label for="lookupEmail">購買時填寫之 Email *</label>
+            <input type="email" id="lookupEmail" placeholder="name@example.com" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-outline">🔍 立即查詢我的專屬啟用碼</button>
+      </form>
+      <div id="lookupMessage" class="msg-box"></div>
+    </div>
+
     <h2 id="delivery-refund">數位商品交付方式與退換貨／退款政策（Delivery &amp; Refund Policy）</h2>
     <ul class="policy-list">
-      <li><strong>商品性質與交付方式（免運費、無實體寄送）</strong>：本店販售之項目為《讀欣樹電子書閱讀器》軟體功能解鎖之「數位離線啟用授權碼（<code>DXS1-...</code>）」，純屬非實體數位軟體授權服務，無實體光碟或包裝寄送。線上付款完成後，系統即自動簽發綁定您所填寫 8 碼裝置識別碼之專屬啟用碼，於網頁即時顯示並寄送至您的電子信箱，輸入 App 內即可永久離線驗證解鎖。</li>
-      <li><strong>免費試用保障</strong>：為保障消費者權益，軟體安裝檔提供免費下載及 5 本藏書完整功能試用額度，請務必於購買前實際安裝確認符合需求。</li>
+      <li><strong>商品性質與交付方式（免運費、無實體寄送）</strong>：本店販售之項目為《讀欣樹電子書閱讀器》軟體功能解鎖之「一機一碼數位離線啟用授權碼（<code>DXS1-...</code>）」，純屬非實體數位軟體授權服務，無實體光碟或包裝寄送。線上付款完成後，由藍新金流自動寄發交易憑證通知信，系統即時簽發綁定該 8 碼裝置識別碼之專屬啟用碼於網頁顯示、支援閱讀器連線 3 秒自動認領解鎖，並提供官網 24 小時憑 Email 自助查詢。</li>
+      <li><strong>免費試用保障</strong>：為保障消費者權益，軟體安裝檔提供免費下載及 5 本藏書、3 篇自由筆記完整功能試用額度，請務必於購買前實際安裝確認符合需求。</li>
       <li><strong>消保法數位內容規範</strong>：依中華民國《消費者保護法》第 19 條及《通訊交易解除權合理例外情事適用準則》第 2 條第 5 款規定，「非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供者」，於專屬離線啟用碼核發並於裝置完成啟用後，恕不適用 7 日無條件解除權（猶豫期）。</li>
-      <li><strong>異常與未使用退款保障</strong>：若您付款後因裝置識別碼填寫有誤需重發，我們提供免費更正補發服務；若尚未啟用授權碼、重複扣款，或經客服協助仍因軟體相容性異常無法於您的 Android 8.0+ 裝置正常啟用，請於購買後 <strong>7 日內</strong> 來信客服信箱並附上訂單編號申請，我們將於 3 個工作天內為您辦理<strong>全額原路刷退</strong>。</li>
+      <li><strong>異常退款與舊機換機保障</strong>：若您付款後因裝置識別碼填寫有誤需重發，或日後因閱讀器硬體故障維修／舊機汰換新機，可憑原訂單編號與購買信箱聯繫客服免費申請換綁補發 1 次；若購買後尚未啟用授權碼、重複扣款，或經客服協助仍因軟體相容性異常無法於您的 Android 8.0+ 裝置正常啟用，請於購買後 <strong>7 日內</strong> 來信客服信箱並附上訂單編號申請，我們將於 3 個工作天內為您辦理<strong>全額原路刷退</strong>。</li>
     </ul>
 
     <h2>隱私保護、服務條款與客服聯絡資訊（Official Policies &amp; Contact）</h2>
@@ -152,27 +174,47 @@
   </div>
 
   <script>
-    function handleLicenseOrder(e) {
-      e.preventDefault();
+    function validateLicenseOrder(e) {
       var rawCode = document.getElementById('deviceCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      var email = document.getElementById('buyerEmail').value.trim();
       var box = document.getElementById('orderMessage');
       if (rawCode.length !== 8) {
+        e.preventDefault();
         box.style.display = 'block';
-        box.textContent = '請輸入正確的 8 碼英數裝置識別碼（例如 K7M9-P4X2，可於閱讀器「雲林設定 → 升級完整買斷版」查看）。';
+        box.textContent = '請輸入正確的 8 碼英數裝置識別碼（例如 K7M9-P4X2，可於閱讀器「雲端設定 → 升級完整買斷版」查看）。';
         return false;
       }
-      var formatted = rawCode.slice(0, 4) + '-' + rawCode.slice(4);
-      var subject = encodeURIComponent('《讀欣樹》電子紙完整買斷版授權購買申請（裝置碼：' + formatted + '）');
-      var body = encodeURIComponent(
-        '您好，我想購買《讀欣樹・終身完整買斷版離線啟用碼》（單次買斷 NT$ 60）：\n\n' +
-        '• 閱讀器 8 碼裝置識別碼：' + formatted + '\n' +
-        '• 接收啟用碼信箱：' + email + '\n\n' +
-        '請提供線上付款連結，謝謝！'
-      );
+      document.getElementById('deviceCode').value = rawCode.slice(0, 4) + '-' + rawCode.slice(4);
       box.style.display = 'block';
-      box.innerHTML = '已確認裝置識別碼 <strong>' + formatted + '</strong>（單次買斷金額：<strong>NT$ 60</strong>）。正在為您開啟訂單信件視窗，或請直接寄信至 <a href="mailto:kashiwaforyt@gmail.com?subject=' + subject + '&body=' + body + '">kashiwaforyt@gmail.com</a> 完成訂購！';
-      window.location.href = 'mailto:kashiwaforyt@gmail.com?subject=' + subject + '&body=' + body;
+      box.textContent = '正在前往藍新金流安全加密結帳頁面，請稍候…';
+      return true;
+    }
+
+    async function handleLicenseLookup(e) {
+      e.preventDefault();
+      var rawCode = document.getElementById('lookupDeviceCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      var email = document.getElementById('lookupEmail').value.trim();
+      var box = document.getElementById('lookupMessage');
+      box.style.display = 'block';
+      if (rawCode.length !== 8) {
+        box.textContent = '請輸入正確的 8 碼英數裝置識別碼（例如 K7M9-P4X2）。';
+        return false;
+      }
+      box.textContent = '正在查詢您的專屬啟用碼，請稍候…';
+      try {
+        var resp = await fetch('https://duxinshu-license.duxinshu.workers.dev/api/v1/lookup-license', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ deviceCode: rawCode, email: email })
+        });
+        var data = await resp.json();
+        if (data.ok && data.found) {
+          box.innerHTML = '<strong>🎉 查詢成功！</strong>（訂單編號：<code>' + data.orderNo + '</code>）<br/>您的專屬永久離線啟用碼：<div class="code-mono" id="siteFoundKey">' + data.licenseKey + '</div><button type="button" class="btn btn-outline" onclick="navigator.clipboard.writeText(document.getElementById(\'siteFoundKey\').textContent);this.textContent=\'✓ 已複製啟用碼\';">複製啟用碼</button>';
+        } else {
+          box.textContent = data.error || '查無符合的已付款紀錄，請確認 8 碼裝置識別碼與購買時填寫的 Email 是否一致。';
+        }
+      } catch (err) {
+        box.textContent = '網路連線異常，請稍後再試。';
+      }
       return false;
     }
   </script>
