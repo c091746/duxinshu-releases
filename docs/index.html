@@ -3,89 +3,179 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>讀欣樹電子書閱讀器（DuXinShu Reader）— 繁中直橫排與電子紙閱讀軟體官方網站</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; line-height: 1.75; color: #1F2D24; background: linear-gradient(180deg, #EEF5F0 0%, #F8FAF8 100%); margin: 0; padding: 36px 16px; }
-    .container { max-width: 860px; margin: 0 auto; background: #FFFFFF; border-radius: 20px; padding: 40px 30px; box-shadow: 0 10px 32px rgba(20, 45, 30, 0.08); border: 1px solid #DCE6DE; }
-    .badge { display: inline-block; background: #E4F1EA; color: #1D5B3E; padding: 4px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; margin-bottom: 12px; }
-    h1 { color: #194730; margin: 0 0 10px 0; font-size: 1.95rem; }
-    .subtitle { font-size: 1.04rem; color: #4A5E51; margin-bottom: 24px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 22px 0; }
-    .feature { background: #F7FAF8; border: 1px solid #E3ECE5; border-radius: 14px; padding: 16px; }
-    .feature h3 { margin: 0 0 6px 0; font-size: 1.02rem; color: #21543B; }
-    .feature p { margin: 0; font-size: 0.9rem; color: #44564B; }
-    h2 { color: #265C42; margin-top: 34px; font-size: 1.25rem; border-bottom: 1px solid #E5EDE7; padding-bottom: 8px; }
-    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 18px; }
-    .plan-card { border-radius: 16px; padding: 22px; border: 1px solid #DCE6DE; background: #FAFCFA; display: flex; flex-direction: column; justify-content: space-between; }
-    .plan-card.pro { border: 2px solid #1E5E3F; background: #F3F9F5; position: relative; }
-    .plan-tag { display: inline-block; background: #1E5E3F; color: #FFFFFF; font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; align-self: flex-start; }
-    .plan-title { font-size: 1.15rem; font-weight: 700; color: #194730; margin: 0 0 6px 0; }
-    .plan-price { font-size: 1.75rem; font-weight: 800; color: #194730; margin: 6px 0 4px 0; }
-    .plan-price span { font-size: 0.9rem; font-weight: 500; color: #4A5E51; }
-    .plan-list { padding-left: 20px; margin: 12px 0 18px 0; font-size: 0.92rem; color: #2F3E35; }
-    .plan-list li { margin-bottom: 6px; }
-    .order-box { margin-top: 18px; background: #FFFFFF; border: 1px solid #CDE0D4; border-radius: 14px; padding: 20px; }
-    .order-box h3 { margin: 0 0 10px 0; font-size: 1.06rem; color: #194730; }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .form-field label { display: block; font-size: 0.86rem; font-weight: 600; color: #2F3E35; margin-bottom: 4px; }
-    .form-field input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #C5D6CC; border-radius: 8px; font-size: 0.95rem; }
-    .consent-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.86rem; color: #3E5045; margin: 10px 0 14px 0; }
-    .consent-row input { margin-top: 4px; }
-    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
-    .btn { display: inline-block; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.94rem; cursor: pointer; border: none; text-align: center; }
-    .btn-primary { background: #1E5E3F; color: #FFFFFF; }
-    .btn-primary:hover { background: #174931; }
-    .btn-outline { background: #F2F7F4; color: #1E5E3F; border: 1px solid #C8DDD1; }
-    .policy-list { padding-left: 20px; font-size: 0.92rem; color: #34463B; }
-    .policy-list li { margin-bottom: 8px; }
-    .msg-box { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #EDF7F1; border: 1px solid #B7DAC5; color: #1A4D33; font-size: 0.9rem; word-break: break-all; }
-    .code-mono { font-family: monospace; background: #FFFFFF; border: 1px dashed #1E5E3F; padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 0.9rem; }
-    .footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid #E5EDE7; font-size: 0.88rem; color: #5F7266; }
-    a { color: #1D6A46; }
-    code { background: #EEF4F0; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
-  </style>
+  <title>讀欣樹電子書閱讀器（DuXinShu Reader）— 繁中直橫排、自由筆記工坊與電子紙閱讀軟體官方網站</title>
+  <link rel="stylesheet" href="./site.css" />
 </head>
 <body>
-  <div class="container">
-    <span class="badge">Android 電子書閱讀軟體 · 零廣告 · 本機優先</span>
-    <h1>讀欣樹電子書閱讀器（DuXinShu Reader）</h1>
-    <p class="subtitle">專為繁體中文直橫排精細排版、漫畫智慧裁切、自由筆記工坊與開放式電子紙（E-Ink）閱讀器打造的純淨本地電子書閱讀應用程式。</p>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand-link" href="./index.html">
+        <img src="./assets/app-icon.png" alt="讀欣樹圖示" />
+        <span>讀欣樹 DuXinShu Reader</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-pill active" href="./index.html">🏠 首頁</a>
+        <a class="nav-pill" href="./reading-eink.html">📖 閱讀與電子紙</a>
+        <a class="nav-pill" href="./notes-studio.html">📓 自由筆記與閃卡</a>
+        <a class="nav-pill" href="./cloud-companion.html">☁️ 書閣・雲端・養成</a>
+        <a class="nav-pill cta" href="./index.html#buy-license">🔑 購買／查碼 (NT$ 60)</a>
+      </nav>
+    </div>
+  </header>
 
-    <div class="grid">
-      <div class="feature">
-        <h3>📖 全格式與直橫排精排</h3>
-        <p>支援 EPUB、TXT、PDF、MOBI、AZW3、CBZ，內建一鍵直橫排切換、繁簡轉換、自訂字型與標點避頭尾排版。</p>
-      </div>
-      <div class="feature">
-        <h3>🖼️ 漫畫裁切、PDF 批註 ＆ E-Ink</h3>
-        <p>支援漫畫雙頁智慧切單頁、PDF 壓感手寫批註與筆跡匯出、九宮格觸控自訂及電子紙高對比無殘影模式。</p>
-      </div>
-      <div class="feature">
-        <h3>📓 自由筆記工坊與邊讀邊寫</h3>
-        <p>整合打字排版、雙向連結、離線手寫選字、原跡繪圖畫布、音筆同步錄音與閱讀器同螢幕雙開筆記。</p>
-      </div>
-      <div class="feature">
-        <h3>☁️ 四大雲端跨裝置同步</h3>
-        <p>支援 Google Drive、Dropbox、OneDrive 與 WebDAV 個人雲端空間，安全同步閱讀進度、系列套書與重點筆記。</p>
+  <main class="container">
+    <div class="hero-row">
+      <img class="hero-icon" src="./assets/app-icon.png" alt="讀欣樹 DuXinShu" />
+      <div style="flex:1; min-width:250px;">
+        <span class="badge">Android 8.0+ 電子書與筆記軟體 · 全程零廣告 · 本機優先</span>
+        <h1>讀欣樹電子書閱讀器（DuXinShu Reader）</h1>
+        <p class="subtitle" style="margin-bottom:0;">
+          專為繁體中文右起直書精細排版、漫畫雙頁智慧裁切、PDF 原頁手寫批註、多模態自由筆記工坊與開放式電子紙（E-Ink）閱讀器打造的純淨本地閱讀與知識管理工具。
+        </p>
       </div>
     </div>
 
-    <h2 id="pricing">軟體版本規格與買斷授權方案（Pricing &amp; Plans）</h2>
-    <p style="font-size:0.93rem; color:#44564B;">《讀欣樹》為純客戶端閱讀器工具軟體（不販售任何電子書內容檔案）。我們提供全功能免費體驗額度，建議您先免費下載安裝，確認閱讀器裝置相容與功能合用後再購買終身買斷授權：</p>
+    <div class="btn-row" style="margin-top:20px;">
+      <a class="btn btn-primary" href="https://github.com/c091746/duxinshu-releases/releases/latest/download/DuXinShu-EInk-latest.apk">📥 免費下載電子紙閱讀器獨立版 APK</a>
+      <a class="btn btn-accent" href="#buy-license">💳 線上購買電子紙啟用碼（NT$ 60 終身買斷）</a>
+      <a class="btn btn-outline" href="#lookup-license">🔍 已購買啟用碼自助查詢</a>
+    </div>
+
+    <h2>三大功能專區・動態圖解與實機教學導覽</h2>
+    <p style="font-size:0.93rem; color:#4A5E51;">我們將《讀欣樹》的 19 項核心功能依使用情境分為三大專頁，每頁皆附有<strong>高解析即時動態示範圖</strong>與詳細操作步驟（點擊下方各專區即可進入查看完整教學）：</p>
+
+    <div class="portal-grid">
+      <div class="portal-card">
+        <div>
+          <img class="portal-thumb" src="./assets/ch2_reader.jpg" alt="閱讀排版與電子紙專區" />
+          <div class="portal-body">
+            <div class="portal-tags">
+              <span>繁體直橫排</span>
+              <span>漫畫切單頁</span>
+              <span>PDF 裁邊批註</span>
+              <span>E-Ink 零殘影</span>
+            </div>
+            <h3>📖 閱讀排版・漫畫 PDF ＆ 電子紙</h3>
+            <p>一鍵右起直書與兩端對齊、上下文詞彙級簡繁轉換、14 款紙色 × 12 款雕花邊框、開源繁體字型館、雙擊無縫縮放、九宮格觸控與藍牙翻頁器。</p>
+          </div>
+        </div>
+        <div class="portal-footer">
+          <a class="btn btn-primary" href="./reading-eink.html">查看 6 組閱讀動態示範與教學 →</a>
+        </div>
+      </div>
+
+      <div class="portal-card">
+        <div>
+          <img class="portal-thumb" src="./assets/ch3_notes.jpg" alt="自由筆記工坊與記憶閃卡專區" />
+          <div class="portal-body">
+            <div class="portal-tags">
+              <span>同螢幕邊讀邊寫</span>
+              <span>[[雙向連結]]</span>
+              <span>遮罩膠帶＆閃卡</span>
+              <span>音筆同步＆OCR</span>
+            </div>
+            <h3>📓 自由筆記工坊 ＆ 記憶閃卡</h3>
+            <p>不跳出閱讀畫面直接雙開做筆記！整合一鍵摘錄引用卡秒跳原書、離線手寫選字、停筆 0.4 秒幾何拉正、記憶遮罩膠帶、間隔重複閃卡、音筆同步錄音與拍照去陰影 OCR。</p>
+          </div>
+        </div>
+        <div class="portal-footer">
+          <a class="btn btn-primary" href="./notes-studio.html">查看 9 組筆記動態示範與教學 →</a>
+        </div>
+      </div>
+
+      <div class="portal-card">
+        <div>
+          <img class="portal-thumb" src="./assets/ch5_companions.jpg" alt="書閣整理、雲端同步與角色養成專區" />
+          <div class="portal-body">
+            <div class="portal-tags">
+              <span>套書自動收合</span>
+              <span>Wi-Fi／OPDS</span>
+              <span>四大雲端接力</span>
+              <span>9 位陪讀夥伴</span>
+            </div>
+            <h3>☁️ 書閣・四大雲端接力 ＆ 角色養成</h3>
+            <p>EPUB / TXT / PDF / MOBI / AZW3 / CBZ 六大格式、套書書匣歸納、Google Drive / Dropbox / OneDrive / WebDAV 秒級接力、釋放書檔保留筆記，以及欣樹年輪與角色小屋益智對弈。</p>
+          </div>
+        </div>
+        <div class="portal-footer">
+          <a class="btn btn-primary" href="./cloud-companion.html">查看 4 組雲端與養成動態示範 →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>精選動態示範預覽（點擊任一動畫可重播）</h2>
+    <div id="animatedFeatureShowcase" class="showcase-grid" data-page-cat="featured"></div>
+
+    <h2 id="pricing">免費體驗版 vs 終身完整買斷版（詳細規格對照表）</h2>
+    <p style="font-size:0.93rem; color:#44564B;">《讀欣樹》為純客戶端閱讀與筆記工具軟體（不販售任何電子書內容檔案）。我們提供明確的免費體驗額度，建議您先免費下載安裝，確認閱讀器相容與手感合意後，再以一杯飲料的價格單次買斷永久解鎖：</p>
+
+    <div class="spec-table-wrap">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th style="width:24%;">功能項目</th>
+            <th style="width:38%;">🌱 免費體驗版（NT$ 0）</th>
+            <th style="width:38%;">🌳 終身完整買斷版（單次 NT$ 60）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>個人藏書匯入額度</strong></td>
+            <td>累計可匯入體驗 <strong>5 本</strong>自選書籍（刪除書籍不退還額度；內建導覽書不計入；重複匯入同一本書不重複扣額度）</td>
+            <td class="pro-col">✅ <strong>無限本數書櫃容量</strong>（永久解除 5 本上限）</td>
+          </tr>
+          <tr>
+            <td><strong>單本書籍規模上限</strong></td>
+            <td>文字書上限 <strong>60 萬字</strong>、漫畫與 PDF 上限 <strong>400 頁</strong>、單一檔案上限 <strong>80 MB</strong></td>
+            <td class="pro-col">✅ <strong>無任何字數、頁數與檔案大小限制</strong>（支援百萬字全集與多集打包漫畫）</td>
+          </tr>
+          <tr>
+            <td><strong>自由筆記工坊額度</strong></td>
+            <td>累計可建立體驗 <strong>3 篇</strong>自由筆記（刪除筆記不退還額度）；單篇上限 <strong>5 頁手寫畫布／3,000 字內文／3 段音筆錄音</strong></td>
+            <td class="pro-col">✅ <strong>無限篇數自由筆記、無限手寫畫布頁數、無限字數與錄音段數</strong></td>
+          </tr>
+          <tr>
+            <td><strong>記憶閃卡（抽考卡）</strong></td>
+            <td>上限 <strong>15 張</strong>記憶閃卡（含從重點劃線與問答自動匯入）</td>
+            <td class="pro-col">✅ <strong>無限張數記憶閃卡與一鍵全庫自動匯入</strong></td>
+          </tr>
+          <tr>
+            <td><strong>閱讀排版・漫畫切頁・PDF 批註・電子紙模式</strong></td>
+            <td>於上述免費體驗額度內開放實機測試（含直橫排、簡繁轉換、字型匯入、Wi-Fi／OPDS 傳書、PDF 裁邊手寫匯出）</td>
+            <td class="pro-col">✅ <strong>全書庫與全筆記永久無限制暢享</strong></td>
+          </tr>
+          <tr>
+            <td><strong>四大雲端／WebDAV 同步</strong></td>
+            <td>支援同步體驗額度內（上限 5 本書／3 篇自由筆記／15 張閃卡）之進度與書檔</td>
+            <td class="pro-col">✅ <strong>全書庫、全筆記與全閃卡無上限跨裝置雙向同步</strong></td>
+          </tr>
+          <tr>
+            <td><strong>角色小屋與隨行跟寵</strong></td>
+            <td>開放第 1～2 階段（共 <strong>4 位夥伴</strong>：吉賽兒、亞克、明日奈、江子辰）與基礎跟寵</td>
+            <td class="pro-col">✅ 解鎖第 3～5 階段<strong>全部高階夥伴</strong>與進階行走小柴犬等跟寵購買權，再贈 <strong>+200 欣樹幣</strong>感謝禮</td>
+          </tr>
+          <tr>
+            <td><strong>廣告與訂閱費</strong></td>
+            <td>全程零廣告、免綁信用卡、無試用期限壓力</td>
+            <td class="pro-col">✅ <strong>單次買斷 NT$ 60 · 終身免訂閱 · 未來更新免費享有</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="pricing-grid">
       <div class="plan-card">
         <div>
           <h3 class="plan-title">🌱 免費體驗版（Free Trial）</h3>
-          <div class="plan-price">NT$ 0 <span>／ 免費下載體驗</span></div>
+          <div class="plan-price">NT$ 0 <span>／ 免費下載實機測試</span></div>
           <ul class="plan-list">
-            <li>免費體驗累計 <strong>5 本個人藏書額度</strong>（單本上限 60 萬字／400 頁／80 MB）</li>
-            <li>自由筆記體驗累計 <strong>3 篇</strong>（單篇上限 5 頁畫布／3,000 字／3 段錄音）與 <strong>15 張記憶閃卡</strong></li>
-            <li>直橫排切換、電子紙無殘影模式、同螢幕邊讀邊寫完整開放試用</li>
-            <li>全程零廣告、不綁定信用卡、無試用期限壓力</li>
+            <li>免費體驗累計 <strong>5 本個人藏書</strong>（單本 60 萬字／400 頁／80 MB 上限）</li>
+            <li>免費體驗累計 <strong>3 篇自由筆記</strong>（單篇 5 頁畫布／3,000 字／3 段錄音）與 <strong>15 張記憶閃卡</strong></li>
+            <li>開放前 4 位陪讀夥伴與電子紙無殘影模式實機體驗</li>
+            <li>全程零廣告、不綁定信用卡、無試用天數限制</li>
           </ul>
         </div>
-        <a class="btn btn-outline" href="https://github.com/c091746/duxinshu-releases/releases/latest/download/DuXinShu-EInk-latest.apk">📥 免費下載電子紙閱讀器專用版 APK</a>
+        <a class="btn btn-outline" href="https://github.com/c091746/duxinshu-releases/releases/latest/download/DuXinShu-EInk-latest.apk">📥 免費下載電子紙獨立版 APK</a>
       </div>
 
       <div class="plan-card pro">
@@ -94,10 +184,8 @@
           <h3 class="plan-title">🌳 讀欣樹・終身完整買斷版授權</h3>
           <div class="plan-price">NT$ 60 <span>（新台幣陸拾元整 ／ 一次付費永久解鎖）</span></div>
           <ul class="plan-list">
-            <li>永久解除 5 本藏書與單本字數／頁數上限，支援無限本數書櫃</li>
-            <li>永久解除自由筆記篇數、手寫畫布頁數、音筆錄音與記憶閃卡上限</li>
-            <li>完整啟用 Google Drive / Dropbox / OneDrive / WebDAV 全書庫跨機同步</li>
-            <li>解鎖全階段林間閱讀夥伴養成上限與 +200 欣樹幣感謝禮</li>
+            <li><strong>Google Play 商店版</strong>：於有 Play 商店之手機／平板買斷，綁定購買者 Google 帳號；登入同一雲端硬碟同步可免費連動最多 <strong>2 台</strong>本人無商店電子紙閱讀器（綁定在線雲端帳號，登出即恢復免費版）。</li>
+            <li><strong>電子紙獨立版離線啟用碼</strong>：無須綁定任何雲端帳號，<strong>一機一碼（1 台閱讀器）永久離線有效</strong>，支援閱讀器掃碼付款 3 秒自動解鎖！</li>
           </ul>
         </div>
         <a class="btn btn-primary" href="#buy-license">🔑 線上購買電子紙離線啟用碼（NT$ 60）</a>
@@ -107,8 +195,8 @@
     <div class="order-box" id="buy-license">
       <h3>🛒 無內建商店之電子紙閱讀器：線上購買「一機一碼永久離線啟用碼」（NT$ 60）</h3>
       <p style="font-size:0.9rem; color:#44564B; margin-top:0;">
-        • <strong>有 Google Play 商店之手機／平板用戶</strong>：請直接透過 Google Play 商店下載《讀欣樹》（<code>com.duxinshu.app</code>）並於 App 內單次買斷（登入同一雲端硬碟同步可免費附屬啟用最多 2 台本人電子紙閱讀器，綁定在線雲端帳號，登出即恢復免費版）。<br />
-        • <strong>無內建 Google Play 商店之電子紙閱讀器直購用戶</strong>：請先免費下載上方電子紙專用版 APK 安裝體驗，開啟 App「雲端設定 → 升級完整買斷版」查看本機專屬 <strong>8 碼裝置識別碼</strong>（例如 <code>K7M9-P4X2</code>），於下方填寫並透過藍新金流線上刷卡／行動支付，<strong>付款完成 3 秒內閱讀器即自動認領永久離線解鎖</strong>（每組離線啟用碼綁定 1 台閱讀器，免綁雲端永久有效）：
+        • <strong>已在 Android 手機 Google Play 買過完整版？</strong> 無需重複購買！請直接在閱讀器「雲端設定」登入與手機相同的雲端帳號並點「立即同步」，即可免費在線連動最多 2 台本人閱讀器。<br />
+        • <strong>直接購買電子紙永久離線啟用碼</strong>（免綁雲端、永久離線有效，每組授權綁定 1 台閱讀器）：請開啟閱讀器 App「雲端設定 → 升級完整買斷版」直接用手機掃描畫面上的 QR Code，或於下方填寫本機 <strong>8 碼裝置識別碼</strong>（例如 <code>K7M9-P4X2</code>）透過藍新金流安全結帳，<strong>付款完成 3 秒內閱讀器即自動認領解鎖</strong>：
       </p>
       <form id="licenseOrderForm" method="POST" action="https://duxinshu-license.duxinshu.workers.dev/api/v1/newebpay/create-order" onsubmit="return validateLicenseOrder(event)">
         <div class="form-row">
@@ -125,7 +213,7 @@
           <input type="checkbox" id="agreeTerms" required />
           <span>我已先免費下載測試確認閱讀器裝置相容，了解本商品為「一機一碼非以有形媒介提供之數位軟體授權碼（單次買斷售價 NT$ 60，無實體商品寄送）」，並已詳閱且同意下方《數位商品交付與退換貨政策》及《服務條款》。</span>
         </label>
-        <button type="submit" class="btn btn-primary">💳 前往藍新金流安全付款（NT$ 60 · 立即自動發碼）</button>
+        <button type="submit" class="btn btn-primary">💳 前往藍新金流安全付款（NT$ 60 · 信用卡／Apple Pay／Google Pay／LINE Pay）</button>
       </form>
       <div id="orderMessage" class="msg-box"></div>
     </div>
@@ -154,16 +242,15 @@
     <h2 id="delivery-refund">數位商品交付方式與退換貨／退款政策（Delivery &amp; Refund Policy）</h2>
     <ul class="policy-list">
       <li><strong>商品性質與交付方式（免運費、無實體寄送）</strong>：本店販售之項目為《讀欣樹電子書閱讀器》軟體功能解鎖之「一機一碼數位離線啟用授權碼（<code>DXS1-...</code>）」，純屬非實體數位軟體授權服務，無實體光碟或包裝寄送。線上付款完成後，由藍新金流自動寄發交易憑證通知信，系統即時簽發綁定該 8 碼裝置識別碼之專屬啟用碼於網頁顯示、支援閱讀器連線 3 秒自動認領解鎖，並提供官網 24 小時憑 Email 自助查詢。</li>
-      <li><strong>免費試用保障</strong>：為保障消費者權益，軟體安裝檔提供免費下載及 5 本藏書、3 篇自由筆記完整功能試用額度，請務必於購買前實際安裝確認符合需求。</li>
+      <li><strong>免費試用保障</strong>：為保障消費者權益，軟體安裝檔提供免費下載及累計 5 本藏書、累計 3 篇自由筆記與 15 張記憶閃卡之試用額度，請務必於購買前實際安裝確認符合需求。</li>
       <li><strong>消保法數位內容規範</strong>：依中華民國《消費者保護法》第 19 條及《通訊交易解除權合理例外情事適用準則》第 2 條第 5 款規定，「非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供者」，於專屬離線啟用碼核發並於裝置完成啟用後，恕不適用 7 日無條件解除權（猶豫期）。</li>
-      <li><strong>異常退款與舊機換機保障</strong>：若您付款後因裝置識別碼填寫有誤需重發，或日後因閱讀器硬體故障維修／舊機汰換新機，可憑原訂單編號與購買信箱聯繫客服免費申請換綁補發 1 次；若購買後尚未啟用授權碼、重複扣款，或經客服協助仍因軟體相容性異常無法於您的 Android 8.0+ 裝置正常啟用，請於購買後 <strong>7 日內</strong> 來信客服信箱並附上訂單編號申請，我們將於 3 個工作天內為您辦理<strong>全額原路刷退</strong>。</li>
+      <li><strong>異常退款與舊機換綁保障</strong>：若您付款後因裝置識別碼填寫有誤需重發，或日後因閱讀器硬體故障維修／舊機汰換新機，可憑原訂單編號與購買信箱聯繫客服免費申請換綁補發 1 次；若購買後尚未啟用授權碼、重複扣款，或經客服協助仍因軟體相容性異常無法於您的 Android 8.0+ 裝置正常啟用，請於購買後 <strong>7 日內</strong> 來信客服信箱並附上訂單編號申請，我們將於 3 個工作天內為您辦理<strong>全額原路刷退</strong>。</li>
     </ul>
 
-    <h2>隱私保護、服務條款與客服聯絡資訊（Official Policies &amp; Contact）</h2>
-    <p style="font-size:0.93rem;">《讀欣樹電子書閱讀器》嚴格遵循本機優先（Local-First）原則，開發者不收集任何個人閱讀內容。詳情請參閱以下公開文件：</p>
-    <div class="links">
-      <a class="btn btn-primary" href="./privacy-policy.html">閱讀《隱私權政策（Privacy Policy）》</a>
-      <a class="btn btn-outline" href="./terms.html">閱讀《服務條款與退換貨說明（Terms of Service）》</a>
+    <h2>隱私保護、服務條款與客服聯絡資訊</h2>
+    <div class="btn-row">
+      <a class="btn btn-outline" href="./privacy-policy.html">🔒 閱讀《隱私權政策（Privacy Policy）》</a>
+      <a class="btn btn-outline" href="./terms.html">📜 閱讀《服務條款與退換貨說明（Terms of Service）》</a>
     </div>
 
     <div class="footer">
@@ -171,8 +258,9 @@
       <strong>客服與爭議處理信箱</strong>：<a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a>（服務時間：週一至週五 10:00–18:00，例假日來信於次一營業日優先處理）<br />
       © 2026 讀欣樹電子書閱讀器（DuXinShu Reader）. All rights reserved.
     </div>
-  </div>
+  </main>
 
+  <script src="./feature-demos.js"></script>
   <script>
     function validateLicenseOrder(e) {
       var rawCode = document.getElementById('deviceCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
