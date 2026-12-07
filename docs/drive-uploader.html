@@ -28,7 +28,7 @@
     <span class="badge">官方零伺服器直連工具 · 100% 符合 Google drive.file 最高隱私規範 · 免更新 App 即刻生效</span>
     <h1>💻 電腦端 Google Drive 批次傳書 ＆ 雲端挑書授權工作台</h1>
     <p class="subtitle">
-      因遵循 Google 官方 <code>drive.file</code> 最小權限資安政策，直接從外部網頁把書丟進 Google Drive 時，App 預設無權讀取。透過本官方工作台，您可直接在電腦瀏覽器<strong>一次拖曳數百本書／整個分類資料夾直傳雲端</strong>，或將<strong>已放在 Google Drive 的現有書檔一鍵批次勾選授權</strong>，手機與電子紙閱讀器按「立即同步」即自動入庫！
+      因遵循 Google 官方 <code>drive.file</code> 最小權限資安政策，直接從外部網頁把書丟進 Google Drive 時，App 預設無權讀取。透過本官方工作台，您可直接在電腦瀏覽器<strong>一次拖曳數百本書／整個分類資料夾直傳雲端</strong>，或將<strong>已放在 Google Drive 的現有書檔一鍵批次勾選授權</strong>，手機與電子紙閱讀器點「<strong>立即雙向同步</strong>」（或書閣右上角「<strong>🔄 同步圖示</strong>」）即自動入庫！
     </p>
 
     <div class="wb-step-grid">
@@ -44,7 +44,7 @@
       </div>
       <div class="wb-step-card">
         <div class="wb-step-num">3</div>
-        <h4 style="margin:0 0 4px 0; color:#194730; font-size:0.95rem;">閱讀器／手機點「立即同步」自動入庫</h4>
+        <h4 style="margin:0 0 4px 0; color:#194730; font-size:0.95rem;">閱讀器／手機點「立即雙向同步」入庫</h4>
         <p style="margin:0; font-size:0.84rem; color:#4A5E51;">自動建立書閣書目與分類（雲端待下載模式不預佔裝置容量，點書封面即隨選下載閱讀）。</p>
       </div>
     </div>
@@ -57,7 +57,7 @@
           <span id="quotaInfoText" style="font-size:0.82rem; color:#4A5E51;"></span>
         </div>
         <div id="authDetailText" style="font-size:0.9rem; color:#2F3E35;">
-          請先點擊右側按鈕登入您在《讀欣樹》App「雲端設定」綁定的同一個 Google 帳號（授權時請務必勾選雲端硬碟檔案權限）。
+          請先點擊右側按鈕登入您在《讀欣樹》App 底部「<strong>設定 → 雲端書林跨裝置同步</strong>」綁定的同一個 Google 帳號（授權時請務必勾選雲端硬碟檔案權限）。
         </div>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -220,14 +220,14 @@
     <h2>📌 版本同步額度提醒 ＆ 其他兩種大量匯入書庫方式</h2>
     <div class="notice-banner warn">
       <strong>💡 免費體驗版 vs NT$ 60 終身買斷版 書庫同步額度提醒：</strong><br />
-      ・<strong>免費體驗版</strong>：累計可匯入／從雲端自動同步發現 <strong>5 本書籍</strong> 入庫體驗（刪除書籍不退還免費體驗額度）。若您一次上傳超過 5 本書至雲端，免費版同步時會先入庫前 5 本，其餘書檔仍安全保存在您的 Google Drive 中，待解鎖買斷版後再按一次「立即同步」即可全數入庫！<br />
+      ・<strong>免費體驗版</strong>：累計可匯入／從雲端自動同步發現 <strong>5 本書籍</strong> 入庫體驗（刪除書籍不退還免費體驗額度）。若您一次上傳超過 5 本書至雲端，免費版同步時會先入庫前 5 本，其餘書檔仍安全保存在您的 Google Drive 中，待解鎖買斷版後再點一次「<strong>立即雙向同步</strong>」即可全數入庫！<br />
       ・<strong>NT$ 60 終身買斷版</strong>：解鎖<strong>不限本數</strong>雲端書庫自動掃描入庫、跨裝置閱讀進度與全類型筆記完整同步。
     </div>
 
     <div class="mini-grid">
       <div class="mini-card">
-        <h4>📡 替代方案二：區域網路 Wi-Fi 網頁無線傳書</h4>
-        <p>若電腦與電子紙閱讀器／手機連在同一個家用 Wi-Fi，也可在《讀欣樹》書閣點「匯入 → Wi-Fi 無線傳書」，於電腦瀏覽器輸入畫面網址直接批次拖曳傳入設備，再由設備同步上雲端。</p>
+        <h4>📡 替代方案二：區域網路 Wi-Fi 網頁傳書</h4>
+        <p>若電腦與電子紙閱讀器／手機連在同一個家用 Wi-Fi，也可在《讀欣樹》底部「<strong>林間書閣 → ＋ 匯入電子書 → Wi-Fi 網頁傳書</strong>」，於電腦瀏覽器輸入畫面網址直接批次拖曳傳入設備，再由設備同步上雲端。</p>
       </div>
       <div class="mini-card">
         <h4>☁️ 替代方案三：改綁 Dropbox / OneDrive / WebDAV</h4>
@@ -553,7 +553,7 @@
           await fetchUserAbout();
           await initializeWorkspace();
           authDetailText.innerHTML =
-            "已就緒！您現在可使用下方 <strong>模式 A（電腦拖曳直傳）</strong> 或 <strong>模式 B（雲端挑書一鍵授權）</strong>，完成後在閱讀器點「立即同步」即可。";
+            "已就緒！您現在可使用下方 <strong>模式 A（電腦拖曳直傳）</strong> 或 <strong>模式 B（雲端挑書一鍵授權）</strong>，完成後在閱讀器點「<strong>立即雙向同步</strong>」（或書閣右上角 🔄 圖示）即可。";
           updateControlsState();
         } catch (err) {
           accessToken = null;
@@ -1312,7 +1312,7 @@
           completionBanner.style.display = "block";
           completionBanner.innerHTML =
             "🎉 <strong>已成功將 " + succeededCount + " 本電子書授權並歸入您的 Google Drive <code>讀欣樹/Books</code>！</strong><br />" +
-            "現在請拿起您的<strong>電子紙閱讀器或手機</strong>，打開《讀欣樹》→「<strong>雲端設定</strong>」→ 點擊「<strong>立即同步</strong>」，這批書籍就會自動出現在書閣對應分類中（雲端待下載模式不預佔裝置容量，點擊封面即可下載閱讀）！";
+            "現在請拿起您的<strong>電子紙閱讀器或手機</strong>，打開《讀欣樹》底部「<strong>設定 → 雲端書林跨裝置同步</strong>」點擊「<strong>立即雙向同步</strong>」（或直接點「<strong>林間書閣</strong>」右上角 🔄 同步圖示），這批書籍就會自動出現在書閣對應分類中（雲端待下載模式不預佔裝置容量，點擊封面即可下載閱讀）！";
         }
       }
 
