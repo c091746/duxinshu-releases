@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>電腦端 Google Drive 批次傳書 ＆ 雲端挑書授權工作台 ｜ 讀欣樹電子書閱讀器官方網站</title>
+  <link rel="stylesheet" href="./site.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand-link" href="./index.html">
+        <img src="./assets/app-icon.png" alt="讀欣樹圖示" />
+        <span>讀欣樹 DuXinShu Reader</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-pill" href="./index.html">🏠 首頁</a>
+        <a class="nav-pill" href="./reading-eink.html">📖 閱讀與電子紙</a>
+        <a class="nav-pill" href="./notes-studio.html">📓 自由筆記與閃卡</a>
+        <a class="nav-pill" href="./cloud-companion.html">☁️ 書閣・雲端・養成</a>
+        <a class="nav-pill active" href="./drive-uploader.html">💻 電腦雲端傳書</a>
+        <a class="nav-pill cta" href="./index.html#buy-license">🔑 購買／查碼 (NT$ 60)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <span class="badge">官方零伺服器直連工具 · 100% 符合 Google drive.file 最高隱私規範 · 免更新 App 即刻生效</span>
+    <h1>💻 電腦端 Google Drive 批次傳書 ＆ 雲端挑書授權工作台</h1>
+    <p class="subtitle">
+      因遵循 Google 官方 <code>drive.file</code> 最小權限資安政策，直接從外部網頁把書丟進 Google Drive 時，App 預設無權讀取。透過本官方工作台，您可直接在電腦瀏覽器<strong>一次拖曳數百本書／整個分類資料夾直傳雲端</strong>，或將<strong>已放在 Google Drive 的現有書檔一鍵批次勾選授權</strong>，手機與電子紙閱讀器按「立即同步」即自動入庫！
+    </p>
+
+    <div class="wb-step-grid">
+      <div class="wb-step-card">
+        <div class="wb-step-num">1</div>
+        <h4 style="margin:0 0 4px 0; color:#194730; font-size:0.95rem;">連結與閱讀器相同的 Google 帳號</h4>
+        <p style="margin:0; font-size:0.84rem; color:#4A5E51;">純瀏覽器直連 Google 官方伺服器，您的書檔與權杖絕不經過任何第三方伺服器。</p>
+      </div>
+      <div class="wb-step-card">
+        <div class="wb-step-num">2</div>
+        <h4 style="margin:0 0 4px 0; color:#194730; font-size:0.95rem;">批次拖曳上傳 或 雲端現有書全選授權</h4>
+        <p style="margin:0; font-size:0.84rem; color:#4A5E51;">電腦裡的書選「模式 A」拖曳直傳；已經在 Google Drive 裡的書選「模式 B」秒速補齊授權免重傳。</p>
+      </div>
+      <div class="wb-step-card">
+        <div class="wb-step-num">3</div>
+        <h4 style="margin:0 0 4px 0; color:#194730; font-size:0.95rem;">閱讀器／手機點「立即同步」自動入庫</h4>
+        <p style="margin:0; font-size:0.84rem; color:#4A5E51;">自動建立書閣書目與分類（雲端待下載模式不預佔裝置容量，點書封面即隨選下載閱讀）。</p>
+      </div>
+    </div>
+
+    <!-- 步驟 1：Google Drive 帳號授權連結區 -->
+    <div class="wb-auth-card" id="authCard">
+      <div style="flex:1; min-width:250px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px;">
+          <span id="authStatusPill" class="wb-status-pill">🔒 尚未連結 Google Drive</span>
+          <span id="quotaInfoText" style="font-size:0.82rem; color:#4A5E51;"></span>
+        </div>
+        <div id="authDetailText" style="font-size:0.9rem; color:#2F3E35;">
+          請先點擊右側按鈕登入您在《讀欣樹》App「雲端設定」綁定的同一個 Google 帳號（授權時請務必勾選雲端硬碟檔案權限）。
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button id="connectBtn" type="button" class="btn btn-primary" disabled>⏳ 載入 Google 安全元件中…</button>
+        <button id="switchAccountBtn" type="button" class="btn btn-outline" style="display:none;">切換帳號</button>
+        <button id="signOutBtn" type="button" class="btn btn-outline" style="display:none;">登出</button>
+      </div>
+    </div>
+
+    <div id="authAlertBox" class="notice-banner warn" style="display:none;"></div>
+
+    <!-- 雲端現有「讀欣樹/Books」已授權書單概覽 -->
+    <div id="cloudInventoryBox" class="wb-cloud-inventory" style="display:none;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          📊 目前雲端 <code>讀欣樹/Books</code> 已獲授權、可供 App 同步發現的書檔共 <strong id="cloudBookCountText" style="color:#194730;">0</strong> 本
+          <span id="cloudCatCountText" style="color:#5F7266;"></span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="toggleInventoryBtn" type="button" class="btn btn-outline" style="padding:5px 11px; font-size:0.81rem;">展開查看雲端就緒書單</button>
+          <button id="refreshWorkspaceBtn" type="button" class="btn btn-outline" style="padding:5px 11px; font-size:0.81rem;">🔄 重新掃描</button>
+        </div>
+      </div>
+      <div id="cloudInventoryListWrap" style="display:none; margin-top:10px;">
+        <div id="cloudInventoryList" class="wb-queue-list" style="max-height:220px; background:#FFFFFF;"></div>
+      </div>
+    </div>
+
+    <!-- 目標書櫃分類設定列 -->
+    <div class="wb-config-bar" id="configBar">
+      <div class="wb-config-grid">
+        <div>
+          <label for="targetCategorySelect" style="display:block; font-size:0.87rem; font-weight:700; color:#194730; margin-bottom:5px;">
+            🗂️ 預設歸入《讀欣樹》書櫃分類（對應雲端 <code>讀欣樹/Books/&lt;分類&gt;</code>）
+          </label>
+          <select id="targetCategorySelect" class="wb-select" disabled>
+            <option value="其他">其他（預設保底分類）</option>
+            <option value="言情類">言情類</option>
+            <option value="修仙類">修仙類</option>
+            <option value="武俠類">武俠類</option>
+            <option value="推理類">推理類</option>
+            <option value="科幻類">科幻類</option>
+          </select>
+        </div>
+        <div>
+          <label for="newCategoryInput" style="display:block; font-size:0.87rem; font-weight:700; color:#194730; margin-bottom:5px;">
+            ➕ 或新增自訂書櫃分類（App 同步時自動建立同名分類分頁）
+          </label>
+          <div style="display:flex; gap:8px;">
+            <input id="newCategoryInput" type="text" class="wb-input" placeholder="例如：日本文學、工具書、漫畫收藏" maxlength="40" disabled />
+            <button id="addCategoryBtn" type="button" class="btn btn-outline" style="white-space:nowrap; padding:9px 14px;" disabled>新增並選用</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 雙模式工作區 -->
+    <div class="wb-modes-grid" id="modesGrid">
+      <!-- 模式 A：電腦硬碟批次拖曳直傳 -->
+      <div class="wb-mode-card disabled" id="modeACard">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <span class="demo-cat-badge">模式 A · 書檔在您的電腦裡</span>
+            <span class="demo-trial-badge">支援百本佇列 ＆ 資料夾分類</span>
+          </div>
+          <h3 style="margin:4px 0 6px 0; color:#194730; font-size:1.13rem;">💻 從電腦批次拖曳書檔／整個資料夾直傳</h3>
+          <p style="margin:0 0 10px 0; font-size:0.88rem; color:#4A5E51;">
+            直接從電腦檔案總管或 Finder 將多本電子書（或整個分類資料夾）拖入下方虛線框，即以《讀欣樹》官方授權身分直傳至您的 Google Drive <code>讀欣樹/Books</code>。
+          </p>
+
+          <div id="dropzone" class="wb-dropzone" role="button" tabindex="0" aria-label="拖曳電子書檔案或資料夾至此處上傳">
+            <div class="wb-dropzone-icon">📥</div>
+            <div style="font-weight:700; color:#194730; font-size:0.98rem;">將電子書或整個資料夾拖曳至此處</div>
+            <div style="font-size:0.82rem; color:#5F7266; margin-top:4px;">
+              支援 <code>.epub</code> · <code>.txt</code> · <code>.pdf</code> · <code>.mobi</code> · <code>.azw3</code> · <code>.cbz</code>（大型 PDF／漫畫自動啟用分段續傳）
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:10px; margin-bottom:10px;">
+            <button id="selectFilesBtn" type="button" class="btn btn-primary" style="flex:1;" disabled>📄 選擇多個書檔</button>
+            <button id="selectFolderBtn" type="button" class="btn btn-outline" style="flex:1;" disabled>📁 選擇整個資料夾</button>
+          </div>
+          <input id="fileInput" type="file" multiple accept=".epub,.txt,.pdf,.mobi,.azw3,.cbz" style="display:none;" />
+          <input id="folderInput" type="file" webkitdirectory directory multiple style="display:none;" />
+        </div>
+
+        <div style="border-top:1px solid #E6EFE9; padding-top:10px; margin-top:6px;">
+          <label class="wb-check-label">
+            <input id="autoFolderCatCheck" type="checkbox" checked />
+            <span>若拖入或選擇整個資料夾，自動將<strong>子資料夾名稱</strong>對應為書櫃分類（無子資料夾則歸入上方所選預設分類）</span>
+          </label>
+          <label class="wb-check-label" style="margin-bottom:0;">
+            <input id="skipDuplicatesCheck" type="checkbox" checked />
+            <span>自動略過雲端 <code>讀欣樹/Books</code> 內已存在的同名同大小書檔，避免重複上傳</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 模式 B：Google Drive 現有書檔 Google Picker 批次框選授權 -->
+      <div class="wb-mode-card disabled" id="modeBCard">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <span class="demo-cat-badge">模式 B · 書檔已經在您的 Google Drive 裡</span>
+            <span class="demo-trial-badge">免重新上傳 · 1 秒補齊授權</span>
+          </div>
+          <h3 style="margin:4px 0 6px 0; color:#194730; font-size:1.13rem;">☁️ 從 Google Drive 批次勾選現有書檔授權歸檔</h3>
+          <p style="margin:0 0 10px 0; font-size:0.88rem; color:#4A5E51;">
+            若您先前已將大量書檔上傳至 Google Drive（包含<strong>曾直接從網頁丟進 <code>讀欣樹/Books</code> 卻發現閱讀器同步看不到</strong>的書檔），無須重新上傳！透過官方挑書視窗全選，即可瞬間授予《讀欣樹》讀取權限並歸入書庫。
+          </p>
+
+          <div class="notice-banner" style="margin:10px 0; padding:11px 13px; font-size:0.84rem;">
+            <strong>💡 一次全選數百本書小技巧：</strong><br />
+            1. 點擊下方按鈕開啟 Google 官方挑書視窗。<br />
+            2. <strong>雙擊進入</strong>您存放電子書的雲端資料夾。<br />
+            3. 點一下任一本書後，按鍵盤 <code>Ctrl + A</code>（Mac 按 <code>⌘ + A</code>）或按住 <code>Shift</code> 連選<strong>書檔本身</strong>，再按「<strong>選取</strong>」即一次完成！
+          </div>
+
+          <button id="openPickerBtn" type="button" class="btn btn-accent" style="width:100%; margin-top:6px;" disabled>
+            📂 開啟 Google Drive 挑書視窗（支援 Ctrl+A / ⌘+A 全選）
+          </button>
+        </div>
+
+        <div style="border-top:1px solid #E6EFE9; padding-top:10px; margin-top:14px;">
+          <div style="font-size:0.84rem; font-weight:700; color:#194730; margin-bottom:6px;">選取雲端現有書檔後的歸檔方式：</div>
+          <label class="wb-check-label">
+            <input type="radio" name="pickerMoveMode" value="move" checked />
+            <span><strong>直接移入</strong> <code>讀欣樹/Books/&lt;目標分類&gt;</code>（推薦：秒速完成、不佔雙倍雲端空間；若原本已在受授權的分類子資料夾內則保留原分類）</span>
+          </label>
+          <label class="wb-check-label" style="margin-bottom:0;">
+            <input type="radio" name="pickerMoveMode" value="copy" />
+            <span><strong>建立副本</strong>放入 <code>讀欣樹/Books/&lt;目標分類&gt;</code>（保留您原本雲端資料夾內的檔案位置不動）</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 批次處理即時進度與佇列面板 -->
+    <div id="progressPanel" class="wb-progress-panel">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <strong id="progressHeadline" style="color:#194730; font-size:1rem;">準備處理書檔佇列…</strong>
+          <div id="progressStatsText" style="font-size:0.84rem; color:#4A5E51; margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="cancelQueueBtn" type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.83rem; display:none;">⏹️ 停止後續未開始項目</button>
+          <button id="clearQueueBtn" type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.83rem;">🧹 清空列表</button>
+        </div>
+      </div>
+
+      <div class="wb-progress-track">
+        <div id="progressBarFill" class="wb-progress-fill"></div>
+      </div>
+
+      <div id="completionBanner" class="notice-banner" style="display:none; background:#EAF7EF; border-left-color:#1E5E3F;"></div>
+
+      <div id="queueList" class="wb-queue-list"></div>
+    </div>
+
+    <!-- 方案額度提醒與其他大量傳書替代方案 -->
+    <h2>📌 版本同步額度提醒 ＆ 其他兩種大量匯入書庫方式</h2>
+    <div class="notice-banner warn">
+      <strong>💡 免費體驗版 vs NT$ 60 終身買斷版 書庫同步額度提醒：</strong><br />
+      ・<strong>免費體驗版</strong>：累計可匯入／從雲端自動同步發現 <strong>5 本書籍</strong> 入庫體驗（刪除書籍不退還免費體驗額度）。若您一次上傳超過 5 本書至雲端，免費版同步時會先入庫前 5 本，其餘書檔仍安全保存在您的 Google Drive 中，待解鎖買斷版後再按一次「立即同步」即可全數入庫！<br />
+      ・<strong>NT$ 60 終身買斷版</strong>：解鎖<strong>不限本數</strong>雲端書庫自動掃描入庫、跨裝置閱讀進度與全類型筆記完整同步。
+    </div>
+
+    <div class="mini-grid">
+      <div class="mini-card">
+        <h4>📡 替代方案二：區域網路 Wi-Fi 網頁無線傳書</h4>
+        <p>若電腦與電子紙閱讀器／手機連在同一個家用 Wi-Fi，也可在《讀欣樹》書閣點「匯入 → Wi-Fi 無線傳書」，於電腦瀏覽器輸入畫面網址直接批次拖曳傳入設備，再由設備同步上雲端。</p>
+      </div>
+      <div class="mini-card">
+        <h4>☁️ 替代方案三：改綁 Dropbox / OneDrive / WebDAV</h4>
+        <p>《讀欣樹》內建的 <strong>Dropbox、OneDrive 與 WebDAV（NAS／堅果雲／Nextcloud）</strong> 無 Google 單檔授權限制，可直接從電腦檔案總管把書丟進雲端 <code>讀欣樹/Books</code> 資料夾，閱讀器按同步即自動入庫。</p>
+      </div>
+      <div class="mini-card">
+        <h4>🛡️ 隱私與權限透明承諾</h4>
+        <p>本頁面僅向 Google 請求 <code>drive.file</code> 最小權限（僅能存取由您主動拖入上傳或在 Google Picker 明確選取的電子書檔案與 <code>讀欣樹</code> 資料夾），絕不觸碰您雲端硬碟內的其他私人文件與照片。</p>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:26px;">
+      <a class="btn btn-outline" href="./cloud-companion.html">← 查看書閣整理・四大雲端接力動態教學</a>
+      <a class="btn btn-primary" href="./index.html#buy-license">前往首頁下載電子紙 APK ／ 購買終身買斷授權（NT$ 60） →</a>
+    </div>
+
+    <div class="footer">
+      © 2026 讀欣樹電子書閱讀器（DuXinShu Reader）· 開發者：黃欣 ｜ <a href="./index.html">官方首頁</a> ｜ <a href="./privacy-policy.html">隱私權政策</a> ｜ <a href="./terms.html">服務條款</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 與《讀欣樹》Android / E-Ink App 共用同一 GCP 專案 (680357148101)，確保 drive.file 授權雙向即刻互通
+      var GCP_APP_ID = "680357148101";
+      var OAUTH_CLIENT_ID = "680357148101-8vc3ohc6c525duca45psue1mgq0pe30i.apps.googleusercontent.com";
+      var PICKER_API_KEY = "AIzaSyCz0t9BFyugkwVpRqRKCdBTv9LSbA7oPz4";
+      var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+      var FOLDER_MIME = "application/vnd.google-apps.folder";
+      var ROOT_FOLDER_NAME = "讀欣樹";
+      var BOOKS_FOLDER_NAME = "Books";
+
+      var SUPPORTED_EXTS = { epub: true, txt: true, pdf: true, mobi: true, azw3: true, cbz: true };
+      var RESERVED_TABS = { "全部藏書": true, "最近閱讀": true };
+      var BUILT_IN_CATEGORIES = ["其他", "言情類", "修仙類", "武俠類", "推理類", "科幻類"];
+      var GENERIC_FOLDER_NAMES = {
+        "books": true, "讀欣樹": true, "downloads": true, "download": true,
+        "desktop": true, "桌面": true, "下載項目": true, "下載": true, "ebooks": true, "ebook": true
+      };
+
+      var gisLoaded = false;
+      var pickerLoaded = false;
+      var tokenClient = null;
+      var accessToken = null;
+      var tokenExpiresAt = 0;
+      var userEmail = "";
+      var userDisplayName = "";
+
+      var workspace = {
+        rootId: "",
+        booksId: "",
+        subfolders: {},            // displayCategoryName -> folderId
+        subfolderIdToCat: {},      // folderId -> displayCategoryName
+        existingBooks: [],         // [{ id, name, sizeBytes, category, parentId }]
+        pendingFolderPromises: {}  // driveFolderName -> Promise<string>
+      };
+
+      var queueItems = [];
+      var isProcessingQueue = false;
+      var cancelRequested = false;
+      var nextItemId = 1;
+
+      // DOM elements
+      var connectBtn = document.getElementById("connectBtn");
+      var switchAccountBtn = document.getElementById("switchAccountBtn");
+      var signOutBtn = document.getElementById("signOutBtn");
+      var authStatusPill = document.getElementById("authStatusPill");
+      var quotaInfoText = document.getElementById("quotaInfoText");
+      var authDetailText = document.getElementById("authDetailText");
+      var authAlertBox = document.getElementById("authAlertBox");
+
+      var cloudInventoryBox = document.getElementById("cloudInventoryBox");
+      var cloudBookCountText = document.getElementById("cloudBookCountText");
+      var cloudCatCountText = document.getElementById("cloudCatCountText");
+      var toggleInventoryBtn = document.getElementById("toggleInventoryBtn");
+      var refreshWorkspaceBtn = document.getElementById("refreshWorkspaceBtn");
+      var cloudInventoryListWrap = document.getElementById("cloudInventoryListWrap");
+      var cloudInventoryList = document.getElementById("cloudInventoryList");
+
+      var targetCategorySelect = document.getElementById("targetCategorySelect");
+      var newCategoryInput = document.getElementById("newCategoryInput");
+      var addCategoryBtn = document.getElementById("addCategoryBtn");
+
+      var modeACard = document.getElementById("modeACard");
+      var modeBCard = document.getElementById("modeBCard");
+      var dropzone = document.getElementById("dropzone");
+      var selectFilesBtn = document.getElementById("selectFilesBtn");
+      var selectFolderBtn = document.getElementById("selectFolderBtn");
+      var fileInput = document.getElementById("fileInput");
+      var folderInput = document.getElementById("folderInput");
+      var autoFolderCatCheck = document.getElementById("autoFolderCatCheck");
+      var skipDuplicatesCheck = document.getElementById("skipDuplicatesCheck");
+      var openPickerBtn = document.getElementById("openPickerBtn");
+
+      var progressPanel = document.getElementById("progressPanel");
+      var progressHeadline = document.getElementById("progressHeadline");
+      var progressStatsText = document.getElementById("progressStatsText");
+      var progressBarFill = document.getElementById("progressBarFill");
+      var completionBanner = document.getElementById("completionBanner");
+      var queueList = document.getElementById("queueList");
+      var cancelQueueBtn = document.getElementById("cancelQueueBtn");
+      var clearQueueBtn = document.getElementById("clearQueueBtn");
+
+      function showAlert(htmlMsg) {
+        if (!htmlMsg) {
+          authAlertBox.style.display = "none";
+          authAlertBox.innerHTML = "";
+          return;
+        }
+        authAlertBox.innerHTML = htmlMsg;
+        authAlertBox.style.display = "block";
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeDriveQuery(str) {
+        return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      }
+
+      function formatBytes(bytes) {
+        var n = Number(bytes) || 0;
+        if (n <= 0) return "0 B";
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+        if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + " MB";
+        return (n / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+      }
+
+      function getExtension(fileName) {
+        var s = String(fileName || "").trim();
+        var idx = s.lastIndexOf(".");
+        if (idx <= 0 || idx === s.length - 1) return "";
+        return s.slice(idx + 1).toLowerCase();
+      }
+
+      function getMimeForBook(fileName) {
+        var ext = getExtension(fileName);
+        if (ext === "epub") return "application/epub+zip";
+        if (ext === "pdf") return "application/pdf";
+        if (ext === "cbz") return "application/vnd.comicbook+zip";
+        if (ext === "mobi") return "application/x-mobipocket-ebook";
+        if (ext === "azw3") return "application/vnd.amazon.ebook";
+        return "text/plain; charset=utf-8";
+      }
+
+      function sanitizeCategoryName(raw) {
+        var clean = String(raw || "")
+          .replace(/[\u0000-\u001F\u007F]/g, "")
+          .replace(/[\\:*?"<>|]/g, "_")
+          .trim();
+        if (!clean || RESERVED_TABS[clean]) return "";
+        return clean.slice(0, 40);
+      }
+
+      function toDriveFolderName(categoryDisplayName) {
+        return categoryDisplayName.trim().replace(/\//g, "／");
+      }
+
+      function fromDriveFolderName(driveName) {
+        return String(driveName || "").trim().replace(/／/g, "/");
+      }
+
+      function isConnected() {
+        return Boolean(accessToken && workspace.booksId);
+      }
+
+      function updateControlsState() {
+        var readyScripts = gisLoaded;
+        if (!accessToken) {
+          connectBtn.disabled = !readyScripts;
+          connectBtn.textContent = readyScripts
+            ? "🔐 連結我的 Google Drive（官方安全授權）"
+            : "⏳ 載入 Google 安全元件中…";
+          connectBtn.style.display = "inline-block";
+          switchAccountBtn.style.display = "none";
+          signOutBtn.style.display = "none";
+          authStatusPill.className = "wb-status-pill";
+          authStatusPill.textContent = "🔒 尚未連結 Google Drive";
+          quotaInfoText.textContent = "";
+          cloudInventoryBox.style.display = "none";
+        } else {
+          connectBtn.style.display = "none";
+          switchAccountBtn.style.display = "inline-block";
+          signOutBtn.style.display = "inline-block";
+          authStatusPill.className = "wb-status-pill connected";
+          authStatusPill.textContent = "✅ 已連結：" + (userEmail || "Google 雲端硬碟");
+        }
+
+        var active = isConnected();
+        targetCategorySelect.disabled = !active;
+        newCategoryInput.disabled = !active;
+        addCategoryBtn.disabled = !active;
+        selectFilesBtn.disabled = !active;
+        selectFolderBtn.disabled = !active;
+        openPickerBtn.disabled = !(active && pickerLoaded);
+        if (active && !pickerLoaded) {
+          openPickerBtn.textContent = "⏳ 正在載入 Google Picker 挑書元件…";
+        } else {
+          openPickerBtn.textContent = "📂 開啟 Google Drive 挑書視窗（支援 Ctrl+A / ⌘+A 全選）";
+        }
+
+        if (active) {
+          modeACard.classList.remove("disabled");
+          modeBCard.classList.remove("disabled");
+        } else {
+          modeACard.classList.add("disabled");
+          modeBCard.classList.add("disabled");
+        }
+      }
+
+      // 初始化 Google Identity Services 與 Google Picker
+      function initGisIfReady() {
+        if (gisLoaded) return;
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: OAUTH_CLIENT_ID,
+            scope: DRIVE_SCOPE,
+            include_granted_scopes: false,
+            callback: handleTokenResponse
+          });
+          gisLoaded = true;
+          updateControlsState();
+        }
+      }
+
+      function initGapiIfReady() {
+        if (pickerLoaded) return;
+        if (window.gapi && typeof window.gapi.load === "function") {
+          window.gapi.load("picker", {
+            callback: function () {
+              pickerLoaded = true;
+              updateControlsState();
+            }
+          });
+        }
+      }
+
+      window.__onGisLoaded = initGisIfReady;
+      window.__onGapiLoaded = initGapiIfReady;
+
+      function requestSignIn(promptMode) {
+        showAlert("");
+        if (!tokenClient) {
+          initGisIfReady();
+          if (!tokenClient) {
+            showAlert("Google 安全登入元件尚未載入完成，請確認網路連線或關閉瀏覽器廣告阻擋外掛後重整頁面。");
+            return;
+          }
+        }
+        tokenClient.requestAccessToken({ prompt: promptMode || "" });
+      }
+
+      connectBtn.addEventListener("click", function () {
+        requestSignIn("");
+      });
+
+      switchAccountBtn.addEventListener("click", function () {
+        requestSignIn("select_account");
+      });
+
+      signOutBtn.addEventListener("click", function () {
+        var tok = accessToken;
+        accessToken = null;
+        tokenExpiresAt = 0;
+        userEmail = "";
+        userDisplayName = "";
+        workspace.rootId = "";
+        workspace.booksId = "";
+        workspace.subfolders = {};
+        workspace.subfolderIdToCat = {};
+        workspace.existingBooks = [];
+        workspace.pendingFolderPromises = {};
+        authDetailText.textContent = "已登出並清除本機瀏覽器暫存權杖。如需繼續傳書，請重新連結您的 Google 帳號。";
+        showAlert("");
+        updateControlsState();
+        if (tok && window.google && window.google.accounts && window.google.accounts.oauth2) {
+          try { window.google.accounts.oauth2.revoke(tok, function () {}); } catch (_) {}
+        }
+      });
+
+      async function handleTokenResponse(resp) {
+        if (!resp || resp.error) {
+          var errCode = resp ? resp.error : "unknown";
+          if (errCode === "access_denied") {
+            showAlert("⚠️ Google 授權未完成（<code>access_denied</code>）：若您取消了視窗請重新點擊連結；若顯示測試版存取限制，請確認您登入的是在《讀欣樹》綁定測試的同一個 Google 帳號。");
+          } else {
+            showAlert("⚠️ Google 登入失敗（<code>" + escapeHtml(errCode) + "</code>），請重試。");
+          }
+          return;
+        }
+
+        if (window.google && window.google.accounts && window.google.accounts.oauth2 &&
+            !window.google.accounts.oauth2.hasGrantedAllScopes(resp, DRIVE_SCOPE)) {
+          accessToken = null;
+          showAlert(
+            "⚠️ <strong>尚未勾選 Google 雲端硬碟檔案權限！</strong><br />" +
+            "在 Google 授權畫面時，請務必勾選「查看、編輯、建立及刪除這項應用程式搭配使用的特定 Google 雲端硬碟檔案」核取方塊，否則無法建立 <code>讀欣樹/Books</code> 書庫。<br />" +
+            "<button type='button' id='reconsentBtn' class='btn btn-primary' style='margin-top:8px; padding:7px 14px; font-size:0.86rem;'>重新授權並勾選權限</button>"
+          );
+          var reBtn = document.getElementById("reconsentBtn");
+          if (reBtn) {
+            reBtn.addEventListener("click", function () { requestSignIn("consent"); });
+          }
+          updateControlsState();
+          return;
+        }
+
+        accessToken = resp.access_token;
+        var ttlSec = Math.max(120, (Number(resp.expires_in) || 3600) - 90);
+        tokenExpiresAt = Date.now() + ttlSec * 1000;
+        authDetailText.textContent = "⏳ 正在連接您的 Google Drive 並準備「讀欣樹/Books」專屬書庫資料夾…";
+        updateControlsState();
+
+        try {
+          await fetchUserAbout();
+          await initializeWorkspace();
+          authDetailText.innerHTML =
+            "已就緒！您現在可使用下方 <strong>模式 A（電腦拖曳直傳）</strong> 或 <strong>模式 B（雲端挑書一鍵授權）</strong>，完成後在閱讀器點「立即同步」即可。";
+          updateControlsState();
+        } catch (err) {
+          accessToken = null;
+          workspace.booksId = "";
+          showAlert("❌ 初始化 Google Drive 書庫失敗：" + escapeHtml(err && err.message ? err.message : String(err)));
+          authDetailText.textContent = "請重新點擊右側按鈕連結 Google Drive。";
+          updateControlsState();
+        }
+      }
+
+      async function driveApiFetch(url, options, retryCount) {
+        var attempt = retryCount || 0;
+        if (!accessToken) {
+          throw new Error("尚未連結 Google Drive，請先登入授權。");
+        }
+        var opts = Object.assign({}, options || {});
+        opts.headers = Object.assign({}, (options && options.headers) || {}, {
+          "Authorization": "Bearer " + accessToken
+        });
+
+        var resp = await fetch(url, opts);
+        if (resp.status === 401) {
+          throw new Error("Google 授權權杖已逾時（HTTP 401），請點擊上方「切換帳號」或重新連結後再繼續。");
+        }
+        if ((resp.status === 429 || resp.status >= 500) && attempt < 2) {
+          var delayMs = attempt === 0 ? 1200 : 2800;
+          await new Promise(function (r) { setTimeout(r, delayMs); });
+          return driveApiFetch(url, options, attempt + 1);
+        }
+        if (!resp.ok) {
+          var errText = "";
+          try { errText = await resp.text(); } catch (_) {}
+          var shortMsg = "HTTP " + resp.status;
+          try {
+            var parsed = JSON.parse(errText);
+            if (parsed && parsed.error && parsed.error.message) {
+              shortMsg += " (" + parsed.error.message + ")";
+            }
+          } catch (_) {}
+          var e = new Error(shortMsg);
+          e.status = resp.status;
+          throw e;
+        }
+        if (resp.status === 204) return null;
+        return resp.json();
+      }
+
+      async function fetchUserAbout() {
+        var data = await driveApiFetch(
+          "https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress),storageQuota(limit,usage)"
+        );
+        if (data && data.user) {
+          userEmail = data.user.emailAddress || "";
+          userDisplayName = data.user.displayName || "";
+        }
+        if (data && data.storageQuota) {
+          var limit = Number(data.storageQuota.limit) || 0;
+          var usage = Number(data.storageQuota.usage) || 0;
+          if (limit > 0) {
+            var freeBytes = Math.max(0, limit - usage);
+            quotaInfoText.textContent = "雲端可用空間：" + formatBytes(freeBytes) + "（已用 " + formatBytes(usage) + " / " + formatBytes(limit) + "）";
+          } else {
+            quotaInfoText.textContent = "雲端已用空間：" + formatBytes(usage);
+          }
+        }
+      }
+
+      async function findOrCreateFolder(folderName, parentId) {
+        var escaped = escapeDriveQuery(folderName);
+        var parentClause = parentId ? " and '" + escapeDriveQuery(parentId) + "' in parents" : "";
+        var q = "mimeType = '" + FOLDER_MIME + "' and name = '" + escaped + "' and trashed = false" + parentClause;
+        var listUrl = "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(q) +
+          "&pageSize=10&fields=files(id,name)&spaces=drive";
+        var res = await driveApiFetch(listUrl);
+        if (res && Array.isArray(res.files) && res.files.length > 0 && res.files[0].id) {
+          return res.files[0].id;
+        }
+
+        var createBody = {
+          name: folderName,
+          mimeType: FOLDER_MIME
+        };
+        if (parentId) {
+          createBody.parents = [parentId];
+        }
+        var created = await driveApiFetch("https://www.googleapis.com/drive/v3/files?fields=id,name", {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=UTF-8" },
+          body: JSON.stringify(createBody)
+        });
+        if (!created || !created.id) {
+          throw new Error("無法建立雲端資料夾：" + folderName);
+        }
+        return created.id;
+      }
+
+      async function initializeWorkspace() {
+        workspace.pendingFolderPromises = {};
+        workspace.rootId = await findOrCreateFolder(ROOT_FOLDER_NAME, null);
+        workspace.booksId = await findOrCreateFolder(BOOKS_FOLDER_NAME, workspace.rootId);
+        await refreshSubfoldersAndBooks();
+      }
+
+      async function refreshSubfoldersAndBooks() {
+        if (!workspace.booksId) return;
+        // 1. 讀取讀欣樹/Books 底下的分類子資料夾
+        var qFolders = "'" + escapeDriveQuery(workspace.booksId) + "' in parents and mimeType = '" + FOLDER_MIME + "' and trashed = false";
+        var folderRes = await driveApiFetch(
+          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qFolders) +
+          "&pageSize=200&fields=files(id,name)&spaces=drive"
+        );
+        var subMap = {};
+        var idToCat = {};
+        if (folderRes && Array.isArray(folderRes.files)) {
+          folderRes.files.forEach(function (f) {
+            if (!f || !f.id || !f.name) return;
+            var disp = fromDriveFolderName(f.name);
+            if (!disp || RESERVED_TABS[disp]) return;
+            if (!subMap[disp]) {
+              subMap[disp] = f.id;
+              idToCat[f.id] = disp;
+            }
+          });
+        }
+        workspace.subfolders = subMap;
+        workspace.subfolderIdToCat = idToCat;
+        rebuildCategorySelectOptions();
+
+        // 2. 掃描讀欣樹/Books 與所有分類子資料夾內已獲授權的書檔（與 GoogleDriveSyncManager.listCloudBooks 完全一致）
+        var folderIds = [workspace.booksId].concat(Object.keys(idToCat));
+        var books = [];
+        for (var i = 0; i < folderIds.length; i += 20) {
+          var chunk = folderIds.slice(i, i + 20);
+          var parentsClause = chunk.map(function (fid) {
+            return "'" + escapeDriveQuery(fid) + "' in parents";
+          }).join(" or ");
+          var qFiles = "(" + parentsClause + ") and trashed = false and mimeType != '" + FOLDER_MIME + "'";
+          var pageToken = "";
+          do {
+            var pageParam = pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "";
+            var url = "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qFiles) +
+              "&pageSize=200" + pageParam + "&fields=nextPageToken,files(id,name,size,parents)";
+            var data = await driveApiFetch(url);
+            var arr = (data && Array.isArray(data.files)) ? data.files : [];
+            arr.forEach(function (item) {
+              if (!item || !item.id || !item.name) return;
+              var ext = getExtension(item.name);
+              if (!SUPPORTED_EXTS[ext]) return;
+              var pid = (Array.isArray(item.parents) && item.parents.length > 0) ? item.parents[0] : "";
+              var cat = (pid && pid !== workspace.booksId && idToCat[pid]) ? idToCat[pid] : "其他";
+              books.push({
+                id: item.id,
+                name: item.name,
+                sizeBytes: Number(item.size) || 0,
+                parentId: pid,
+                category: cat
+              });
+            });
+            pageToken = (data && data.nextPageToken) ? data.nextPageToken : "";
+          } while (pageToken);
+        }
+        workspace.existingBooks = books;
+        renderCloudInventory();
+      }
+
+      function rebuildCategorySelectOptions() {
+        var prevSelected = targetCategorySelect.value || "其他";
+        var allCats = [];
+        var seen = {};
+
+        function pushCat(name) {
+          var clean = sanitizeCategoryName(name);
+          if (!clean || seen[clean]) return;
+          seen[clean] = true;
+          allCats.push(clean);
+        }
+
+        pushCat("其他");
+        Object.keys(workspace.subfolders).sort().forEach(pushCat);
+        BUILT_IN_CATEGORIES.forEach(pushCat);
+        if (prevSelected && !RESERVED_TABS[prevSelected]) {
+          pushCat(prevSelected);
+        }
+
+        targetCategorySelect.innerHTML = "";
+        allCats.forEach(function (cat) {
+          var opt = document.createElement("option");
+          opt.value = cat;
+          var hasCloudFolder = Boolean(workspace.subfolders[cat]);
+          if (cat === "其他") {
+            opt.textContent = "其他（預設分類" + (hasCloudFolder ? " · 雲端已有資料夾" : "") + "）";
+          } else {
+            opt.textContent = cat + (hasCloudFolder ? "（雲端已有資料夾）" : "");
+          }
+          targetCategorySelect.appendChild(opt);
+        });
+        targetCategorySelect.value = seen[prevSelected] ? prevSelected : "其他";
+      }
+
+      function renderCloudInventory() {
+        if (!isConnected()) {
+          cloudInventoryBox.style.display = "none";
+          return;
+        }
+        cloudInventoryBox.style.display = "block";
+        cloudBookCountText.textContent = String(workspace.existingBooks.length);
+        var catSet = {};
+        workspace.existingBooks.forEach(function (b) { catSet[b.category || "其他"] = true; });
+        var catCount = Object.keys(catSet).length;
+        cloudCatCountText.textContent = catCount > 0 ? "（涵蓋 " + catCount + " 個書櫃分類）" : "";
+
+        cloudInventoryList.innerHTML = "";
+        if (workspace.existingBooks.length === 0) {
+          var emptyDiv = document.createElement("div");
+          emptyDiv.className = "wb-queue-item";
+          emptyDiv.style.color = "#5F7266";
+          emptyDiv.textContent = "目前雲端「讀欣樹/Books」尚無已授權書檔。歡迎使用下方模式 A 或模式 B 批次加入！";
+          cloudInventoryList.appendChild(emptyDiv);
+          return;
+        }
+
+        workspace.existingBooks.slice(0, 300).forEach(function (b) {
+          var row = document.createElement("div");
+          row.className = "wb-queue-item";
+          row.innerHTML =
+            "<div><span class='wb-queue-name'>" + escapeHtml(b.name) + "</span> " +
+            "<span class='wb-queue-meta'>(" + escapeHtml(formatBytes(b.sizeBytes)) + ")</span></div>" +
+            "<span class='wb-queue-badge ok'>🗂️ " + escapeHtml(b.category) + "</span>";
+          cloudInventoryList.appendChild(row);
+        });
+        if (workspace.existingBooks.length > 300) {
+          var moreRow = document.createElement("div");
+          moreRow.className = "wb-queue-item";
+          moreRow.style.color = "#5F7266";
+          moreRow.textContent = "…以及其餘 " + (workspace.existingBooks.length - 300) + " 本已就緒書檔。";
+          cloudInventoryList.appendChild(moreRow);
+        }
+      }
+
+      toggleInventoryBtn.addEventListener("click", function () {
+        var open = cloudInventoryListWrap.style.display !== "none";
+        cloudInventoryListWrap.style.display = open ? "none" : "block";
+        toggleInventoryBtn.textContent = open ? "展開查看雲端就緒書單" : "收合雲端書單";
+      });
+
+      refreshWorkspaceBtn.addEventListener("click", async function () {
+        if (!isConnected()) return;
+        refreshWorkspaceBtn.disabled = true;
+        refreshWorkspaceBtn.textContent = "⏳ 掃描中…";
+        try {
+          await refreshSubfoldersAndBooks();
+        } catch (err) {
+          showAlert("重新掃描失敗：" + escapeHtml(err && err.message ? err.message : String(err)));
+        } finally {
+          refreshWorkspaceBtn.disabled = false;
+          refreshWorkspaceBtn.textContent = "🔄 重新掃描";
+        }
+      });
+
+      async function ensureCategoryFolderId(categoryName) {
+        var cleanCat = sanitizeCategoryName(categoryName) || "其他";
+        if (workspace.subfolders[cleanCat]) {
+          return workspace.subfolders[cleanCat];
+        }
+        var driveName = toDriveFolderName(cleanCat);
+        if (workspace.pendingFolderPromises[driveName]) {
+          return workspace.pendingFolderPromises[driveName];
+        }
+        var p = (async function () {
+          var folderId = await findOrCreateFolder(driveName, workspace.booksId);
+          workspace.subfolders[cleanCat] = folderId;
+          workspace.subfolderIdToCat[folderId] = cleanCat;
+          rebuildCategorySelectOptions();
+          return folderId;
+        })();
+        workspace.pendingFolderPromises[driveName] = p;
+        try {
+          return await p;
+        } finally {
+          delete workspace.pendingFolderPromises[driveName];
+        }
+      }
+
+      addCategoryBtn.addEventListener("click", async function () {
+        if (!isConnected()) return;
+        var raw = newCategoryInput.value.trim();
+        if (!raw) return;
+        if (RESERVED_TABS[raw]) {
+          showAlert("⚠️ 「" + escapeHtml(raw) + "」為《讀欣樹》系統保留篩選頁籤名稱，請換一個分類名稱。");
+          return;
+        }
+        var clean = sanitizeCategoryName(raw);
+        if (!clean) {
+          showAlert("⚠️ 請輸入有效的分類名稱。");
+          return;
+        }
+        showAlert("");
+        addCategoryBtn.disabled = true;
+        addCategoryBtn.textContent = "建立中…";
+        try {
+          await ensureCategoryFolderId(clean);
+          targetCategorySelect.value = clean;
+          newCategoryInput.value = "";
+        } catch (err) {
+          showAlert("❌ 建立分類資料夾失敗：" + escapeHtml(err && err.message ? err.message : String(err)));
+        } finally {
+          addCategoryBtn.disabled = false;
+          addCategoryBtn.textContent = "新增並選用";
+        }
+      });
+
+      newCategoryInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCategoryBtn.click();
+        }
+      });
+
+      // 模式 A：電腦檔案與整個資料夾拖曳／選取解析
+      selectFilesBtn.addEventListener("click", function () {
+        if (!isConnected()) return;
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      selectFolderBtn.addEventListener("click", function () {
+        if (!isConnected()) return;
+        folderInput.value = "";
+        folderInput.click();
+      });
+
+      dropzone.addEventListener("click", function () {
+        if (!isConnected()) {
+          showAlert("請先點擊上方「🔐 連結我的 Google Drive」登入後，即可開始批次拖曳或選取書檔！");
+          return;
+        }
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files.length > 0) {
+          enqueueLocalFiles(Array.from(fileInput.files).map(function (f) {
+            return { file: f, relativePath: f.webkitRelativePath || f.name };
+          }));
+        }
+      });
+
+      folderInput.addEventListener("change", function () {
+        if (folderInput.files && folderInput.files.length > 0) {
+          enqueueLocalFiles(Array.from(folderInput.files).map(function (f) {
+            return { file: f, relativePath: f.webkitRelativePath || f.name };
+          }));
+        }
+      });
+
+      ["dragenter", "dragover"].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isConnected()) dropzone.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove("dragover");
+        });
+      });
+
+      // 完整迴圈讀取 DirectoryReader.readEntries()，突破 Chromium 單次 100 檔上限
+      function readAllDirectoryEntries(dirReader) {
+        return new Promise(function (resolve, reject) {
+          var all = [];
+          function readBatch() {
+            dirReader.readEntries(function (batch) {
+              if (!batch || batch.length === 0) {
+                resolve(all);
+              } else {
+                all = all.concat(Array.from(batch));
+                readBatch();
+              }
+            }, reject);
+          }
+          readBatch();
+        });
+      }
+
+      async function traverseWebkitEntry(entry, prefix) {
+        if (!entry) return [];
+        if (entry.isFile) {
+          return new Promise(function (resolve) {
+            entry.file(function (file) {
+              resolve([{ file: file, relativePath: prefix ? (prefix + "/" + file.name) : file.name }]);
+            }, function () {
+              resolve([]);
+            });
+          });
+        }
+        if (entry.isDirectory) {
+          var nextPrefix = prefix ? (prefix + "/" + entry.name) : entry.name;
+          var reader = entry.createReader();
+          var children = [];
+          try {
+            children = await readAllDirectoryEntries(reader);
+          } catch (_) {
+            children = [];
+          }
+          var out = [];
+          for (var i = 0; i < children.length; i++) {
+            var sub = await traverseWebkitEntry(children[i], nextPrefix);
+            out = out.concat(sub);
+          }
+          return out;
+        }
+        return [];
+      }
+
+      dropzone.addEventListener("drop", async function (e) {
+        if (!isConnected()) {
+          showAlert("請先點擊上方「🔐 連結我的 Google Drive」完成授權後，再拖曳書檔或資料夾！");
+          return;
+        }
+        showAlert("");
+        var dt = e.dataTransfer;
+        if (!dt) return;
+
+        var collected = [];
+        if (dt.items && dt.items.length > 0 && typeof dt.items[0].webkitGetAsEntry === "function") {
+          var entries = [];
+          for (var i = 0; i < dt.items.length; i++) {
+            var entry = dt.items[i].webkitGetAsEntry();
+            if (entry) entries.push(entry);
+          }
+          for (var j = 0; j < entries.length; j++) {
+            var subFiles = await traverseWebkitEntry(entries[j], "");
+            collected = collected.concat(subFiles);
+          }
+        } else if (dt.files && dt.files.length > 0) {
+          collected = Array.from(dt.files).map(function (f) {
+            return { file: f, relativePath: f.webkitRelativePath || f.name };
+          });
+        }
+        if (collected.length > 0) {
+          enqueueLocalFiles(collected);
+        }
+      });
+
+      function inferCategoryFromRelativePath(relPath, fallbackCat) {
+        if (!autoFolderCatCheck.checked) return fallbackCat;
+        var parts = String(relPath || "").split("/").filter(Boolean);
+        if (parts.length <= 1) return fallbackCat;
+        // 若路徑為 RootFolder/SubCategory/Book.epub，取 SubCategory；若為 CategoryFolder/Book.epub，取 CategoryFolder（排除通用系統資料夾名）
+        var candidate = parts.length >= 3 ? parts[1] : parts[0];
+        if (GENERIC_FOLDER_NAMES[candidate.toLowerCase()]) {
+          return fallbackCat;
+        }
+        var clean = sanitizeCategoryName(candidate);
+        return clean || fallbackCat;
+      }
+
+      function enqueueLocalFiles(entries) {
+        var defaultCat = targetCategorySelect.value || "其他";
+        var ignoredNonBooks = 0;
+        var addedCount = 0;
+
+        entries.forEach(function (entry) {
+          var file = entry.file;
+          if (!file || !file.name) return;
+          if (file.name.charAt(0) === ".") return; // 略過 .DS_Store 等隱藏檔
+          var ext = getExtension(file.name);
+          if (!SUPPORTED_EXTS[ext]) {
+            ignoredNonBooks++;
+            return;
+          }
+          var targetCat = inferCategoryFromRelativePath(entry.relativePath, defaultCat);
+          var item = {
+            uid: nextItemId++,
+            kind: "upload",
+            name: file.name,
+            sizeBytes: file.size || 0,
+            file: file,
+            targetCategory: targetCat,
+            status: "pending", // pending | running | done | skipped | error
+            progressPct: 0,
+            statusLabel: "等待佇列中…",
+            domBadge: null
+          };
+          queueItems.push(item);
+          appendQueueItemDom(item);
+          addedCount++;
+        });
+
+        if (addedCount === 0 && ignoredNonBooks > 0) {
+          showAlert("⚠️ 所選項目中沒有支援的電子書格式（僅支援 <code>.epub</code>、<code>.txt</code>、<code>.pdf</code>、<code>.mobi</code>、<code>.azw3</code>、<code>.cbz</code>）。");
+          return;
+        }
+        if (ignoredNonBooks > 0) {
+          showAlert("ℹ️ 已將 " + addedCount + " 本電子書加入上傳佇列（自動略過資料夾內 " + ignoredNonBooks + " 個非電子書附屬檔案）。");
+        } else {
+          showAlert("");
+        }
+
+        progressPanel.style.display = "block";
+        completionBanner.style.display = "none";
+        updateOverallProgressUi();
+        startQueueWorkers();
+      }
+
+      // 模式 B：Google Picker 挑書一鍵授權歸檔
+      openPickerBtn.addEventListener("click", function () {
+        if (!isConnected()) {
+          showAlert("請先連結您的 Google Drive 帳號。");
+          return;
+        }
+        if (!pickerLoaded || !window.google || !window.google.picker) {
+          showAlert("Google Picker 元件仍在載入中，請稍候 2 秒再點擊。");
+          return;
+        }
+        showAlert("");
+
+        var folderBrowseView = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
+          .setIncludeFolders(true)
+          .setSelectFolderEnabled(false)
+          .setMode(window.google.picker.DocsViewMode.LIST)
+          .setLabel("依雲端硬碟資料夾瀏覽");
+
+        var flatSearchView = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
+          .setIncludeFolders(false)
+          .setMode(window.google.picker.DocsViewMode.LIST)
+          .setLabel("搜尋全部雲端檔案");
+
+        var sharedWithMeView = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
+          .setIncludeFolders(true)
+          .setSelectFolderEnabled(false)
+          .setOwnedByMe(false)
+          .setMode(window.google.picker.DocsViewMode.LIST)
+          .setLabel("與我共用的書檔");
+
+        var picker = new window.google.picker.PickerBuilder()
+          .setAppId(GCP_APP_ID)
+          .setOAuthToken(accessToken)
+          .setDeveloperKey(PICKER_API_KEY)
+          .setOrigin(window.location.protocol + "//" + window.location.host)
+          .setLocale("zh-TW")
+          .enableFeature(window.google.picker.Feature.MULTISELECT_ENABLED)
+          .setTitle("請雙擊進入存放電子書的資料夾，按 Ctrl+A（Mac 為 ⌘+A）或 Shift 全選「書檔本身」")
+          .addView(folderBrowseView)
+          .addView(flatSearchView)
+          .addView(sharedWithMeView)
+          .setCallback(handlePickerCallback)
+          .build();
+
+        picker.setVisible(true);
+      });
+
+      function getSelectedPickerMoveMode() {
+        var radios = document.querySelectorAll("input[name='pickerMoveMode']");
+        for (var i = 0; i < radios.length; i++) {
+          if (radios[i].checked) return radios[i].value;
+        }
+        return "move";
+      }
+
+      function handlePickerCallback(data) {
+        if (!data || data[window.google.picker.Response.ACTION] !== window.google.picker.Action.PICKED) {
+          return;
+        }
+        var docs = data[window.google.picker.Response.DOCUMENTS] || [];
+        if (!docs.length) return;
+
+        var defaultCat = targetCategorySelect.value || "其他";
+        var moveMode = getSelectedPickerMoveMode();
+        var added = 0;
+        var unsupported = 0;
+
+        docs.forEach(function (doc) {
+          var fid = doc.id || doc[window.google.picker.Document.ID];
+          var fname = doc.name || doc[window.google.picker.Document.NAME] || "";
+          var fsize = Number(doc.sizeBytes || doc[window.google.picker.Document.SIZE_BYTES] || 0);
+          var fmime = doc.mimeType || doc[window.google.picker.Document.MIME_TYPE] || "";
+          if (!fid) return;
+          if (fmime === FOLDER_MIME) {
+            unsupported++;
+            return;
+          }
+          if (fname && !SUPPORTED_EXTS[getExtension(fname)]) {
+            unsupported++;
+            return;
+          }
+          var item = {
+            uid: nextItemId++,
+            kind: "picker",
+            driveFileId: fid,
+            name: fname || ("雲端書檔 " + fid),
+            sizeBytes: fsize,
+            moveMode: moveMode,
+            targetCategory: defaultCat,
+            status: "pending",
+            progressPct: 0,
+            statusLabel: "等待授權歸檔…",
+            domBadge: null
+          };
+          queueItems.push(item);
+          appendQueueItemDom(item);
+          added++;
+        });
+
+        if (added === 0 && unsupported > 0) {
+          showAlert("⚠️ 請雙擊進入資料夾後選取「電子書檔案本身」（支援 <code>.epub</code>、<code>.txt</code>、<code>.pdf</code>、<code>.mobi</code>、<code>.azw3</code>、<code>.cbz</code>）；僅選取外層資料夾或非電子書格式無法直接入庫。");
+          return;
+        }
+        if (unsupported > 0) {
+          showAlert("ℹ️ 已將 " + added + " 本雲端電子書加入歸檔佇列（略過 " + unsupported + " 個非支援格式項目）。");
+        } else {
+          showAlert("");
+        }
+
+        progressPanel.style.display = "block";
+        completionBanner.style.display = "none";
+        updateOverallProgressUi();
+        startQueueWorkers();
+      }
+
+      // 佇列 UI 與並發處理器（3 路並發兼顧速度與 Google Drive API 速率限制）
+      function appendQueueItemDom(item) {
+        var row = document.createElement("div");
+        row.className = "wb-queue-item";
+        row.id = "wb-item-" + item.uid;
+
+        var left = document.createElement("div");
+        left.style.flex = "1";
+        left.style.minWidth = "200px";
+        var modeTag = item.kind === "picker" ? "☁️ 雲端挑書" : "💻 電腦上傳";
+        left.innerHTML =
+          "<div class='wb-queue-name'>" + escapeHtml(item.name) + "</div>" +
+          "<div class='wb-queue-meta'>" + modeTag +
+          (item.sizeBytes > 0 ? " · " + escapeHtml(formatBytes(item.sizeBytes)) : "") +
+          " · 目標：<code>讀欣樹/Books/" + escapeHtml(item.targetCategory) + "</code></div>";
+
+        var badge = document.createElement("span");
+        badge.className = "wb-queue-badge";
+        badge.textContent = item.statusLabel;
+        item.domBadge = badge;
+
+        row.appendChild(left);
+        row.appendChild(badge);
+        queueList.appendChild(row);
+      }
+
+      function updateItemBadge(item, cls, text) {
+        item.statusLabel = text;
+        if (item.domBadge) {
+          item.domBadge.className = "wb-queue-badge" + (cls ? " " + cls : "");
+          item.domBadge.textContent = text;
+        }
+      }
+
+      function updateOverallProgressUi() {
+        var total = queueItems.length;
+        if (total === 0) {
+          progressPanel.style.display = "none";
+          return;
+        }
+        var done = 0, skipped = 0, failed = 0, running = 0, pending = 0;
+        var pctSum = 0;
+        queueItems.forEach(function (it) {
+          if (it.status === "done") { done++; pctSum += 100; }
+          else if (it.status === "skipped") { skipped++; pctSum += 100; }
+          else if (it.status === "error") { failed++; pctSum += 100; }
+          else if (it.status === "running") { running++; pctSum += (it.progressPct || 10); }
+          else { pending++; }
+        });
+
+        var finishedTotal = done + skipped + failed;
+        var overallPct = total > 0 ? Math.min(100, Math.round(pctSum / total)) : 0;
+        progressBarFill.style.width = overallPct + "%";
+
+        if (running > 0 || pending > 0) {
+          progressHeadline.textContent = "⏳ 正在處理書檔佇列（" + finishedTotal + " / " + total + "，進度 " + overallPct + "%）…";
+          cancelQueueBtn.style.display = "inline-block";
+        } else {
+          progressHeadline.textContent = "✅ 批次佇列處理完畢（共 " + total + " 本）";
+          cancelQueueBtn.style.display = "none";
+        }
+        progressStatsText.textContent =
+          "成功歸入書庫：" + done + " 本 ｜ 已存在略過：" + skipped + " 本 ｜ 失敗：" + failed + " 本" +
+          (pending > 0 ? " ｜ 等待中：" + pending + " 本" : "");
+      }
+
+      cancelQueueBtn.addEventListener("click", function () {
+        cancelRequested = true;
+        queueItems.forEach(function (it) {
+          if (it.status === "pending") {
+            it.status = "skipped";
+            updateItemBadge(it, "skip", "⏹️ 已取消");
+          }
+        });
+        updateOverallProgressUi();
+      });
+
+      clearQueueBtn.addEventListener("click", function () {
+        queueItems = queueItems.filter(function (it) { return it.status === "running"; });
+        queueList.innerHTML = "";
+        queueItems.forEach(appendQueueItemDom);
+        completionBanner.style.display = "none";
+        updateOverallProgressUi();
+      });
+
+      async function startQueueWorkers() {
+        if (isProcessingQueue) return;
+        isProcessingQueue = true;
+        cancelRequested = false;
+
+        var CONCURRENCY = 3;
+        async function workerLoop() {
+          while (!cancelRequested) {
+            var nextItem = null;
+            for (var i = 0; i < queueItems.length; i++) {
+              if (queueItems[i].status === "pending") {
+                nextItem = queueItems[i];
+                nextItem.status = "running";
+                break;
+              }
+            }
+            if (!nextItem) break;
+            updateOverallProgressUi();
+
+            try {
+              if (nextItem.kind === "upload") {
+                await processLocalUploadItem(nextItem);
+              } else {
+                await processPickerItem(nextItem);
+              }
+            } catch (err) {
+              nextItem.status = "error";
+              updateItemBadge(nextItem, "err", "❌ 失敗：" + (err && err.message ? err.message : "網路錯誤"));
+            }
+            updateOverallProgressUi();
+          }
+        }
+
+        var workers = [];
+        for (var w = 0; w < CONCURRENCY; w++) {
+          workers.push(workerLoop());
+        }
+        await Promise.all(workers);
+        isProcessingQueue = false;
+        renderCloudInventory();
+        updateOverallProgressUi();
+
+        var succeededCount = queueItems.filter(function (it) { return it.status === "done"; }).length;
+        if (succeededCount > 0) {
+          completionBanner.style.display = "block";
+          completionBanner.innerHTML =
+            "🎉 <strong>已成功將 " + succeededCount + " 本電子書授權並歸入您的 Google Drive <code>讀欣樹/Books</code>！</strong><br />" +
+            "現在請拿起您的<strong>電子紙閱讀器或手機</strong>，打開《讀欣樹》→「<strong>雲端設定</strong>」→ 點擊「<strong>立即同步</strong>」，這批書籍就會自動出現在書閣對應分類中（雲端待下載模式不預佔裝置容量，點擊封面即可下載閱讀）！";
+        }
+      }
+
+      // 單檔電腦上傳（<= 8MB 單趟 Multipart 串流；> 8MB 自動啟用 Google Resumable 分段續傳）
+      async function processLocalUploadItem(item) {
+        var file = item.file;
+        if (skipDuplicatesCheck.checked) {
+          var dup = workspace.existingBooks.find(function (b) {
+            return b.name === file.name && b.sizeBytes === file.size;
+          });
+          if (dup) {
+            item.status = "skipped";
+            item.progressPct = 100;
+            updateItemBadge(item, "skip", "⏭️ 雲端已有同名書檔（分類：" + dup.category + "）");
+            return;
+          }
+        }
+
+        updateItemBadge(item, "run", "準備分類資料夾…");
+        var folderId = await ensureCategoryFolderId(item.targetCategory);
+        var mimeType = getMimeForBook(file.name);
+        var uploadedMeta = null;
+
+        if (file.size > 8 * 1024 * 1024) {
+          uploadedMeta = await uploadResumableWithFallback(file, folderId, mimeType, function (pct) {
+            item.progressPct = pct;
+            updateItemBadge(item, "run", "上傳中 " + pct + "%");
+            updateOverallProgressUi();
+          });
+        } else {
+          uploadedMeta = await uploadMultipartBlob(file, folderId, mimeType, function (pct) {
+            item.progressPct = pct;
+            updateItemBadge(item, "run", "上傳中 " + pct + "%");
+            updateOverallProgressUi();
+          });
+        }
+
+        workspace.existingBooks.push({
+          id: uploadedMeta.id,
+          name: uploadedMeta.name || file.name,
+          sizeBytes: Number(uploadedMeta.size) || file.size,
+          parentId: folderId,
+          category: item.targetCategory
+        });
+        item.status = "done";
+        item.progressPct = 100;
+        updateItemBadge(item, "ok", "✅ 已上傳至 " + item.targetCategory);
+      }
+
+      function uploadMultipartBlob(file, parentFolderId, mimeType, onProgress) {
+        return new Promise(function (resolve, reject) {
+          var boundary = "-------DuXinShuBoundary" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+          var metadata = {
+            name: file.name,
+            parents: [parentFolderId]
+          };
+          var preamble =
+            "--" + boundary + "\r\n" +
+            "Content-Type: application/json; charset=UTF-8\r\n\r\n" +
+            JSON.stringify(metadata) + "\r\n" +
+            "--" + boundary + "\r\n" +
+            "Content-Type: " + mimeType + "\r\n\r\n";
+          var epilogue = "\r\n--" + boundary + "--";
+          var bodyBlob = new Blob([preamble, file, epilogue], {
+            type: "multipart/related; boundary=" + boundary
+          });
+
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,size", true);
+          xhr.setRequestHeader("Authorization", "Bearer " + accessToken);
+          xhr.upload.onprogress = function (evt) {
+            if (evt.lengthComputable && onProgress) {
+              onProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
+            }
+          };
+          xhr.onload = function () {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                resolve(JSON.parse(xhr.responseText));
+              } catch (e) {
+                reject(new Error("解析上傳回應失敗"));
+              }
+            } else {
+              reject(new Error("HTTP " + xhr.status));
+            }
+          };
+          xhr.onerror = function () {
+            reject(new Error("網路連線中斷"));
+          };
+          xhr.send(bodyBlob);
+        });
+      }
+
+      async function uploadResumableWithFallback(file, parentFolderId, mimeType, onProgress) {
+        var initResp = await fetch(
+          "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,size",
+          {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + accessToken,
+              "Content-Type": "application/json; charset=UTF-8",
+              "X-Upload-Content-Type": mimeType,
+              "X-Upload-Content-Length": String(file.size)
+            },
+            body: JSON.stringify({
+              name: file.name,
+              parents: [parentFolderId]
+            })
+          }
+        );
+
+        if (!initResp.ok) {
+          throw new Error("啟動大檔續傳失敗 (HTTP " + initResp.status + ")");
+        }
+        var uploadUrl = initResp.headers.get("Location");
+        if (!uploadUrl) {
+          return uploadMultipartBlob(file, parentFolderId, mimeType, onProgress);
+        }
+
+        return new Promise(function (resolve, reject) {
+          var xhr = new XMLHttpRequest();
+          xhr.open("PUT", uploadUrl, true);
+          xhr.setRequestHeader("Content-Type", mimeType);
+          xhr.upload.onprogress = function (evt) {
+            if (evt.lengthComputable && onProgress) {
+              onProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
+            }
+          };
+          xhr.onload = function () {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                resolve(JSON.parse(xhr.responseText));
+              } catch (e) {
+                reject(new Error("解析續傳回應失敗"));
+              }
+            } else {
+              reject(new Error("續傳失敗 HTTP " + xhr.status));
+            }
+          };
+          xhr.onerror = function () {
+            reject(new Error("大檔上傳連線中斷"));
+          };
+          xhr.send(file);
+        });
+      }
+
+      // 單檔 Google Picker 已選取雲端書檔歸檔處理
+      async function processPickerItem(item) {
+        updateItemBadge(item, "run", "讀取雲端檔案資訊…");
+        var meta = await driveApiFetch(
+          "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(item.driveFileId) +
+          "?fields=id,name,mimeType,size,parents,trashed"
+        );
+        if (!meta || !meta.id) {
+          throw new Error("找不到該雲端檔案");
+        }
+        item.name = meta.name || item.name;
+        item.sizeBytes = Number(meta.size) || item.sizeBytes;
+
+        var ext = getExtension(item.name);
+        if (!SUPPORTED_EXTS[ext]) {
+          item.status = "skipped";
+          updateItemBadge(item, "skip", "⚠️ 非支援電子書格式");
+          return;
+        }
+
+        var parents = Array.isArray(meta.parents) ? meta.parents : [];
+        var firstParent = parents.length > 0 ? parents[0] : "";
+
+        // 若檔案原本就已經位於「受本專案授權的 讀欣樹/Books/<分類>」子資料夾內，Picker 點選當下已完成授權，原地保留分類即可！
+        if (firstParent && workspace.subfolderIdToCat[firstParent] && item.moveMode === "move") {
+          var existingCat = workspace.subfolderIdToCat[firstParent];
+          if (!workspace.existingBooks.some(function (b) { return b.id === meta.id; })) {
+            workspace.existingBooks.push({
+              id: meta.id,
+              name: item.name,
+              sizeBytes: item.sizeBytes,
+              parentId: firstParent,
+              category: existingCat
+            });
+          }
+          item.status = "done";
+          item.progressPct = 100;
+          updateItemBadge(item, "ok", "✅ 已原地授權生效（" + existingCat + "）");
+          return;
+        }
+
+        var targetFolderId = await ensureCategoryFolderId(item.targetCategory);
+
+        if (item.moveMode === "copy") {
+          updateItemBadge(item, "run", "建立授權書庫副本中…");
+          var copied = await driveApiFetch(
+            "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(meta.id) + "/copy?fields=id,name,size",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=UTF-8" },
+              body: JSON.stringify({
+                name: item.name,
+                parents: [targetFolderId]
+              })
+            }
+          );
+          workspace.existingBooks.push({
+            id: copied.id,
+            name: copied.name || item.name,
+            sizeBytes: Number(copied.size) || item.sizeBytes,
+            parentId: targetFolderId,
+            category: item.targetCategory
+          });
+          item.status = "done";
+          item.progressPct = 100;
+          updateItemBadge(item, "ok", "✅ 已建立副本至 " + item.targetCategory);
+          return;
+        }
+
+        // 預設 move 模式：直接搬移至受授權的 讀欣樹/Books/<目標分類>（若為他人共用檔無法搬移，自動降級為建立副本）
+        updateItemBadge(item, "run", "移入讀欣樹書庫中…");
+        var queryParts = ["fields=id,name", "addParents=" + encodeURIComponent(targetFolderId)];
+        if (parents.length > 0) {
+          queryParts.push("removeParents=" + encodeURIComponent(parents.join(",")));
+        }
+        try {
+          await driveApiFetch(
+            "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(meta.id) + "?" + queryParts.join("&"),
+            {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json; charset=UTF-8" },
+              body: "{}"
+            }
+          );
+          if (!workspace.existingBooks.some(function (b) { return b.id === meta.id; })) {
+            workspace.existingBooks.push({
+              id: meta.id,
+              name: item.name,
+              sizeBytes: item.sizeBytes,
+              parentId: targetFolderId,
+              category: item.targetCategory
+            });
+          }
+          item.status = "done";
+          item.progressPct = 100;
+          updateItemBadge(item, "ok", "✅ 已移入 " + item.targetCategory);
+        } catch (moveErr) {
+          // 例如「與我共用」的非擁有者書檔無法移除原父目錄，自動改用建立副本歸入書庫
+          var fallbackCopy = await driveApiFetch(
+            "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(meta.id) + "/copy?fields=id,name,size",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=UTF-8" },
+              body: JSON.stringify({
+                name: item.name,
+                parents: [targetFolderId]
+              })
+            }
+          );
+          workspace.existingBooks.push({
+            id: fallbackCopy.id,
+            name: fallbackCopy.name || item.name,
+            sizeBytes: Number(fallbackCopy.size) || item.sizeBytes,
+            parentId: targetFolderId,
+            category: item.targetCategory
+          });
+          item.status = "done";
+          item.progressPct = 100;
+          updateItemBadge(item, "ok", "✅ 已建立授權副本至 " + item.targetCategory);
+        }
+      }
+
+      // 確保非同步外部腳本若先完成也能順利初始化
+      document.addEventListener("DOMContentLoaded", function () {
+        initGisIfReady();
+        initGapiIfReady();
+        updateControlsState();
+      });
+    })();
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="window.__onGisLoaded && window.__onGisLoaded()"></script>
+  <script src="https://apis.google.com/js/api.js" async defer onload="window.__onGapiLoaded && window.__onGapiLoaded()"></script>
+</body>
+</html>

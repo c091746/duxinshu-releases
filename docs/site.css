@@ -624,3 +624,248 @@ h2 {
   font-size: 0.87rem;
   color: var(--text-muted);
 }
+
+/* 電腦端 Google Drive 批次傳書與雲端挑書工作台 */
+.wb-auth-card {
+  background: linear-gradient(135deg, #F2F9F5 0%, #FBFDFB 100%);
+  border: 1.5px solid #C6DED0;
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin: 18px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wb-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #E8EFEA;
+  color: #3D5446;
+}
+
+.wb-status-pill.connected {
+  background: #DCF2E4;
+  color: #165936;
+  border: 1px solid #B3DEC4;
+}
+
+.wb-config-bar {
+  background: #F8FBF9;
+  border: 1.5px solid #D6E4DA;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin: 16px 0;
+}
+
+.wb-config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.wb-select,
+.wb-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid #C5D6CC;
+  border-radius: 9px;
+  font-size: 0.93rem;
+  background: #FFFFFF;
+  color: var(--text-main);
+}
+
+.wb-modes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  margin: 18px 0;
+}
+
+.wb-mode-card {
+  background: #FCFDFC;
+  border: 1.5px solid #D2E2D7;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 14px rgba(20, 45, 30, 0.04);
+}
+
+.wb-mode-card.disabled {
+  opacity: 0.62;
+}
+
+.wb-dropzone {
+  border: 2px dashed #9AC2AC;
+  background: #F3F9F5;
+  border-radius: 14px;
+  padding: 26px 18px;
+  text-align: center;
+  transition: background 0.16s, border-color 0.16s, transform 0.12s;
+  cursor: pointer;
+  margin: 12px 0;
+}
+
+.wb-dropzone:hover,
+.wb-dropzone.dragover {
+  background: #E4F3EA;
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.wb-dropzone-icon {
+  font-size: 2.1rem;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.wb-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: #35493D;
+  margin: 8px 0;
+  cursor: pointer;
+}
+
+.wb-check-label input {
+  margin-top: 4px;
+}
+
+.wb-progress-panel {
+  background: #FFFFFF;
+  border: 1.5px solid #CCE0D3;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin: 20px 0;
+  display: none;
+}
+
+.wb-progress-track {
+  width: 100%;
+  height: 12px;
+  background: #E7EFEA;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.wb-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1E5E3F 0%, #2E8B5C 100%);
+  border-radius: 999px;
+  transition: width 0.18s ease;
+}
+
+.wb-queue-list {
+  max-height: 340px;
+  overflow-y: auto;
+  border: 1px solid #E1EBE4;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+.wb-queue-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #EEF4F0;
+  font-size: 0.86rem;
+}
+
+.wb-queue-item:last-child {
+  border-bottom: none;
+}
+
+.wb-queue-name {
+  font-weight: 600;
+  color: #1F2D24;
+  word-break: break-all;
+}
+
+.wb-queue-meta {
+  font-size: 0.79rem;
+  color: var(--text-muted);
+}
+
+.wb-queue-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #EEF4F0;
+  color: #365242;
+  white-space: nowrap;
+}
+
+.wb-queue-badge.ok {
+  background: #DCF2E4;
+  color: #155734;
+}
+
+.wb-queue-badge.run {
+  background: #E4F0FB;
+  color: #174E82;
+}
+
+.wb-queue-badge.skip {
+  background: #F4F5F4;
+  color: #5C6B62;
+}
+
+.wb-queue-badge.err {
+  background: #FDECEC;
+  color: #9C2424;
+}
+
+.wb-cloud-inventory {
+  background: #F7FAF8;
+  border: 1px solid #D7E4DC;
+  border-radius: 12px;
+  padding: 12px 15px;
+  margin-top: 14px;
+  font-size: 0.87rem;
+}
+
+.wb-step-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.wb-step-card {
+  background: #F8FBF9;
+  border: 1px solid #D8E5DC;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.wb-step-num {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
