@@ -1,6 +1,9 @@
-/* 《讀欣樹 DuXinShu Reader》官網 22 大核心功能高解析向量動態示範引擎（與 Google Play 商店版介面 100% 同步 · Retina 60fps Canvas） */
+/* 《讀欣樹 DuXinShu Reader》官網 22 大核心功能高解析向量動態示範引擎（與 Google Play 商店版介面 100% 同步 · 手機／平板／電腦自適應零截斷 Retina 60fps Canvas） */
 (function () {
   "use strict";
+
+  var DESIGN_W = 440;
+  var DESIGN_H = 210;
 
   var PRIMARY = "#1E5E3F";
   var PRIMARY_SOFT = "rgba(30, 94, 63, 0.13)";
@@ -10,6 +13,9 @@
   var STAGE_BG = "#E9F0EA";
   var TEXT_DARK = "#1F2D24";
   var TEXT_MUTED = "#5A6E61";
+
+  var FONT_SANS = '-apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif';
+  var FONT_SERIF = '"Noto Serif TC", "Songti TC", "PingFang TC", serif';
 
   var TOPICS = [
     // ═══════════════ 專頁一：閱讀排版・漫畫 PDF ＆ 電子紙（7 組動圖） ═══════════════
@@ -62,7 +68,7 @@
       paths: [
         { label: "選字工具列", route: "書頁長按文字拖曳水滴游標 → 彈出選單點選【劃線】、【自由筆記】、【查詞】、【金句卡】、【搜尋】、【替換】或【複製】" },
         { label: "全書繁簡通搜", route: "閱讀畫面輕點中央 → 頂部【🔍 搜尋圖示】（或選字點【搜尋】）→ 開啟【書內全文檢索（支援繁簡通搜）】" },
-        { label: "查詞預設管道", route: "底部【設定】分頁 →【選字單點「查詞」預設管道】→ 可指定教育部萌典、維基百科、Google 翻譯或本機詞典 App" }
+        { label: "查詞預設管道", route: "底部【設定】分頁 →【選字單點「查詞」預設管道】→ 可指定線上國語辭典、百科查詢、線上翻譯或本機詞典 App" }
       ],
       bullets: [
         "支援四色重點劃線與個人心得摘要（亦可點底部【劃線】快速擷取本頁段落，並於底部【目錄】→【本書重點】總覽跳轉）。",
@@ -134,7 +140,7 @@
       badge: "電子紙專屬最佳化",
       trialTag: "🌱 免費版內建開放測試",
       title: "🖥️ 電子紙（E-Ink）高對比無殘影模式 ＋ 九宮格觸控＆藍牙翻頁器",
-      summary: "專為文石 BOOX、MooInk、HyRead、Meebook、Bigme、Viwoods 等開放式墨水屏打造的純黑白高對比無殘影模式，關閉多餘動畫閃爍並支援手寫筆硬體加速。",
+      summary: "專為各家開放式 Android 電子紙（E-Ink）墨水屏打造的純黑白高對比無殘影模式，關閉多餘動畫閃爍並支援電磁手寫筆硬體加速。",
       paths: [
         { label: "E-Ink 無殘影模式", route: "底部【設定】→【介面美學、桌面小工具與電子紙模式】→ 開啟【E-Ink 高對比無殘影模式】（或於閱讀中底部【紙張】開啟，並設定【電子紙翻頁全刷除殘影頻率】）" },
         { label: "九宮格與自動翻頁", route: "閱讀畫面輕點中央 → 底部【紙張】→【▶ 九宮格點擊區塊自訂】→ 指派 9 格動作、套用【單手大範圍下頁】或設定【定時自動翻頁間隔】" },
@@ -190,7 +196,7 @@
       featured: false,
       badge: "自由筆記工坊 · 知識圖譜",
       trialTag: "🌱 免費版累計限建 3 篇（買斷無限）",
-      title: "🔗 Obsidian 風格 [[雙向連結]]、#多層標籤、隱私上鎖與匯出",
+      title: "🔗 卡片盒 [[雙向連結]] 知識網、#多層標籤、隱私上鎖與匯出",
       summary: "在筆記內輸入 [[目標筆記標題]]（或點底部「🔗 +[[連結]]」挑選），就像裝上任意門把跨書筆記串成雙向互通的個人知識庫。",
       paths: [
         { label: "插入雙向連結", route: "底部【枝葉筆記】→【📓 自由筆記】開啟筆記 →【⌨️ 打字排版】底部快捷列點【🔗 +[[連結]]】（或直接輸入 [[筆記標題]]）" },
@@ -235,7 +241,7 @@
         { label: "切換模板／PDF底紙", route: "自由筆記頂部點選【📄 康乃爾筆記】（目前底紙鈕）→ 切換 8 款內建模板或點【匯入自訂 PDF 當作底紙（手帳／講義表單）】" }
       ],
       bullets: [
-        "支援文石 BOOX 等電子紙手寫筆硬體加速與防誤觸（手指單指捲動紙張、觸控筆精準落筆），雙指放上畫布最高可放大 3.5 倍寫細字。",
+        "支援電子紙電磁手寫筆硬體加速與防誤觸（手指單指捲動紙張、觸控筆精準落筆），雙指放上畫布最高可放大 3.5 倍寫細字。",
         "隨手畫出直線、箭頭、圓形、三角形或矩形後「筆尖停在螢幕 0.4 秒不抬起」，歪斜線條瞬間吸附為端正幾何圖形！",
         "手寫畫布筆跡會於背景自動建立離線 OCR 索引，在【枝葉筆記】搜尋欄輸入關鍵字也能直接搜出手寫頁。"
       ]
@@ -265,15 +271,15 @@
       badge: "記憶閃卡工坊",
       trialTag: "🌱 免費版上限 15 張閃卡（買斷無限）",
       title: "🃏 記憶閃卡（Spaced Repetition）：一鍵從劃線匯入 ＋ 智慧排程",
-      summary: "不必重新手打單字卡！一鍵把書中重點劃線與自由筆記內的「💡 問答卡」自動匯入為正反面抽考閃卡，依艾賓浩斯／SM-2 記憶曲線安排複習。",
+      summary: "不必重新手打單字卡！一鍵把書中重點劃線與自由筆記內的「💡 問答卡」自動匯入為正反面抽考閃卡，依科學記憶曲線智慧安排下次複習。",
       paths: [
         { label: "進入與自動匯入", route: "底部【枝葉筆記】分頁 → 右上角點選【閃卡】→ 點頂部【⚡ 從劃線與問答自動匯入】或【➕ 新增閃卡】" },
-        { label: "翻面作答與排程", route: "閃卡畫面點【翻開解答】→ 依熟悉度點選【重來】（1 分鐘後再考）／【偏難】／【記得】／【熟練】；右上可點【📤 匯出 Anki (.tsv)】" }
+        { label: "翻面作答與排程", route: "閃卡畫面點【翻開解答】→ 依熟悉度點選【重來】（1 分鐘後再考）／【偏難】／【記得】／【熟練】；右上可匯出通用製表符閃卡檔（.tsv）" }
       ],
       bullets: [
         "附有個人心得的書籍劃線會自動轉為「心得提問 → 原文解答」，純劃線則智慧挖空產生「填空記憶卡」，並支援點【📖 跳回原書對應段落】。",
         "四級記憶回饋（重來／偏難／記得／熟練）自動計算下次到期日，今日到期卡片複習完也可點【提前自主練習全部】。",
-        "所有閃卡牌組與複習排程進度皆支援四大雲端跨手機與電子紙閱讀器雙向同步，並可匯出標準 Anki `.tsv` 檔。"
+        "所有閃卡牌組與複習排程進度皆支援四大雲端跨手機與電子紙閱讀器雙向同步，並可匯出通用製表符 `.tsv` 閃卡題庫檔。"
       ]
     },
     {
@@ -287,7 +293,7 @@
       paths: [
         { label: "開始音筆同步錄音", route: "開啟自由筆記 → 點頂部【🎙️ 錄音】開始錄製 → 錄音期間於【🎨 原跡繪圖】手寫重點即自動綁定秒數" },
         { label: "點字跳播當時原音", route: "切至【🎨 原跡繪圖】→ 工具列選【點讀複習】→ 點擊畫布上任一筆手寫字跡，音軌即自動跳回落筆前 1.5 秒播放" },
-        { label: "語音轉字與逐字稿", route: "【⌨️ 打字排版】底部點【🎤 語音轉字】即時聽寫；或於錄音清單轉出逐字稿點【➕ 將整段逐字稿插入筆記內文】（可於頂部【⚙️】選填個人 Gemini API Key 摘要）" }
+        { label: "語音轉字與逐字稿", route: "【⌨️ 打字排版】底部點【🎤 語音轉字】即時聽寫；或於錄音清單轉出逐字稿點【➕ 將整段逐字稿插入筆記內文】（亦可於頂部【⚙️】選填個人雲端 API 金鑰整理重點摘要）" }
       ],
       bullets: [
         "錄音時不必盯著時間抄秒數，只要隨手在講義畫一顆星或寫下「必考結論」，字跡本身就是聲音書籤。",
@@ -331,7 +337,7 @@
       bullets: [
         "「藏書輪盤」由陪讀夥伴立繪溫柔捧護掌中好書，點掌中書籍即刻展卷；書封宮格與資料夾亦支援小／中／大／特大 4 段圖示尺寸。",
         "匯入整個資料夾時自動依子資料夾建立書櫃分類與標籤，並內建疑似重複書籍智慧偵測（可一鍵替換升級舊版並繼承進度與筆記）。",
-        "免插傳輸線！開啟【Wi-Fi 網頁傳書】即可於同區網電腦瀏覽器拖曳傳書；【OPDS 線上書庫】可直接連線個人 Calibre-Web、Komga 或公版書庫下載。"
+        "免插傳輸線！開啟【Wi-Fi 網頁傳書】即可於同區網電腦瀏覽器拖曳傳書；【OPDS 線上書庫】可直接連線個人自架 OPDS 書庫伺服器或公版線上書庫下載。"
       ]
     },
     {
@@ -348,7 +354,7 @@
         { label: "單本修改書名作者", route: "於書封右上角點【⋮】開啟書籍管理面板 → 直接編輯【書名】、【作者】、星等書評、分類與 #標籤 → 點【儲存書籍資訊】" }
       ],
       bullets: [
-        "「智慧保留原集數」能從 `[好書網] 詭秘之主_01_小丑(精校版)` 自動擷取集數與副標題，一鍵統一為 `詭秘之主 第01集 小丑`（提供第01集／第01卷／第01話／Vol.01 等 9 種格式）。",
+        "「智慧保留原集數」能從 `[初稿備份] 林間奇譚_01_啟程(修訂版)` 自動擷取集數與副標題，一鍵統一為 `林間奇譚 第01集 啟程`（提供第01集／第01卷／第01話／Vol.01 等 9 種格式）。",
         "遇到無數字集數的「番外篇、設定集、外傳」自動保留尾端文字絕不覆蓋撞名，並醒目標示提醒，可點每列右側 `✏️` 單本獨立微調或按 `↑↓` 調整冊序。",
         "勾選【☁️ 同步修改雲端硬碟實體檔名】後，Google Drive / Dropbox / OneDrive / WebDAV 上的檔案名稱也會同步更新（離線修改時自動排入佇列，連網同步即自動補改），閱讀進度與筆記 100% 不中斷！"
       ]
@@ -387,7 +393,7 @@
       ],
       bullets: [
         "跨手機、平板與電子紙雙向同步閱讀進度、書櫃分類、自訂標籤、作品星等書評、四色劃線、PDF 手寫筆跡、自由筆記與記憶閃卡。",
-        "電子紙相容貼心設計：Google Drive 同時提供「選擇系統 Google 帳號登入」與「透過網頁瀏覽器 OAuth 授權登入」雙通道，亦原生支援 Synology / QNAP NAS、Nextcloud、堅果雲與 Koofr 等 WebDAV。",
+        "電子紙相容貼心設計：Google Drive 同時提供「選擇系統 Google 帳號登入」與「透過網頁瀏覽器 OAuth 授權登入」雙通道，亦原生支援個人自架 NAS 與各家標準 WebDAV 雲端伺服器。",
         "已在 Android 手機 Google Play 單次買斷完整版（NT$ 60）的讀者，於電子紙閱讀器登入同一雲端帳號並點【立即雙向同步】，即可免費在線連動最多 2 台本人閱讀器。"
       ]
     },
@@ -444,7 +450,7 @@
   }
 
   function roundRect(ctx, x, y, w, h, r) {
-    var rad = Math.min(r, w * 0.5, h * 0.5);
+    var rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
     ctx.beginPath();
     ctx.moveTo(x + rad, y);
     ctx.arcTo(x + w, y, x + w, y + h, rad);
@@ -467,19 +473,54 @@
     }
   }
 
+  /* 智慧自適應單行文字：自動測量字寬並微調字級＋傳入 maxWidth，確保在任何手機系統字體下絕不超框 */
+  function drawFitText(ctx, text, x, y, maxW, color, weight, fontPx, family, align, baseline) {
+    var str = String(text || "");
+    var fam = family || FONT_SANS;
+    var wt = weight || "600";
+    var px = fontPx || 11;
+    var budget = Math.max(12, maxW || DESIGN_W - x - 16);
+
+    ctx.font = wt + " " + px + "px " + fam;
+    var measured = ctx.measureText(str).width;
+    if (measured > budget && measured > 0) {
+      var scaled = Math.max(7.4, Math.floor(((px * budget) / measured) * 10) / 10);
+      ctx.font = wt + " " + scaled + "px " + fam;
+    }
+    ctx.fillStyle = color || TEXT_DARK;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "top";
+    ctx.fillText(str, x, y, budget);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+  }
+
+  /* 智慧自適應膠囊標籤：內建邊距預算檢查，任何字長皆優雅置中／靠左且絕不穿出膠囊邊框 */
   function drawPill(ctx, text, x, y, w, h, bg, border, color, fontPx, alignLeft) {
     fillStrokeCard(ctx, x, y, w, h, 7, bg, border, border ? 1.4 : 0);
+    var padX = alignLeft ? 10 : 6;
+    var innerMaxW = Math.max(10, w - padX * 2);
+    var px = fontPx || 10.5;
+    var str = String(text || "");
+
+    ctx.font = "700 " + px + "px " + FONT_SANS;
+    var measured = ctx.measureText(str).width;
+    if (measured > innerMaxW && measured > 0) {
+      var scaled = Math.max(7.2, Math.floor(((px * innerMaxW) / measured) * 10) / 10);
+      ctx.font = "700 " + scaled + "px " + FONT_SANS;
+    }
+
     ctx.fillStyle = color || PRIMARY;
-    ctx.font = "700 " + (fontPx || 11) + 'px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
     ctx.textBaseline = "middle";
     if (alignLeft) {
       ctx.textAlign = "left";
-      ctx.fillText(text, x + 10, y + h * 0.5 + 0.5);
+      ctx.fillText(str, x + padX, y + h * 0.5 + 0.5, innerMaxW);
     } else {
       ctx.textAlign = "center";
-      ctx.fillText(text, x + w * 0.5, y + h * 0.5 + 0.5);
+      ctx.fillText(str, x + w * 0.5, y + h * 0.5 + 0.5, innerMaxW);
     }
     ctx.textAlign = "left";
+    ctx.textBaseline = "top";
   }
 
   function drawTapRipple(ctx, cx, cy, r) {
@@ -507,41 +548,53 @@
       case "reader_vertical": {
         var isVert = phase >= 0.44;
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, isVert ? "#FBF6EA" : CARD_BG, isVert ? "#B8892D" : PRIMARY, isVert ? 2 : 1.5);
-        if (isVert) fillStrokeCard(ctx, 13, 13, w - 26, h - 26, 7, null, "rgba(184,137,45,0.45)", 1);
-        drawPill(ctx, isVert ? "✓ 直排 · 繁體·替換 · 兩端對齊" : "頂部「直排」＋ 底部「繁體·替換」", 16, 16, 186, 24, isVert ? ACCENT_SOFT : PRIMARY_SOFT, isVert ? ACCENT : PRIMARY, isVert ? "#9A4E0D" : PRIMARY, 9.8);
-        if (phase > 0.34 && phase < 0.48) drawTapRipple(ctx, 104, 28, 14);
+        if (isVert) fillStrokeCard(ctx, 13, 13, w - 26, h - 26, 7, null, "rgba(184,137,45,0.42)", 1);
+        drawPill(
+          ctx,
+          isVert ? "✓ 直排 · 繁體·替換 · 兩端對齊" : "頂部「直排」＋ 底部「繁體·替換」",
+          18, 18, 232, 26,
+          isVert ? ACCENT_SOFT : PRIMARY_SOFT,
+          isVert ? ACCENT : PRIMARY,
+          isVert ? "#9A4E0D" : PRIMARY,
+          10.4
+        );
+        if (phase > 0.34 && phase < 0.48) drawTapRipple(ctx, 134, 31, 14);
 
         if (!isVert) {
-          ctx.fillStyle = TEXT_MUTED;
-          ctx.font = '600 10.5px "Noto Sans TC", sans-serif';
-          ctx.fillText("原始橫排簡體書檔（一簡對多繁易錯字）：", 18, 52);
-          ctx.fillStyle = TEXT_DARK;
-          ctx.font = '700 13px "Noto Sans TC", sans-serif';
-          ctx.fillText("“头发白了才发现，牛肉面里的画面…”", 18, 76);
-          ctx.fillStyle = PRIMARY;
-          ctx.font = '600 11px "Noto Sans TC", sans-serif';
-          ctx.fillText("👆 點「直排」與「繁體正體」一鍵轉換精準排版", 18, h - 34);
+          drawFitText(ctx, "原始橫排簡體書檔（含一簡對多繁易錯字）：", 20, 60, w - 40, TEXT_MUTED, "600", 11.2);
+          fillStrokeCard(ctx, 20, 84, w - 40, 44, 8, "#F4F7F5", "#D1DFD6", 1.2);
+          drawFitText(ctx, "“头发白了才发现，牛肉面里的画面…”", 30, 98, w - 60, TEXT_DARK, "700", 13.8);
+          drawPill(ctx, "👆 點擊「直排」與「繁體正體」一鍵精準轉換排版", 20, h - 46, w - 40, 26, PRIMARY_SOFT, PRIMARY, PRIMARY, 10.4);
         } else {
+          // 左側詞彙辨識亮點區（x: 20..264, maxW: 244）
+          drawFitText(ctx, "✨ 精準區分：白「髮」／「發」現", 20, 60, 244, "#8C5811", "700", 11.2);
+          drawFitText(ctx, "✨ 精準區分：牛肉「麵」／畫「面」", 20, 86, 244, "#8C5811", "700", 11.2);
+          drawFitText(ctx, "✨ 引號「」自動轉直排、句讀置中", 20, 112, 244, "#8C5811", "700", 11.2);
+          drawFitText(ctx, "✓ 全章字數 1:1 對齊，劃線書籤不跑位", 20, 144, 244, PRIMARY, "700", 11);
+
+          // 右側獨立古典直排書頁框（x: 276..420, w: 144，與左側完全隔離零重疊）
+          var vx = 276, vy = 18, vw = 144, vh = h - 36;
+          fillStrokeCard(ctx, vx, vy, vw, vh, 8, "#FFFDF6", "#C89F49", 1.6);
+          fillStrokeCard(ctx, vx + 4, vy + 4, vw - 8, vh - 8, 5, null, "rgba(200,159,73,0.45)", 0.9);
           var cols = [
             ["「", "頭", "髮", "白", "了", "才"],
             ["發", "現", "，", "牛", "肉", "麵"],
             ["裡", "的", "畫", "面", "。", "」"]
           ];
-          ctx.fillStyle = "#2A2118";
-          ctx.font = '700 13.5px "PingFang TC", "Noto Serif TC", serif';
           for (var c = 0; c < cols.length; c++) {
-            var colX = w - 42 - c * 36;
+            var colX = vx + vw - 26 - c * 40;
+            if (c < 2) {
+              ctx.strokeStyle = "rgba(200,159,73,0.28)";
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              ctx.moveTo(colX - 19, vy + 12);
+              ctx.lineTo(colX - 19, vy + vh - 12);
+              ctx.stroke();
+            }
             for (var r = 0; r < cols[c].length; r++) {
-              ctx.fillText(cols[c][r], colX, 24 + r * 22);
+              drawFitText(ctx, cols[c][r], colX, vy + 15 + r * 24, 24, "#2A2118", "700", 14, FONT_SERIF, "center");
             }
           }
-          ctx.fillStyle = "#8C5811";
-          ctx.font = '700 10.8px "Noto Sans TC", sans-serif';
-          ctx.fillText("✨ 精準區分：白「髮」／「發」現", 18, 56);
-          ctx.fillText("✨ 精準區分：牛肉「麵」／畫「面」", 18, 78);
-          ctx.fillText("✨ 引號「」自動轉直排、句讀置中", 18, 100);
-          ctx.fillStyle = PRIMARY;
-          ctx.fillText("✓ 全章字數 1:1 對齊，劃線書籤不跑位", 18, 128);
         }
         break;
       }
@@ -551,26 +604,39 @@
           { name: "溫潤宣紙 · 鎏金花葉", bg: "#F7F3E8", fg: "#232B25", bd: "#B58938", font: "霞鶩文楷 TC" },
           { name: "晨露松青 · 森語藤蔓", bg: "#E6EFE8", fg: "#1C2E24", bd: "#24523B", font: "芫荽 Iansui" },
           { name: "櫻粉花箋 · 落櫻花箋", bg: "#FCF0F2", fg: "#382428", bd: "#C4627B", font: "jf open 粉圓體" },
-          { name: "燭光夜讀 · 星芒幾何", bg: "#1E1813", fg: "#E6D6C1", bd: "#D99B52", font: "一點明體 8.10" }
+          { name: "燭光夜讀 · 星芒幾何", bg: "#1E1813", fg: "#E6D6C1", bd: "#D99B52", font: "源雲明體" }
         ];
         var ti = Math.floor(phase * 4) % 4;
         var th = themes[ti];
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, th.bg, th.bd, 2.2);
         fillStrokeCard(ctx, 14, 14, w - 28, h - 28, 6, null, th.bd, 1);
-        [[18, 18], [w - 18, 18], [18, h - 18], [w - 18, h - 18]].forEach(function (pt) {
+        [[19, 19], [w - 19, 19], [19, h - 19], [w - 19, h - 19]].forEach(function (pt) {
           ctx.beginPath();
-          ctx.arc(pt[0], pt[1], 3.2, 0, Math.PI * 2);
+          ctx.arc(pt[0], pt[1], 3.4, 0, Math.PI * 2);
           ctx.fillStyle = th.bd;
           ctx.fill();
         });
-        drawPill(ctx, "紙張：" + th.name, 20, 22, 168, 23, th.bg, th.bd, th.fg, 9.8);
-        drawPill(ctx, "字體：" + th.font, w - 156, 22, 136, 23, th.bg, th.bd, th.bd, 9.8);
-        ctx.fillStyle = th.fg;
-        ctx.font = '700 13.5px "Noto Serif TC", "PingFang TC", serif';
-        ctx.fillText("山中何事？松花釀酒，春水煎茶。", 24, 64);
-        ctx.font = '500 10.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("底部「紙張」14 款色票 × 12 款雕花邊框，", 24, 94);
-        ctx.fillText("「設定 → 官方精選與自訂中文字型庫」一鍵下載套用。", 24, 114);
+        // 左右雙膠囊保留 12px 安全間距，絕不碰撞
+        drawPill(ctx, "紙張：" + th.name, 22, 22, 212, 25, th.bg, th.bd, th.fg, 10.2);
+        drawPill(ctx, "字體：" + th.font, 246, 22, 172, 25, th.bg, th.bd, th.bd, 10.2);
+
+        drawFitText(ctx, "山中何事？松花釀酒，春水煎茶。", 24, 66, w - 48, th.fg, "700", 15, FONT_SERIF);
+        drawFitText(ctx, "底部「紙張」14 款護眼色票 × 12 款古典雕花邊框，", 24, 102, w - 48, th.fg, "500", 11.2);
+        drawFitText(ctx, "「設定 → 官方精選與自訂中文字型庫」一鍵下載套用。", 24, 124, w - 48, th.fg, "500", 11.2);
+
+        // 底部迷你紙色色票預覽列
+        var swatches = ["#F7F3E8", "#EFE6D5", "#E6EFE8", "#FCF0F2", "#FFFFFF", "#232528", "#1E1813"];
+        for (var swi = 0; swi < swatches.length; swi++) {
+          var swX = 24 + swi * 26;
+          ctx.beginPath();
+          ctx.arc(swX + 8, 166, 8, 0, Math.PI * 2);
+          ctx.fillStyle = swatches[swi];
+          ctx.fill();
+          ctx.strokeStyle = th.bd;
+          ctx.lineWidth = swatches[swi] === th.bg ? 2.4 : 1;
+          ctx.stroke();
+        }
+        drawFitText(ctx, "14 色 × 12 框自由混搭", 216, 159, 198, th.bd, "700", 10.4);
         break;
       }
 
@@ -578,97 +644,76 @@
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, PRIMARY, 1.4);
         var qStep = phase < 0.50 ? 0 : 1;
         if (qStep === 0) {
-          ctx.fillStyle = PRIMARY;
-          ctx.font = '700 11px "Noto Sans TC", sans-serif';
-          ctx.fillText("📖 長按水滴選字 → 劃線・查詞・金句卡・搜尋", 18, 16);
-          var selW = lerp(60, w - 44, clamp01(phase / 0.30));
-          fillStrokeCard(ctx, 18, 44, selW, 28, 5, "rgba(104, 189, 134, 0.38)", null, 0);
-          ctx.fillStyle = TEXT_DARK;
-          ctx.font = '700 12px "Noto Sans TC", sans-serif';
-          ctx.fillText("每一本翻開的書，都是落在心田裡的種子。", 22, 51);
+          drawFitText(ctx, "📖 長按水滴選字 → 劃線・自由筆記・查詞・金句卡・搜尋", 18, 18, w - 36, PRIMARY, "700", 11.4);
+          var selW = lerp(70, w - 40, clamp01(phase / 0.30));
+          fillStrokeCard(ctx, 18, 52, selW, 32, 6, "rgba(104, 189, 134, 0.36)", null, 0);
+          drawFitText(ctx, "每一本翻開的書，都是落在心田裡的種子。", 24, 60, w - 48, TEXT_DARK, "700", 13);
           ctx.beginPath();
-          ctx.arc(18, 74, 5, 0, Math.PI * 2);
-          ctx.arc(18 + selW, 74, 5, 0, Math.PI * 2);
+          ctx.arc(18, 86, 5.5, 0, Math.PI * 2);
+          ctx.arc(18 + selW, 86, 5.5, 0, Math.PI * 2);
           ctx.fillStyle = PRIMARY;
           ctx.fill();
+
           var tools = ["劃線", "自由筆記", "查詞", "金句卡", "搜尋"];
-          var gapT = 4;
+          var gapT = 6;
           var tw = (w - 36 - gapT * 4) / 5;
           for (var qi = 0; qi < 5; qi++) {
             var hi = qi === 3 && phase > 0.34;
-            drawPill(ctx, tools[qi], 18 + qi * (tw + gapT), 94, tw, 26, hi ? ACCENT_SOFT : "#F2F6F3", hi ? ACCENT : "#C8D8CE", hi ? "#9A4E0D" : PRIMARY, 9.6);
-            if (hi && phase > 0.36 && phase < 0.48) drawTapRipple(ctx, 18 + qi * (tw + gapT) + tw * 0.5, 107, 11);
+            drawPill(ctx, tools[qi], 18 + qi * (tw + gapT), 108, tw, 28, hi ? ACCENT_SOFT : "#F2F6F3", hi ? ACCENT : "#C8D8CE", hi ? "#9A4E0D" : PRIMARY, 10.2);
+            if (hi && phase > 0.36 && phase < 0.48) drawTapRipple(ctx, 18 + qi * (tw + gapT) + tw * 0.5, 122, 12);
           }
-          ctx.fillStyle = TEXT_MUTED;
-          ctx.font = '500 10px "Noto Sans TC", sans-serif';
-          ctx.fillText("• 點「搜尋」支援輸入繁體跨簡體原文通搜全書", 18, 132);
+          drawFitText(ctx, "• 點選「搜尋」支援輸入繁體關鍵字跨簡體原文通搜全書", 18, 156, w - 36, TEXT_MUTED, "500", 10.6);
         } else {
-          fillStrokeCard(ctx, 18, 16, w * 0.56, h - 32, 10, "#151D2B", "#D4AF6A", 1.8);
-          ctx.fillStyle = "#D4AF6A";
-          ctx.font = '700 10px "Noto Sans TC", sans-serif';
-          ctx.fillText("✨ 金句分享圖卡 · 星夜鎏金", 28, 26);
-          ctx.fillStyle = "#F2EDE2";
-          ctx.font = '700 11.5px "Noto Serif TC", serif';
-          ctx.fillText("「每一本翻開的書，", 28, 54);
-          ctx.fillText("  都是落在心田裡的種子。」", 28, 74);
-          ctx.fillStyle = "#AAB4C4";
-          ctx.font = '500 9.5px "Noto Sans TC", sans-serif';
-          ctx.fillText("—— 讀欣樹珍藏", 28, 112);
+          // 左側星夜鎏金圖卡 (x: 18..240, w: 222)
+          fillStrokeCard(ctx, 18, 18, 222, h - 36, 10, "#151D2B", "#D4AF6A", 1.8);
+          drawFitText(ctx, "✨ 金句分享圖卡 · 星夜鎏金", 28, 30, 202, "#D4AF6A", "700", 10.6);
+          drawFitText(ctx, "「每一本翻開的書，", 28, 66, 202, "#F2EDE2", "700", 12.4, FONT_SERIF);
+          drawFitText(ctx, "  都是落在心田裡的種子。」", 28, 90, 202, "#F2EDE2", "700", 12.4, FONT_SERIF);
+          drawFitText(ctx, "—— 讀欣樹珍藏", 28, 146, 202, "#AAB4C4", "500", 10);
 
-          var qcX = w * 0.60 + 8;
-          fillStrokeCard(ctx, qcX, 20, w - qcX - 16, h - 40, 9, "#F4F9F6", PRIMARY, 1.3);
-          ctx.fillStyle = PRIMARY;
-          ctx.font = '700 10.2px "Noto Sans TC", sans-serif';
-          ctx.fillText("4 款主題 × 直橫古雅", qcX + 10, 30);
-          ctx.fillStyle = TEXT_MUTED;
-          ctx.font = '500 9.4px "Noto Sans TC", sans-serif';
-          ctx.fillText("宣紙墨韻／羊皮古卷", qcX + 10, 52);
-          ctx.fillText("森霧晨光／星夜鎏金", qcX + 10, 68);
-          drawPill(ctx, "分享圖卡 ／ 存入相簿", qcX + 8, h - 52, w - qcX - 32, 23, ACCENT_SOFT, ACCENT, "#9A4E0D", 9.2);
+          // 右側樣式與分享卡 (x: 250..422, w: 172)
+          var qcX = 250, qcW = 172;
+          fillStrokeCard(ctx, qcX, 18, qcW, h - 36, 9, "#F4F9F6", PRIMARY, 1.3);
+          drawFitText(ctx, "4 款主題 × 直橫古雅", qcX + 12, 32, qcW - 24, PRIMARY, "700", 11);
+          drawFitText(ctx, "• 宣紙墨韻 ／ 羊皮古卷", qcX + 12, 62, qcW - 24, TEXT_MUTED, "500", 10);
+          drawFitText(ctx, "• 森霧晨光 ／ 星夜鎏金", qcX + 12, 84, qcW - 24, TEXT_MUTED, "500", 10);
+          drawFitText(ctx, "• 橫排現代 ／ 直排古雅", qcX + 12, 106, qcW - 24, TEXT_MUTED, "500", 10);
+          drawPill(ctx, "分享圖卡 ／ 存入相簿", qcX + 10, h - 54, qcW - 20, 26, ACCENT_SOFT, ACCENT, "#9A4E0D", 10);
         }
         break;
       }
 
       case "reader_audiobook": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, PRIMARY, 1.4);
-        var abLeftW = w * 0.47;
+        var abLeftW = 204;
         fillStrokeCard(ctx, 16, 18, abLeftW, h - 36, 9, "#FBF7EE", "#C9B38C", 1.3);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 10px "Noto Sans TC", sans-serif';
-        ctx.fillText("📖 目前書頁即時高亮跟隨", 24, 27);
+        drawFitText(ctx, "📖 目前書頁即時高亮跟隨", 26, 28, abLeftW - 20, PRIMARY, "700", 10.8);
         var sentIdx = Math.floor(phase * 3) % 3;
         var sents = [
           "微風穿過林間的樹梢，",
-          "把每一頁文字讀成溫柔的聲音，",
+          "把每頁文字讀成溫柔聲音，",
           "陪你在夜裡安靜入眠。"
         ];
         for (var si0 = 0; si0 < 3; si0++) {
-          var sy0 = 52 + si0 * 27;
+          var sy0 = 60 + si0 * 32;
           if (si0 === sentIdx) {
-            fillStrokeCard(ctx, 22, sy0 - 3, abLeftW - 14, 21, 5, "rgba(217, 119, 36, 0.24)", ACCENT, 1.1);
+            fillStrokeCard(ctx, 22, sy0 - 4, abLeftW - 12, 24, 5, "rgba(217, 119, 36, 0.24)", ACCENT, 1.1);
           }
-          ctx.fillStyle = si0 === sentIdx ? "#7A3B06" : TEXT_MUTED;
-          ctx.font = (si0 === sentIdx ? "700 " : "500 ") + '10px "Noto Sans TC", sans-serif';
-          ctx.fillText(sents[si0], 26, sy0 + 1);
+          drawFitText(ctx, sents[si0], 28, sy0 + 1, abLeftW - 24, si0 === sentIdx ? "#7A3B06" : TEXT_MUTED, si0 === sentIdx ? "700" : "500", 10.6);
         }
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '600 9.2px "Noto Sans TC", sans-serif';
-        ctx.fillText("✓ 跨頁才翻頁 · 電子紙零閃爍", 24, h - 35);
+        drawFitText(ctx, "✓ 跨頁才翻頁 · 電子紙零閃爍", 26, h - 40, abLeftW - 20, PRIMARY, "600", 9.8);
 
-        var abX = abLeftW + 26;
-        var abW = w - abX - 16;
+        var abX = 230, abW = 194;
         fillStrokeCard(ctx, abX, 18, abW, h - 36, 9, "#F4F9F6", PRIMARY, 1.4);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 10.4px "Noto Sans TC", sans-serif';
-        ctx.fillText("🎧 林間聽書 · 有聲朗讀", abX + 10, 27);
-        var barsCount = 9;
-        var barSpan = Math.min(13, (abW - 24) / barsCount);
+        drawFitText(ctx, "🎧 林間聽書 · 有聲朗讀", abX + 12, 28, abW - 24, PRIMARY, "700", 11);
+        var barsCount = 11;
+        var barSpan = (abW - 28) / barsCount;
         for (var bw = 0; bw < barsCount; bw++) {
-          var bh2 = 8 + 18 * Math.abs(Math.sin(phase * 18 + bw * 0.85));
-          fillStrokeCard(ctx, abX + 12 + bw * barSpan, 68 - bh2 * 0.5, Math.max(5, barSpan - 4), bh2, 3, bw % 2 === 0 ? PRIMARY : ACCENT, null, 0);
+          var bh2 = 10 + 22 * Math.abs(Math.sin(phase * 18 + bw * 0.85));
+          fillStrokeCard(ctx, abX + 14 + bw * barSpan, 78 - bh2 * 0.5, Math.max(6, barSpan - 4), bh2, 3, bw % 2 === 0 ? PRIMARY : ACCENT, null, 0);
         }
-        drawPill(ctx, "語速 1.20x · 鎖屏背景續播", abX + 8, 86, abW - 16, 21, "#FFFFFF", "#C6DCD0", TEXT_DARK, 9.2);
-        drawPill(ctx, "🌙 睡眠定時：讀完本章停", abX + 8, 113, abW - 16, 22, ACCENT_SOFT, ACCENT, "#9A4E0D", 9.2);
+        drawPill(ctx, "語速 1.20x · 鎖屏背景續播", abX + 10, 108, abW - 20, 25, "#FFFFFF", "#C6DCD0", TEXT_DARK, 9.8);
+        drawPill(ctx, "🌙 睡眠定時：讀完本章停", abX + 10, 142, abW - 20, 26, ACCENT_SOFT, ACCENT, "#9A4E0D", 9.8);
         break;
       }
 
@@ -676,8 +721,7 @@
         var step = phase < 0.34 ? 0 : phase < 0.68 ? 1 : 2;
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, "#1E2421", "#35473D", 1.5);
         if (step === 0) {
-          var spW = w * 0.56;
-          var spX = 16;
+          var spX = 16, spW = 224;
           fillStrokeCard(ctx, spX, 20, spW, h - 40, 6, "#FFFFFF", "#CCCCCC", 1.2);
           ctx.strokeStyle = ACCENT;
           ctx.setLineDash([5, 4]);
@@ -688,45 +732,37 @@
           ctx.stroke();
           ctx.setLineDash([]);
 
-          fillStrokeCard(ctx, spX + 8, 30, spW * 0.5 - 14, h - 60, 4, "#F2F5F3", "#444", 1.2);
-          fillStrokeCard(ctx, spX + spW * 0.5 + 6, 30, spW * 0.5 - 14, h - 60, 4, "#E6F2EC", PRIMARY, 1.6);
-          ctx.fillStyle = TEXT_DARK;
-          ctx.font = '700 10.2px "Noto Sans TC", sans-serif';
-          ctx.fillText("② 左頁", spX + 15, h * 0.46);
-          ctx.fillStyle = PRIMARY;
-          ctx.fillText("① 右頁先讀", spX + spW * 0.5 + 10, h * 0.46);
+          fillStrokeCard(ctx, spX + 8, 30, spW * 0.5 - 13, h - 60, 4, "#F2F5F3", "#444444", 1.2);
+          fillStrokeCard(ctx, spX + spW * 0.5 + 5, 30, spW * 0.5 - 13, h - 60, 4, "#E6F2EC", PRIMARY, 1.6);
+          drawFitText(ctx, "② 左頁後讀", spX + 14, h * 0.46, spW * 0.5 - 24, TEXT_DARK, "700", 10.6);
+          drawFitText(ctx, "① 右頁先讀", spX + spW * 0.5 + 11, h * 0.46, spW * 0.5 - 24, PRIMARY, "700", 10.6);
 
-          drawPill(ctx, "頁面分割 → 跨頁切半·右→左", spX + spW + 10, 24, w - (spX + spW + 22), 24, ACCENT_SOFT, ACCENT, "#FFE5C8", 9.2);
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = '700 11px "Noto Sans TC", sans-serif';
-          ctx.fillText("① 雙頁掃描自動切半", spX + spW + 10, 58);
-          ctx.fillStyle = "#B8CEC1";
-          ctx.font = '500 9.8px "Noto Sans TC", sans-serif';
-          ctx.fillText("單頁封面維持不誤切", spX + spW + 10, 80);
-          ctx.fillText("亦支援 4 等分＆連續捲動", spX + spW + 10, 98);
+          var mRx = 250, mRw = 172;
+          drawPill(ctx, "頁面分割 → 跨頁切半", mRx, 24, mRw, 26, ACCENT_SOFT, ACCENT, "#FFE5C8", 10.2);
+          drawFitText(ctx, "① 雙頁掃描自動切單頁", mRx, 66, mRw, "#FFFFFF", "700", 11.4);
+          drawFitText(ctx, "• 直式單頁封面維持不誤切", mRx, 94, mRw, "#B8CEC1", "500", 10.2);
+          drawFitText(ctx, "• 支援日漫右翻／條漫捲動", mRx, 116, mRw, "#B8CEC1", "500", 10.2);
+          drawFitText(ctx, "• 亦提供 4 等分放大檢視", mRx, 138, mRw, "#B8CEC1", "500", 10.2);
         } else {
-          var zoom = step === 2 ? 1.24 : 1.0;
-          var pageW = 128 * zoom;
-          var px = 22;
-          fillStrokeCard(ctx, px, 14, pageW, h - 28, 6, "#FFFFFF", ACCENT, 2);
-          fillStrokeCard(ctx, px + 10, 24, pageW - 20, 52, 5, "#E9F3EE", PRIMARY, 1.4);
-          ctx.fillStyle = PRIMARY;
-          ctx.font = "700 " + (step === 2 ? 11.8 : 10.6) + 'px "Noto Sans TC", sans-serif';
-          ctx.fillText(step === 1 ? "① 右頁單頁滿版！" : "🔍 雙擊 2.2x 放大", px + 14, 42);
-          fillStrokeCard(ctx, px + 10, 84, pageW - 20, h - 108, 5, "#FFF6EB", ACCENT, 1.3);
-          ctx.fillStyle = "#8C4A10";
-          ctx.font = '700 10px "Noto Sans TC", sans-serif';
-          ctx.fillText("對白字體清晰飽滿", px + 14, 104);
-          if (step === 2) drawTapRipple(ctx, px + pageW * 0.5, 52, 16);
+          var pageW = step === 2 ? 184 : 156;
+          var px = 18;
+          fillStrokeCard(ctx, px, 16, pageW, h - 32, 6, "#FFFFFF", ACCENT, 2);
+          fillStrokeCard(ctx, px + 10, 26, pageW - 20, 62, 5, "#E9F3EE", PRIMARY, 1.4);
+          drawFitText(
+            ctx,
+            step === 1 ? "① 右頁單頁滿版！" : "🔍 雙擊 2.2x 放大",
+            px + 16, 48, pageW - 32, PRIMARY, "700", step === 2 ? 12.2 : 11.2
+          );
+          fillStrokeCard(ctx, px + 10, 98, pageW - 20, h - 126, 5, "#FFF6EB", ACCENT, 1.3);
+          drawFitText(ctx, "對白字體清晰飽滿", px + 16, 126, pageW - 32, "#8C4A10", "700", 10.8);
+          if (step === 2) drawTapRipple(ctx, px + pageW * 0.5, 58, 16);
 
-          var rx = px + pageW + 14;
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = '700 11.2px "Noto Sans TC", sans-serif';
-          ctx.fillText(step === 1 ? "② 單頁滿版好讀" : "③ 雙擊縮放零誤觸", rx, 36);
-          ctx.fillStyle = "#C7D9CE";
-          ctx.font = '500 9.8px "Noto Sans TC", sans-serif';
-          ctx.fillText(step === 1 ? "翻頁依序：①右頁 ➔ ②左頁" : "雙擊縮小絕不誤彈選單，", rx, 62);
-          ctx.fillText(step === 1 ? "橫放可自動還原雙頁跨頁" : "縮小後可立即再次雙擊放大", rx, 80);
+          var rx = px + pageW + 16;
+          var rw = w - rx - 16;
+          drawFitText(ctx, step === 1 ? "② 單頁滿版好讀" : "③ 雙擊縮放零誤觸", rx, 36, rw, "#FFFFFF", "700", 12);
+          drawFitText(ctx, step === 1 ? "• 翻頁依序：①右頁 ➔ ②左頁" : "• 雙擊縮小絕不誤彈選單", rx, 68, rw, "#C7D9CE", "500", 10.4);
+          drawFitText(ctx, step === 1 ? "• 橫放可自動還原雙頁跨頁" : "• 縮小後可立即再次雙擊放大", rx, 92, rw, "#C7D9CE", "500", 10.4);
+          drawPill(ctx, step === 1 ? "支援裁右／左半作書封" : "頂部亦附原圖自由縮放鏡", rx, 134, rw, 26, "rgba(255,255,255,0.12)", "#6A8675", "#E8F3EC", 9.8);
         }
         break;
       }
@@ -734,50 +770,42 @@
       case "reader_pdf": {
         var cropped = phase >= 0.34;
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, "#DDE5DF", null, 0);
-        var m = cropped ? 12 : 30;
-        var pw = w * 0.48 - m;
-        var ph = h - m * 2;
-        var px2 = 16 + (cropped ? 0 : 12);
-        var realW = pw + (cropped ? 26 : 0);
-        fillStrokeCard(ctx, px2, m, realW, ph, 6, "#FFFFFF", cropped ? PRIMARY : "#999", cropped ? 2 : 1.2);
-        var fontSz = cropped ? 11.2 : 8.4;
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = "700 " + fontSz + 'px "Noto Sans TC", sans-serif';
-        ctx.fillText("論文摘要：認知負荷研究", px2 + 10, m + 12);
+        // 左側 PDF 版心裁切預覽框 (16..212, w: 196)
+        fillStrokeCard(ctx, 16, 16, 196, h - 32, 8, "#CBD5CE", "#9BA9A0", 1);
+        var padM = cropped ? 4 : 24;
+        var px2 = 16 + padM;
+        var py2 = 16 + padM;
+        var realW = 196 - padM * 2;
+        var realH = h - 32 - padM * 2;
+        fillStrokeCard(ctx, px2, py2, realW, realH, 6, "#FFFFFF", cropped ? PRIMARY : "#999999", cropped ? 2 : 1.2);
 
+        drawFitText(ctx, "論文摘要：認知負荷研究", px2 + 10, py2 + 14, realW - 20, TEXT_DARK, "700", cropped ? 12 : 9.2);
         if (cropped && phase >= 0.52) {
           var hlP = clamp01((phase - 0.52) / 0.18);
-          fillStrokeCard(ctx, px2 + 8, m + 34, (realW - 18) * hlP, 18, 3, "rgba(255, 224, 102, 0.78)", null, 0);
+          fillStrokeCard(ctx, px2 + 8, py2 + 42, (realW - 16) * hlP, 20, 3, "rgba(255, 224, 102, 0.80)", null, 0);
         }
-        ctx.fillStyle = "#333";
-        ctx.font = "500 " + (cropped ? 10.2 : 7.8) + 'px "Noto Sans TC", sans-serif';
-        ctx.fillText("核心結論：手寫與結構化", px2 + 10, m + 36);
-        ctx.fillText("雙向提取能顯著強化記憶。", px2 + 10, m + 55);
+        drawFitText(ctx, "核心結論：手寫與結構化", px2 + 10, py2 + 45, realW - 20, "#333333", "500", cropped ? 10.8 : 8.4);
+        drawFitText(ctx, "雙向提取能顯著強化記憶。", px2 + 10, py2 + 68, realW - 20, "#333333", "500", cropped ? 10.8 : 8.4);
 
         if (phase >= 0.72) {
           var inkP = clamp01((phase - 0.72) / 0.16);
           ctx.strokeStyle = "#D93824";
           ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.moveTo(px2 + 10, m + 74);
-          ctx.lineTo(px2 + 10 + (realW - 22) * inkP, m + 74);
+          ctx.moveTo(px2 + 10, py2 + 94);
+          ctx.lineTo(px2 + 10 + (realW - 20) * inkP, py2 + 94);
           ctx.stroke();
-          ctx.fillStyle = "#D93824";
-          ctx.font = '700 10px "Noto Sans TC", sans-serif';
-          ctx.fillText("✍️ ★ 期末必考重點！", px2 + 10, m + 82);
+          drawFitText(ctx, "✍️ ★ 期末必考重點！", px2 + 10, py2 + 104, realW - 20, "#D93824", "700", 10.8);
         }
 
-        var infoX = w * 0.54;
-        drawPill(ctx, cropped ? "✓ 底部「切白邊」（放大 30%）" : "① 原始 PDF 四周寬白邊", infoX, 18, w - infoX - 14, 24, cropped ? PRIMARY_SOFT : "#FFFFFF", PRIMARY, PRIMARY, 9.6);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '700 10.4px "Noto Sans TC", sans-serif';
-        ctx.fillText(phase >= 0.52 ? "② 頂部「畫筆」：螢光重點＋鋼筆" : "奇偶頁版心自動偵測對齊", infoX, 52);
-        ctx.fillStyle = TEXT_MUTED;
-        ctx.font = '500 9.6px "Noto Sans TC", sans-serif';
-        ctx.fillText("• 支援「筆寫指翻：開」防誤觸", infoX, 74);
-        ctx.fillText("• 筆跡與眉批支援雲端同步", infoX, 92);
+        // 右側說明欄 (x: 224..422, w: 198)
+        var infoX = 224, infoW = 198;
+        drawPill(ctx, cropped ? "✓ 底部「切白邊」（放大 30%）" : "① 原始 PDF 四周寬大白邊", infoX, 20, infoW, 26, cropped ? PRIMARY_SOFT : "#FFFFFF", PRIMARY, PRIMARY, 10);
+        drawFitText(ctx, phase >= 0.52 ? "② 頂部「畫筆」螢光＋鋼筆批註" : "奇偶頁版心自動偵測記憶", infoX, 60, infoW, TEXT_DARK, "700", 11);
+        drawFitText(ctx, "• 支援「筆寫指翻：開」防誤觸", infoX, 88, infoW, TEXT_MUTED, "500", 10.2);
+        drawFitText(ctx, "• 手寫筆跡與眉批支援雲端同步", infoX, 110, infoW, TEXT_MUTED, "500", 10.2);
         if (phase >= 0.72) {
-          drawPill(ctx, "📤 點「匯出PDF」另存含筆跡檔", infoX, h - 38, w - infoX - 14, 24, ACCENT_SOFT, ACCENT, "#9A4E0D", 9.4);
+          drawPill(ctx, "📤 點「匯出PDF」另存含筆跡檔", infoX, h - 46, infoW, 26, ACCENT_SOFT, ACCENT, "#9A4E0D", 10);
         }
         break;
       }
@@ -785,7 +813,7 @@
       case "reader_eink": {
         var einkOn = phase >= 0.25;
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, einkOn ? "#FFFFFF" : CARD_BG, einkOn ? "#000000" : PRIMARY, einkOn ? 2 : 1.5);
-        var gx = 16, gy = 18, gw = w * 0.43, gh = h - 36;
+        var gx = 16, gy = 18, gw = 184, gh = h - 36;
         fillStrokeCard(ctx, gx, gy, gw, gh, 8, "#FFFFFF", "#000000", 1.8);
         var cellW = gw / 3, cellH = gh / 3;
         var activeCell = Math.floor(phase * 9) % 9;
@@ -800,171 +828,127 @@
           ctx.strokeStyle = "#222222";
           ctx.lineWidth = 0.8;
           ctx.strokeRect(cx, cy, cellW, cellH);
-          ctx.fillStyle = i === activeCell ? "#FFFFFF" : "#111111";
-          ctx.font = '700 9.2px "Noto Sans TC", sans-serif';
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(labels[i], cx + cellW * 0.5, cy + cellH * 0.5);
+          drawFitText(ctx, labels[i], cx + cellW * 0.5, cy + cellH * 0.5, cellW - 6, i === activeCell ? "#FFFFFF" : "#111111", "700", 10, FONT_SANS, "center", "middle");
         }
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
 
-        var rx2 = gx + gw + 12;
-        drawPill(ctx, "🖥️ E-Ink 高對比無殘影模式", rx2, 18, w - rx2 - 14, 24, "#FFFFFF", "#000000", "#000000", 9.6);
-        ctx.fillStyle = "#000000";
-        ctx.font = '700 10.3px "Noto Sans TC", sans-serif';
-        ctx.fillText("• 九宮格點擊區塊自由自訂", rx2, 52);
-        ctx.fillText("• 藍牙翻頁器／手把自訂按鍵", rx2, 74);
-        ctx.fillText("• 極速瞬切翻頁＋定期全刷", rx2, 96);
+        var rx2 = 212, rw2 = 210;
+        drawPill(ctx, "🖥️ E-Ink 高對比無殘影模式", rx2, 20, rw2, 26, "#FFFFFF", "#000000", "#000000", 10.2);
+        drawFitText(ctx, "• 九宮格點擊區塊自由指派動作", rx2, 60, rw2, "#000000", "700", 10.8);
+        drawFitText(ctx, "• 藍牙翻頁器／手把自訂按鍵", rx2, 86, rw2, "#000000", "700", 10.8);
+        drawFitText(ctx, "• 極速瞬切翻頁＋定期全刷除殘影", rx2, 112, rw2, "#000000", "700", 10.8);
         var btnPulse = phase > 0.55 && phase < 0.85;
-        drawPill(ctx, btnPulse ? "🎮 肩鍵觸發 ➔ 秒翻下一頁！" : "🎮 支援音量鍵＆手把按鍵綁定", rx2, h - 40, w - rx2 - 14, 24, btnPulse ? "#111111" : "#F3F3F3", "#000000", btnPulse ? "#FFFFFF" : "#111111", 9.3);
+        drawPill(ctx, btnPulse ? "🎮 肩鍵觸發 ➔ 秒翻下一頁！" : "🎮 支援音量鍵＆手把按鍵綁定", rx2, h - 46, rw2, 26, btnPulse ? "#111111" : "#F3F3F3", "#000000", btnPulse ? "#FFFFFF" : "#111111", 9.8);
         break;
       }
 
       case "library_series": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, PRIMARY, 1.4);
         var grouped = clamp01((phase - 0.22) / 0.30);
-        var targetX = 22;
+        var targetX = 26;
         for (var b = 2; b >= 0; b--) {
-          var startX = 16 + b * 50;
-          var curX = lerp(startX, targetX + b * 5, grouped);
-          var curY = lerp(38, 36 - b * 3, grouped);
-          fillStrokeCard(ctx, curX, curY, 48, 74, 6, b === 0 ? "#E4F1EA" : "#F5F8F6", PRIMARY, 1.5);
+          var startX = 16 + b * 64;
+          var curX = lerp(startX, targetX + b * 8, grouped);
+          var curY = lerp(34, 32 - b * 3, grouped);
+          fillStrokeCard(ctx, curX, curY, 66, 94, 6, b === 0 ? "#E4F1EA" : "#F5F8F6", PRIMARY, 1.5);
           if (b === 0) {
-            ctx.fillStyle = PRIMARY;
-            ctx.font = '700 9.2px "Noto Sans TC", sans-serif';
-            ctx.fillText(grouped > 0.8 ? "🗂️ 套書匣" : "第 1 話", curX + 4, curY + 12);
-            ctx.fillStyle = TEXT_DARK;
-            ctx.font = '700 9px "Noto Sans TC", sans-serif';
-            ctx.fillText("芙莉蓮", curX + 8, curY + 32);
-            if (grouped > 0.8) drawPill(ctx, "共 3 冊", curX + 4, curY + 50, 40, 17, PRIMARY, null, "#FFF", 8.5);
+            drawFitText(ctx, grouped > 0.8 ? "套書書匣" : "第 1 話", curX + 33, curY + 13, 56, PRIMARY, "700", 10, FONT_SANS, "center");
+            drawFitText(ctx, "森之歌", curX + 33, curY + 39, 56, TEXT_DARK, "700", 11, FONT_SANS, "center");
+            if (grouped > 0.8) drawPill(ctx, "共 3 冊", curX + 7, curY + 65, 52, 20, PRIMARY, null, "#FFFFFF", 9.5);
           }
         }
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 9.8px "Noto Sans TC", sans-serif';
-        ctx.fillText(grouped > 0.7 ? "✓ 自動收合套書（藏書輪盤/宮格）" : "多集漫畫／小說自動歸納…", 16, 124);
+        drawFitText(ctx, grouped > 0.7 ? "✓ 自動收合套書（輪盤／宮格）" : "多集漫畫／小說自動歸納…", 18, 152, 194, PRIMARY, "700", 10.4);
 
-        var wx = w * 0.53;
-        fillStrokeCard(ctx, wx, 20, w - wx - 14, h - 40, 9, "#F6FAF7", ACCENT, 1.4);
-        ctx.fillStyle = "#9A4E0D";
-        ctx.font = '700 10px "Noto Sans TC", sans-serif';
-        ctx.fillText("📶 Wi-Fi 網頁傳書 ＆ OPDS", wx + 10, 30);
+        var wx = 222, ww = 202;
+        fillStrokeCard(ctx, wx, 18, ww, h - 36, 9, "#F6FAF7", ACCENT, 1.4);
+        drawFitText(ctx, "📶 Wi-Fi 網頁傳書 ＆ OPDS", wx + 12, 30, ww - 24, "#9A4E0D", "700", 10.8);
         var fly = clamp01((phase - 0.45) / 0.35);
-        ctx.fillStyle = TEXT_MUTED;
-        ctx.font = '500 9.3px "Noto Sans TC", sans-serif';
-        ctx.fillText("「匯入電子書」4 大管道入庫", wx + 10, 50);
-        drawPill(ctx, fly >= 0.95 ? "✓ 已無線入庫！" : "📄 小說全集.epub ➔", wx + 10 + fly * 10, 82, w - wx - 32, 24, fly >= 0.95 ? PRIMARY_SOFT : ACCENT_SOFT, fly >= 0.95 ? PRIMARY : ACCENT, fly >= 0.95 ? PRIMARY : "#9A4E0D", 9.4);
+        drawFitText(ctx, "「＋匯入電子書」4 大管道入庫", wx + 12, 56, ww - 24, TEXT_MUTED, "500", 10);
+        drawFitText(ctx, "• 資料夾自動建立書櫃分類", wx + 12, 78, ww - 24, TEXT_MUTED, "500", 9.8);
+        drawPill(ctx, fly >= 0.95 ? "✓ 已無線入庫！" : "📄 林間奇譚全集.epub ➔", wx + 12 + fly * 8, 118, ww - 32, 28, fly >= 0.95 ? PRIMARY_SOFT : ACCENT_SOFT, fly >= 0.95 ? PRIMARY : ACCENT, fly >= 0.95 ? PRIMARY : "#9A4E0D", 9.8);
         break;
       }
 
       case "library_batch_rename": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, PRIMARY, 1.4);
         var applied = phase >= 0.48;
-        var lxB = 14, lwB = w * 0.45;
+        var lxB = 16, lwB = 196;
         fillStrokeCard(ctx, lxB, 16, lwB, h - 32, 9, "#F5F9F6", PRIMARY, 1.3);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 9.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("☑️ 批次整理（已選 3 本）", lxB + 8, 24);
+        drawFitText(ctx, "☑️ 批次整理（已選 3 本）", lxB + 10, 26, lwB - 20, PRIMARY, "700", 10.4);
         var rawNames = [
-          "[好書網]詭秘_01(校).epub",
-          "詭秘之主02_小丑.epub",
-          "詭秘_番外篇.epub"
+          "[備份]林間奇譚_01(修訂).epub",
+          "林間奇譚02_晨霧.epub",
+          "林間奇譚_番外篇.epub"
         ];
         for (var ri = 0; ri < 3; ri++) {
-          ctx.fillStyle = TEXT_MUTED;
-          ctx.font = '500 9px "Noto Sans TC", sans-serif';
-          ctx.fillText("• " + rawNames[ri], lxB + 8, 46 + ri * 20);
+          drawFitText(ctx, "• " + rawNames[ri], lxB + 10, 54 + ri * 24, lwB - 20, TEXT_MUTED, "500", 9.6);
         }
         var tapBtn = phase > 0.32 && phase < 0.50;
-        drawPill(ctx, "✏️ 點底部「書名·作者」", lxB + 8, h - 44, lwB - 16, 22, tapBtn ? ACCENT_SOFT : PRIMARY_SOFT, tapBtn ? ACCENT : PRIMARY, tapBtn ? "#9A4E0D" : PRIMARY, 9.2);
-        if (tapBtn) drawTapRipple(ctx, lxB + lwB * 0.5, h - 33, 12);
+        drawPill(ctx, "✏️ 點底部「書名·作者」", lxB + 10, h - 48, lwB - 20, 24, tapBtn ? ACCENT_SOFT : PRIMARY_SOFT, tapBtn ? ACCENT : PRIMARY, tapBtn ? "#9A4E0D" : PRIMARY, 9.8);
+        if (tapBtn) drawTapRipple(ctx, lxB + lwB * 0.5, h - 36, 12);
 
-        var rxB = lxB + lwB + 10, rwB = w - rxB - 14;
+        var rxB = 222, rwB = 202;
         fillStrokeCard(ctx, rxB, 16, rwB, h - 32, 9, "#FFFDF8", applied ? ACCENT : "#C8D6CE", applied ? 1.8 : 1.2);
-        ctx.fillStyle = applied ? "#9A4E0D" : PRIMARY;
-        ctx.font = '700 9.8px "Noto Sans TC", sans-serif';
-        ctx.fillText(applied ? "✨ 書名・作者・雲端檔名同步改" : "📋 智慧保留原集數即時預覽", rxB + 8, 24);
+        drawFitText(ctx, applied ? "✨ 書名・作者・雲端檔名同步改" : "📋 智慧保留原集數即時預覽", rxB + 10, 26, rwB - 20, applied ? "#9A4E0D" : PRIMARY, "700", 10.4);
         var cleanNames = [
-          "✓ 詭秘之主 第01集.epub",
-          "✓ 詭秘之主 第02集 小丑.epub",
-          "⚠️ 詭秘之主 番外篇.epub"
+          "✓ 林間奇譚 第01集.epub",
+          "✓ 林間奇譚 第02集 晨霧.epub",
+          "⚠️ 林間奇譚 番外篇.epub"
         ];
         for (var ci2 = 0; ci2 < 3; ci2++) {
-          ctx.fillStyle = ci2 === 2 ? "#9A4E0D" : TEXT_DARK;
-          ctx.font = (applied ? "700 " : "500 ") + '9px "Noto Sans TC", sans-serif';
-          ctx.fillText(cleanNames[ci2], rxB + 8, 46 + ci2 * 20);
+          drawFitText(ctx, cleanNames[ci2], rxB + 10, 54 + ci2 * 24, rwB - 20, ci2 === 2 ? "#9A4E0D" : TEXT_DARK, applied ? "700" : "500", 9.8);
         }
-        drawPill(ctx, applied ? "☁️ 四大雲端實體檔名已同步 ✓" : "作者：愛潛水的烏賊", rxB + 8, h - 44, rwB - 16, 22, applied ? PRIMARY_SOFT : "#F3F5F3", PRIMARY, PRIMARY, 8.9);
+        drawPill(ctx, applied ? "☁️ 四大雲端實體檔名已同步 ✓" : "統一作者：林間書生", rxB + 10, h - 48, rwB - 20, 24, applied ? PRIMARY_SOFT : "#F3F5F3", PRIMARY, PRIMARY, 9.6);
         break;
       }
 
       case "cloud_pc_workbench": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, PRIMARY, 1.4);
-        var pcW = w * 0.44, pcX = 14;
+        var pcX = 16, pcW = 192;
         fillStrokeCard(ctx, pcX, 18, pcW, h - 36, 9, "#F3F9F5", PRIMARY, 1.4);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 9.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("💻 官網電腦端傳書工作台", pcX + 9, 27);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '600 9.2px "Noto Sans TC", sans-serif';
-        ctx.fillText("模式 A：拖曳整個資料夾直傳", pcX + 9, 48);
-        ctx.fillText("模式 B：Picker Ctrl+A 全選授權", pcX + 9, 65);
+        drawFitText(ctx, "💻 官網電腦端傳書工作台", pcX + 10, 28, pcW - 20, PRIMARY, "700", 10.6);
+        drawFitText(ctx, "模式 A：拖曳整個資料夾直傳", pcX + 10, 56, pcW - 20, TEXT_DARK, "600", 9.8);
+        drawFitText(ctx, "模式 B：雲端 Ctrl+A 全選授權", pcX + 10, 78, pcW - 20, TEXT_DARK, "600", 9.8);
         var upProg = clamp01((phase - 0.08) / 0.42);
-        fillStrokeCard(ctx, pcX + 9, 88, pcW - 18, 10, 5, "#E0ECE4", null, 0);
+        fillStrokeCard(ctx, pcX + 10, 108, pcW - 20, 11, 5.5, "#E0ECE4", null, 0);
         if (upProg > 0.02) {
-          fillStrokeCard(ctx, pcX + 9, 88, Math.max(8, (pcW - 18) * upProg), 10, 5, PRIMARY, null, 0);
+          fillStrokeCard(ctx, pcX + 10, 108, Math.max(8, (pcW - 20) * upProg), 11, 5.5, PRIMARY, null, 0);
         }
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 9px "Noto Sans TC", sans-serif';
-        ctx.fillText(upProg >= 0.98 ? "✓ 120 本直傳 Google Drive 完成" : "上傳佇列：" + Math.round(upProg * 120) + " / 120 本…", pcX + 9, 106);
+        drawFitText(ctx, upProg >= 0.98 ? "✓ 120 本直傳 Google Drive 完成" : "上傳佇列：" + Math.round(upProg * 120) + " / 120 本…", pcX + 10, 132, pcW - 20, PRIMARY, "700", 9.8);
 
-        var devX = pcX + pcW + 22, devW = w - devX - 14;
+        var devX = 232, devW = 192;
         var syncedWb = phase >= 0.56;
         if (phase > 0.35 && phase < 0.65) {
           var flyWb = clamp01((phase - 0.35) / 0.25);
           ctx.beginPath();
-          ctx.arc(lerp(pcX + pcW + 3, devX - 3, flyWb), h * 0.5, 5, 0, Math.PI * 2);
+          ctx.arc(lerp(pcX + pcW + 4, devX - 4, flyWb), h * 0.5, 5, 0, Math.PI * 2);
           ctx.fillStyle = ACCENT;
           ctx.fill();
         }
         fillStrokeCard(ctx, devX, 18, devW, h - 36, 9, "#FFFFFF", syncedWb ? ACCENT : "#333333", syncedWb ? 2 : 1.4);
-        ctx.fillStyle = "#111111";
-        ctx.font = '700 9.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("📖 手機／電子紙閱讀器", devX + 9, 27);
-        drawPill(ctx, "🔄 點「立即雙向同步」", devX + 8, 48, devW - 16, 22, syncedWb ? ACCENT_SOFT : PRIMARY_SOFT, syncedWb ? ACCENT : PRIMARY, syncedWb ? "#9A4E0D" : PRIMARY, 9.1);
-        ctx.fillStyle = syncedWb ? "#9A4E0D" : TEXT_MUTED;
-        ctx.font = '700 9.6px "Noto Sans TC", sans-serif';
-        ctx.fillText(syncedWb ? "🎉 自動入庫 +120 本書目！" : "等待雲端發現書單…", devX + 9, 80);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '500 8.9px "Noto Sans TC", sans-serif';
-        ctx.fillText("按需下載不預佔閱讀器空間", devX + 9, 102);
+        drawFitText(ctx, "📖 手機／電子紙閱讀器", devX + 10, 28, devW - 20, "#111111", "700", 10.6);
+        drawPill(ctx, "🔄 點「立即雙向同步」", devX + 10, 56, devW - 20, 25, syncedWb ? ACCENT_SOFT : PRIMARY_SOFT, syncedWb ? ACCENT : PRIMARY, syncedWb ? "#9A4E0D" : PRIMARY, 9.8);
+        drawFitText(ctx, syncedWb ? "🎉 自動入庫 +120 本書目！" : "等待雲端發現書單…", devX + 10, 98, devW - 20, syncedWb ? "#9A4E0D" : TEXT_MUTED, "700", 10.4);
+        drawFitText(ctx, "按需下載 · 不預佔閱讀器容量", devX + 10, 128, devW - 20, PRIMARY, "500", 9.6);
         break;
       }
 
       case "cloud_spacesaver": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, PRIMARY, 1.4);
         var released = phase >= 0.46;
-        fillStrokeCard(ctx, 16, 22, w * 0.43, h - 44, 9, "#F6FAF7", PRIMARY, 1.4);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 10.2px "Noto Sans TC", sans-serif';
-        ctx.fillText("📦 儲存空間管理", 24, 32);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '700 11.4px "Noto Sans TC", sans-serif';
-        ctx.fillText(released ? "App 佔用：0.2 MB ✨" : "大部頭漫畫.cbz：160 MB", 24, 58);
-        drawPill(ctx, released ? "✓ 已釋放本機空間" : "👆 點「釋放本機空間」", 22, 94, w * 0.43 - 12, 24, released ? PRIMARY_SOFT : ACCENT_SOFT, released ? PRIMARY : ACCENT, released ? PRIMARY : "#9A4E0D", 9.3);
-        if (phase > 0.36 && phase < 0.50) drawTapRipple(ctx, 22 + (w * 0.43 - 12) * 0.5, 106, 13);
+        var spLx = 16, spLw = 194;
+        fillStrokeCard(ctx, spLx, 20, spLw, h - 40, 9, "#F6FAF7", PRIMARY, 1.4);
+        drawFitText(ctx, "📦 儲存空間管理", spLx + 12, 32, spLw - 24, PRIMARY, "700", 10.8);
+        drawFitText(ctx, released ? "App 佔用：0.2 MB ✨" : "長篇漫畫集.cbz：160 MB", spLx + 12, 66, spLw - 24, TEXT_DARK, "700", 11.8);
+        drawFitText(ctx, released ? "手機原檔與雲端備份皆完好" : "讀完可釋放內部副本空間", spLx + 12, 92, spLw - 24, TEXT_MUTED, "500", 9.6);
+        drawPill(ctx, released ? "✓ 已釋放本機空間" : "👆 點「釋放本機空間」", spLx + 10, 134, spLw - 20, 26, released ? PRIMARY_SOFT : ACCENT_SOFT, released ? PRIMARY : ACCENT, released ? PRIMARY : "#9A4E0D", 9.8);
+        if (phase > 0.36 && phase < 0.50) drawTapRipple(ctx, spLx + spLw * 0.5, 147, 13);
 
-        var rxS = w * 0.49 + 8;
-        fillStrokeCard(ctx, rxS, 22, w - rxS - 16, h - 44, 9, "#FFFDF7", ACCENT, 1.4);
-        ctx.fillStyle = "#9A4E0D";
-        ctx.font = '700 10.2px "Noto Sans TC", sans-serif';
-        ctx.fillText("🛡️ 書目與筆記永久保留", rxS + 10, 32);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '600 9.6px "Noto Sans TC", sans-serif';
-        ctx.fillText("✓ 18 則書籍劃線 100% 留存", rxS + 10, 56);
-        ctx.fillText("✓ 自由筆記＆書評 100% 留存", rxS + 10, 76);
-        ctx.fillStyle = PRIMARY;
-        ctx.fillText("✓ 點書封即從雲端重載續讀", rxS + 10, 100);
+        var rxS = 222, rwS = 202;
+        fillStrokeCard(ctx, rxS, 20, rwS, h - 40, 9, "#FFFDF7", ACCENT, 1.4);
+        drawFitText(ctx, "🛡️ 書目與筆記永久保留", rxS + 12, 32, rwS - 24, "#9A4E0D", "700", 10.8);
+        drawFitText(ctx, "✓ 18 則書籍劃線 100% 留存", rxS + 12, 66, rwS - 24, TEXT_DARK, "600", 10.2);
+        drawFitText(ctx, "✓ 自由筆記＆書評 100% 留存", rxS + 12, 94, rwS - 24, TEXT_DARK, "600", 10.2);
+        drawFitText(ctx, "✓ 點書封即從雲端重載續讀", rxS + 12, 124, rwS - 24, PRIMARY, "700", 10.2);
         break;
       }
 
@@ -972,15 +956,16 @@
         var ox = 10, oy = 8, ow = w - 20, oh = h - 16;
         var isMax = phase >= 0.72;
         if (!isMax) {
-          var frac = 0.44 - 0.12 * Math.sin((phase / 0.72) * Math.PI * 2);
-          var gap = 10;
+          var frac = 0.44 - 0.11 * Math.sin((phase / 0.72) * Math.PI * 2);
+          var gap = 12;
           var bh = (oh - gap) * frac;
           var ny = oy + bh + gap;
           var nh = oh - bh - gap;
           fillStrokeCard(ctx, ox, oy, ow, bh, 9, CARD_BG, PRIMARY, 1.5);
-          ctx.fillStyle = PRIMARY;
-          ctx.font = '700 10.6px "Noto Sans TC", sans-serif';
-          ctx.fillText("📖 閱讀視窗（頂部點「📓 邊讀邊寫」雙開）", ox + 10, oy + 9);
+          drawFitText(ctx, "📖 閱讀視窗（頂部點「📓 邊讀邊寫」開啟同螢幕雙開）", ox + 12, oy + 11, ow - 24, PRIMARY, "700", 11);
+          if (bh > 56) {
+            drawFitText(ctx, "上方可持續翻頁、查詞與選字摘錄原文段落…", ox + 12, oy + 34, ow - 24, TEXT_MUTED, "500", 10);
+          }
 
           var barY = oy + bh + gap * 0.5;
           ctx.strokeStyle = ACCENT;
@@ -992,71 +977,61 @@
           ctx.stroke();
 
           fillStrokeCard(ctx, ox, ny, ow, nh, 9, CARD_BG, ACCENT, 1.6);
-          ctx.fillStyle = "#B85D14";
-          ctx.font = '700 10.6px "Noto Sans TC", sans-serif';
-          ctx.fillText("📓 該書專屬自由筆記（拖曳橫桿無段調整大小）", ox + 10, ny + 9);
-          if (nh > 46) {
-            drawPill(ctx, "⤢ 全螢幕寫", ox + ow - 92, ny + nh - 29, 82, 22, ACCENT_SOFT, ACCENT, "#9A4E0D", 10);
-            if (phase >= 0.62) drawTapRipple(ctx, ox + ow - 51, ny + nh - 18, 13);
+          drawFitText(ctx, "📓 該書專屬自由筆記（按住分隔橫桿無段拖曳比例）", ox + 12, ny + 11, ow - 24, "#B85D14", "700", 11);
+          if (nh > 52) {
+            drawPill(ctx, "⤢ 全螢幕寫", ox + ow - 102, ny + nh - 32, 90, 24, ACCENT_SOFT, ACCENT, "#9A4E0D", 10.2);
+            if (phase >= 0.62) drawTapRipple(ctx, ox + ow - 57, ny + nh - 20, 13);
           }
         } else {
           fillStrokeCard(ctx, ox, oy, ow, oh, 10, CARD_BG, ACCENT, 2);
-          ctx.fillStyle = "#B85D14";
-          ctx.font = '700 12px "Noto Sans TC", sans-serif';
-          ctx.fillText("📓 已展開滿版全螢幕！大空間暢快手寫與畫心智圖", ox + 14, oy + 16);
-          ctx.fillStyle = TEXT_MUTED;
-          ctx.font = '500 10.5px "Noto Sans TC", sans-serif';
-          ctx.fillText("• 支援康乃爾筆記／方格原稿紙等 8 款底紙與錄音同步", ox + 14, oy + 44);
-          drawPill(ctx, "↙ 點左上「回雙開」立即回到原書對照", ox + 14, oy + oh - 36, 218, 25, PRIMARY_SOFT, PRIMARY, PRIMARY, 10.2);
+          drawFitText(ctx, "📓 已展開滿版全螢幕！大空間暢快手寫與畫心智圖", ox + 16, oy + 20, ow - 32, "#B85D14", "700", 12.6);
+          drawFitText(ctx, "• 支援康乃爾筆記／方格原稿紙等 8 款底紙與音筆同步", ox + 16, oy + 56, ow - 32, TEXT_MUTED, "500", 10.8);
+          drawFitText(ctx, "• 平板或橫向握持時自動切換為左右對開雙視窗", ox + 16, oy + 82, ow - 32, TEXT_MUTED, "500", 10.8);
+          drawPill(ctx, "↙ 點左上「回雙開」立即回到原書對照", ox + 16, oy + oh - 42, 246, 28, PRIMARY_SOFT, PRIMARY, PRIMARY, 10.4);
         }
         break;
       }
 
       case "note_citation": {
-        var pw2 = w * 0.45, ph2 = h - 18, ty = 9, lx = 8, rx3 = w * 0.53;
+        var pw2 = 196, ph2 = h - 24, ty = 12, lx = 12, rx3 = 232;
         var glow = phase >= 0.78;
         fillStrokeCard(ctx, lx, ty, pw2, ph2, 10, CARD_BG, glow ? ACCENT : PRIMARY, glow ? 2.2 : 1.5);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 10.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("📖《原子習慣》第 2 章", lx + 10, ty + 10);
-        fillStrokeCard(ctx, lx + 8, ty + 34, pw2 - 16, 34, 5, glow ? ACCENT_SOFT : "#FFE082", null, 0);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '700 9.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("焦點放在想成為怎樣的人", lx + 11, ty + 45);
-        if (phase < 0.36) drawPill(ctx, "👆 選字點「自由筆記」", lx + 10, ty + ph2 - 34, pw2 - 20, 24, PRIMARY, null, "#FFFFFF", 9.6);
+        drawFitText(ctx, "📖《林間讀書札記》第 2 章", lx + 12, ty + 14, pw2 - 24, PRIMARY, "700", 11);
+        fillStrokeCard(ctx, lx + 10, ty + 46, pw2 - 20, 42, 6, glow ? ACCENT_SOFT : "#FFE082", null, 0);
+        drawFitText(ctx, "持續記錄微小的靈感與思考", lx + 16, ty + 60, pw2 - 32, TEXT_DARK, "700", 10.4);
+        if (phase < 0.36) {
+          drawPill(ctx, "👆 選字點「自由筆記」", lx + 12, ty + ph2 - 38, pw2 - 24, 26, PRIMARY, null, "#FFFFFF", 10);
+        } else if (glow) {
+          drawPill(ctx, "✨ 已精準跳回原書段落！", lx + 12, ty + ph2 - 38, pw2 - 24, 26, ACCENT_SOFT, ACCENT, "#9A4E0D", 10);
+        }
 
         fillStrokeCard(ctx, rx3, ty, pw2, ph2, 10, CARD_BG, "rgba(30,94,63,0.5)", 1.5);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 10.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("📓 我的讀書筆記", rx3 + 10, ty + 10);
+        drawFitText(ctx, "📓 我的讀書筆記", rx3 + 12, ty + 14, pw2 - 24, PRIMARY, "700", 11);
 
         if (phase >= 0.26 && phase <= 0.44) {
           var ft = clamp01((phase - 0.26) / 0.18);
           ctx.beginPath();
-          ctx.arc(lerp(lx + pw2, rx3, ft), h * 0.46, 5.5, 0, Math.PI * 2);
+          ctx.arc(lerp(lx + pw2 + 2, rx3 - 2, ft), h * 0.46, 5.5, 0, Math.PI * 2);
           ctx.fillStyle = ACCENT;
           ctx.fill();
         }
         if (phase >= 0.40) {
-          var qx = rx3 + 8, qy = ty + 32, qw = pw2 - 16, qh = ph2 - 42;
+          var qx = rx3 + 10, qy = ty + 40, qw = pw2 - 20, qh = ph2 - 52;
           fillStrokeCard(ctx, qx, qy, qw, qh, 7, PRIMARY_SOFT, null, 0);
           ctx.strokeStyle = PRIMARY;
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.moveTo(qx + 5, qy + 7);
-          ctx.lineTo(qx + 5, qy + qh - 7);
+          ctx.moveTo(qx + 6, qy + 8);
+          ctx.lineTo(qx + 6, qy + qh - 8);
           ctx.stroke();
-          ctx.fillStyle = TEXT_DARK;
-          ctx.font = '600 9.5px "Noto Sans TC", sans-serif';
-          ctx.fillText("❝ 焦點放在想成為…", qx + 11, qy + 10);
-          ctx.fillStyle = PRIMARY;
-          ctx.fillText("💭 眉批：從身分認同改變", qx + 11, qy + 28);
+          drawFitText(ctx, "❝ 持續記錄微小的靈感…", qx + 14, qy + 14, qw - 22, TEXT_DARK, "600", 10);
+          drawFitText(ctx, "💭 眉批：每日累積讀書心得", qx + 14, qy + 38, qw - 22, PRIMARY, "600", 10);
           var jt = phase >= 0.68;
-          drawPill(ctx, "跳回書頁 ↗", qx + 10, qy + qh - 28, qw - 20, 21, jt ? ACCENT_SOFT : "#FFFFFF", jt ? ACCENT : PRIMARY, jt ? "#9A4E0D" : PRIMARY, 9.5);
+          drawPill(ctx, "跳回書頁 ↗", qx + 12, qy + qh - 34, qw - 24, 24, jt ? ACCENT_SOFT : "#FFFFFF", jt ? ACCENT : PRIMARY, jt ? "#9A4E0D" : PRIMARY, 10);
           if (phase >= 0.68 && phase <= 0.82) {
             var bt = clamp01((phase - 0.68) / 0.14);
             ctx.beginPath();
-            ctx.arc(lerp(rx3, lx + pw2, bt), h * 0.68, 5.5, 0, Math.PI * 2);
+            ctx.arc(lerp(rx3 - 2, lx + pw2 + 2, bt), h * 0.68, 5.5, 0, Math.PI * 2);
             ctx.fillStyle = ACCENT;
             ctx.fill();
           }
@@ -1065,32 +1040,25 @@
       }
 
       case "note_wikilink": {
-        var cw = w * 0.44, ch = h - 18, cy2 = 9, clx = 8, crx = w * 0.54;
+        var cw = 192, ch = h - 24, cy2 = 12, clx = 12, crx = 236;
         fillStrokeCard(ctx, clx, cy2, cw, ch, 10, CARD_BG, PRIMARY, 1.7);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 11px "Noto Sans TC", sans-serif';
-        ctx.fillText("📓 日本旅遊行程", clx + 10, cy2 + 10);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '600 10.2px "Noto Sans TC", sans-serif';
-        ctx.fillText(phase < 0.22 ? "午餐吃 [[京都" : "午餐吃 [[京都美食]]", clx + 10, cy2 + 38);
+        drawFitText(ctx, "📓 日本旅遊行程", clx + 12, cy2 + 14, cw - 24, PRIMARY, "700", 11.4);
+        drawFitText(ctx, phase < 0.22 ? "午餐吃 [[京都" : "午餐吃 [[京都美食]]", clx + 12, cy2 + 48, cw - 24, TEXT_DARK, "600", 10.8);
+        drawFitText(ctx, "下午散步哲學之道賞楓", clx + 12, cy2 + 74, cw - 24, TEXT_MUTED, "500", 10);
         if (phase >= 0.24) {
           var tapL = phase >= 0.36 && phase <= 0.52;
-          drawPill(ctx, "🔗 點擊跳轉《京都美食》", clx + 8, cy2 + ch - 36, cw - 16, 25, tapL ? ACCENT_SOFT : PRIMARY_SOFT, tapL ? ACCENT : PRIMARY, tapL ? "#9A4E0D" : PRIMARY, 9.4);
+          drawPill(ctx, "🔗 點擊跳轉《京都美食》", clx + 10, cy2 + ch - 40, cw - 20, 26, tapL ? ACCENT_SOFT : PRIMARY_SOFT, tapL ? ACCENT : PRIMARY, tapL ? "#9A4E0D" : PRIMARY, 9.8);
         }
 
         var rAct = phase >= 0.46;
         fillStrokeCard(ctx, crx, cy2, cw, ch, 10, CARD_BG, rAct ? ACCENT : "#9AA89F", rAct ? 2.2 : 1.4);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 11px "Noto Sans TC", sans-serif';
-        ctx.fillText("📓 京都美食", crx + 10, cy2 + 10);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '500 10px "Noto Sans TC", sans-serif';
-        ctx.fillText("• 宇治抹茶芭菲", crx + 10, cy2 + 36);
-        ctx.fillText("• 鴨川湯豆腐料理", crx + 10, cy2 + 54);
+        drawFitText(ctx, "📓 京都美食", crx + 12, cy2 + 14, cw - 24, PRIMARY, "700", 11.4);
+        drawFitText(ctx, "• 宇治抹茶芭菲", crx + 12, cy2 + 48, cw - 24, TEXT_DARK, "500", 10.4);
+        drawFitText(ctx, "• 鴨川湯豆腐料理", crx + 12, cy2 + 72, cw - 24, TEXT_DARK, "500", 10.4);
 
         if (phase >= 0.38) {
           var ap = clamp01((phase - 0.38) / 0.20);
-          var sx = clx + cw + 3, ex = crx - 3;
+          var sx = clx + cw + 4, ex = crx - 4;
           var ax = lerp(sx, ex, ap);
           ctx.strokeStyle = ACCENT;
           ctx.lineWidth = 2.6;
@@ -1099,48 +1067,50 @@
           ctx.lineTo(ax, h * 0.5);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(ax, h * 0.5, 4, 0, Math.PI * 2);
+          ctx.arc(ax, h * 0.5, 4.2, 0, Math.PI * 2);
           ctx.fillStyle = ACCENT;
           ctx.fill();
         }
         if (phase >= 0.56) {
-          drawPill(ctx, "🕸️ 反向連結：日本旅遊行程", crx + 8, cy2 + ch - 36, cw - 16, 25, ACCENT_SOFT, ACCENT, "#9A4E0D", 9.1);
+          drawPill(ctx, "🕸️ 反向連結：日本旅遊行程", crx + 10, cy2 + ch - 40, cw - 20, 26, ACCENT_SOFT, ACCENT, "#9A4E0D", 9.6);
         }
         break;
       }
 
       case "note_handwriting": {
-        var topH = 32, candY = 44, candH = 32, padY = 82, padH = h - 90;
+        var topH = 34, candY = 50, candH = 34, padY = 90, padH = h - 100;
         var committed = phase > 0.74;
-        drawPill(ctx, committed ? "✍️ 週末去爬阿里山神木▍" : "✍️ 週末去爬阿里山神▍", 8, 6, w - 16, topH, CARD_BG, "rgba(30,94,63,0.45)", PRIMARY, 11.4, true);
-        fillStrokeCard(ctx, 8, candY, w - 16, candH, 8, "#FFFFFF", null, 0);
+        drawPill(ctx, committed ? "✍️ 週末去爬阿里山神木▍" : "✍️ 週末去爬阿里山神▍", 10, 10, w - 20, topH, CARD_BG, "rgba(30,94,63,0.45)", PRIMARY, 11.8, true);
+        fillStrokeCard(ctx, 10, candY, w - 20, candH, 8, "#FFFFFF", null, 0);
         if (phase >= 0.42 && phase <= 0.74) {
           var cands = ["✓ 木", "本", "未", "禾"];
-          var chipW = (w - 44) / 4;
+          var chipW = (w - 48) / 4;
           for (var k = 0; k < 4; k++) {
-            var bx = 14 + k * (chipW + 4);
+            var bx = 16 + k * (chipW + 5);
             var chosen = k === 0 && phase > 0.58;
-            drawPill(ctx, cands[k], bx, candY + 4, chipW, candH - 8, chosen ? ACCENT_SOFT : k === 0 ? PRIMARY_SOFT : "#F3F5F2", chosen ? ACCENT : k === 0 ? PRIMARY : "#CCC", chosen ? "#9A4E0D" : PRIMARY, 11);
+            drawPill(ctx, cands[k], bx, candY + 4, chipW, candH - 8, chosen ? ACCENT_SOFT : k === 0 ? PRIMARY_SOFT : "#F3F5F2", chosen ? ACCENT : k === 0 ? PRIMARY : "#CCCCCC", chosen ? "#9A4E0D" : PRIMARY, 11.2);
             if (chosen) drawTapRipple(ctx, bx + chipW * 0.5, candY + candH * 0.5, 11);
           }
         } else {
-          drawPill(ctx, committed ? "✅ 自動上字！長按標點鈕還可扭動拖曳換順序" : "✍️ 模式列切至「手寫選字」，於下方寫出「木」…", 8, candY, w - 16, candH, "#FFFFFF", null, TEXT_MUTED, 10, true);
+          drawPill(ctx, committed ? "✅ 停筆自動清屏上字！長按標點鈕可扭動拖曳排序" : "✍️ 模式列切至「手寫選字」，於下方米字格寫出「木」…", 10, candY, w - 20, candH, "#FFFFFF", null, TEXT_MUTED, 10.4, true);
         }
 
-        fillStrokeCard(ctx, 8, padY, w - 16, padH, 10, CARD_BG, PRIMARY, 1.5);
+        fillStrokeCard(ctx, 10, padY, w - 20, padH, 10, CARD_BG, PRIMARY, 1.5);
         ctx.strokeStyle = "#DCE3D8";
         ctx.setLineDash([6, 5]);
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(14, padY + padH * 0.5);
-        ctx.lineTo(w - 14, padY + padH * 0.5);
+        ctx.moveTo(16, padY + padH * 0.5);
+        ctx.lineTo(w - 16, padY + padH * 0.5);
+        ctx.moveTo(w * 0.5, padY + 6);
+        ctx.lineTo(w * 0.5, padY + padH - 6);
         ctx.stroke();
         ctx.setLineDash([]);
 
         if (!committed) {
-          var mcx = w * 0.5, mcy = padY + padH * 0.52, spX2 = 28, spY2 = padH * 0.38;
+          var mcx = w * 0.5, mcy = padY + padH * 0.52, spX2 = 34, spY2 = padH * 0.38;
           ctx.strokeStyle = "#1A1E1B";
-          ctx.lineWidth = 3.2;
+          ctx.lineWidth = 3.4;
           ctx.lineCap = "round";
           if (phase > 0.06) {
             var s1 = clamp01((phase - 0.06) / 0.09);
@@ -1182,8 +1152,9 @@
             ctx.fillRect(gx2, gy2, 1.6, 1.6);
           }
         }
-        var gcx = w * 0.25, gcy = h * 0.52, gr = h * 0.28;
+        var gcx = 104, gcy = h * 0.52, gr = 56;
         var snapped = phase >= 0.52;
+        var gTx = 196, gTw = 224;
         if (!snapped) {
           var swp = clamp01(phase / 0.40);
           var steps = Math.max(2, Math.floor(34 * swp));
@@ -1201,67 +1172,48 @@
           }
           ctx.stroke();
           if (phase >= 0.40) drawTapRipple(ctx, lx2, ly2, 10);
-          ctx.fillStyle = PRIMARY;
-          ctx.font = '700 11.2px "Noto Sans TC", sans-serif';
-          ctx.fillText("①「🎨 原跡繪圖」畫圓／箭頭", w * 0.47, 30);
-          ctx.fillText("筆尖停住 0.4 秒不抬起…", w * 0.47, 50);
+          drawFitText(ctx, "①「🎨 原跡繪圖」畫圓／箭頭", gTx, 34, gTw, PRIMARY, "700", 12);
+          drawFitText(ctx, "筆尖停住 0.4 秒不抬起…", gTx, 60, gTw, PRIMARY, "700", 11.4);
         } else {
           ctx.strokeStyle = ACCENT;
-          ctx.lineWidth = 3.5;
+          ctx.lineWidth = 3.6;
           ctx.beginPath();
           ctx.arc(gcx, gcy, gr, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.fillStyle = "#B85D14";
-          ctx.font = '700 11.8px "Noto Sans TC", sans-serif';
-          ctx.fillText("② ✨ 瞬間吸附成完美正圓！", w * 0.47, 36);
+          drawFitText(ctx, "② ✨ 瞬間吸附成完美正圓！", gTx, 42, gTw, "#B85D14", "700", 12.4);
         }
-        ctx.fillStyle = TEXT_MUTED;
-        ctx.font = '500 10px "Noto Sans TC", sans-serif';
-        ctx.fillText("• 支援「套索」搬移與「貼紙」印章", w * 0.47, 92);
-        ctx.fillText("• 8 款模板＋匯入自訂 PDF 底紙", w * 0.47, 112);
+        drawFitText(ctx, "• 支援「套索」搬移與「貼紙」印章", gTx, 106, gTw, TEXT_MUTED, "500", 10.6);
+        drawFitText(ctx, "• 8 款內建模板＋匯入自訂 PDF 底紙", gTx, 132, gTw, TEXT_MUTED, "500", 10.6);
         break;
       }
 
       case "note_tape": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, "rgba(30,94,63,0.35)", 1.3);
-        ctx.fillStyle = TEXT_MUTED;
-        ctx.font = '600 10px "Noto Sans TC", sans-serif';
-        ctx.fillText("📝「🎨 原跡繪圖」→「遮罩膠帶」＋「點讀複習」", 18, 16);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '700 11.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("Q：台灣最高峰「玉山」的海拔高度是多少？", 18, 40);
+        drawFitText(ctx, "📝「🎨 原跡繪圖」→「遮罩膠帶」＋「點讀複習」", 20, 20, w - 40, TEXT_MUTED, "600", 10.8);
+        drawFitText(ctx, "Q：台灣最高峰「玉山」的海拔高度是多少？", 20, 52, w - 40, TEXT_DARK, "700", 13);
 
-        var ay = h * 0.49;
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '700 13px "Noto Sans TC", sans-serif';
-        ctx.fillText("A：", 18, ay);
-
-        var ansX = 48;
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '800 14px "Noto Sans TC", sans-serif';
-        ctx.fillText("海拔 3,952 公尺", ansX + 10, ay);
+        var ay = 104;
+        drawFitText(ctx, "A：", 20, ay, 36, TEXT_DARK, "700", 14);
+        var ansX = 54;
+        drawFitText(ctx, "海拔 3,952 公尺", ansX + 14, ay, 220, PRIMARY, "800", 15);
 
         var revealed = phase >= 0.44 && phase <= 0.88;
         if (!revealed) {
-          drawPill(ctx, "遮罩膠帶（點讀複習點此翻開）", ansX, ay - 6, 192, 28, "#E07A2B", null, "#FFFFFF", 10.2);
-          if (phase >= 0.34) drawTapRipple(ctx, ansX + 94, ay + 8, 14);
-          ctx.fillStyle = PRIMARY;
-          ctx.font = '700 10.2px "Noto Sans TC", sans-serif';
-          ctx.fillText("① 平時 100% 不透明蓋住重點，不怕偷瞄到答案", 18, h - 30);
+          drawPill(ctx, "遮罩膠帶（點讀複習點此翻開）", ansX, ay - 7, 226, 32, "#E07A2B", null, "#FFFFFF", 10.8);
+          if (phase >= 0.34) drawTapRipple(ctx, ansX + 113, ay + 9, 14);
+          drawFitText(ctx, "① 平時 100% 不透明蓋住重點，看題目不怕偷瞄到答案", 20, h - 38, w - 40, PRIMARY, "700", 10.8);
         } else {
           ctx.save();
           ctx.setLineDash([6, 4]);
-          fillStrokeCard(ctx, ansX, ay - 6, 142, 28, 8, "rgba(217,119,36,0.12)", ACCENT, 1.6);
+          fillStrokeCard(ctx, ansX, ay - 7, 168, 32, 8, "rgba(217,119,36,0.12)", ACCENT, 1.6);
           ctx.restore();
-          ctx.fillStyle = "#B85D14";
-          ctx.font = '700 10.2px "Noto Sans TC", sans-serif';
-          ctx.fillText("② 👆 點一下變半透明揭曉答案！（再點一下立即蓋回）", 18, h - 30);
+          drawFitText(ctx, "② 👆 點一下變半透明揭曉答案！（再點一下立即蓋回）", 20, h - 38, w - 40, "#B85D14", "700", 10.8);
         }
         break;
       }
 
       case "note_flashcard": {
-        var fcW = w * 0.88, fcH = h - 20, fcX = (w - fcW) * 0.5, fcY = 10;
+        var fcW = 392, fcH = h - 24, fcX = (w - fcW) * 0.5, fcY = 12;
         var flipping = phase >= 0.36 && phase <= 0.48;
         var showBack = phase >= 0.42;
         var scaleX = flipping ? Math.max(0.06, Math.abs(Math.cos(((phase - 0.36) / 0.12) * Math.PI))) : 1;
@@ -1273,26 +1225,23 @@
 
         fillStrokeCard(ctx, fcX, fcY, fcW, fcH, 12, CARD_BG, showBack ? ACCENT : PRIMARY, 2);
         if (!showBack) {
-          drawPill(ctx, "枝葉筆記 →「閃卡」正面", fcX + 12, fcY + 10, 152, 22, PRIMARY_SOFT, null, PRIMARY, 9.8);
-          ctx.fillStyle = TEXT_DARK;
-          ctx.font = '700 12.2px "Noto Sans TC", sans-serif';
-          ctx.fillText("❓ 題目：英文「Resilience」是什麼意思？", fcX + 14, fcY + fcH * 0.42);
-          drawPill(ctx, "👆 翻開解答", fcX + fcW * 0.24, fcY + fcH - 36, fcW * 0.52, 25, PRIMARY_SOFT, PRIMARY, PRIMARY, 10.2);
-          if (phase >= 0.28) drawTapRipple(ctx, w * 0.5, fcY + fcH - 23, 13);
+          drawPill(ctx, "枝葉筆記 →「閃卡」正面", fcX + 14, fcY + 14, 168, 24, PRIMARY_SOFT, null, PRIMARY, 10.2);
+          drawFitText(ctx, "❓ 題目：英文「Resilience」是什麼意思？", fcX + 16, fcY + 74, fcW - 32, TEXT_DARK, "700", 13.2);
+          drawPill(ctx, "👆 點擊翻開解答", fcX + 86, fcY + fcH - 44, fcW - 172, 28, PRIMARY_SOFT, PRIMARY, PRIMARY, 10.8);
+          if (phase >= 0.28) drawTapRipple(ctx, w * 0.5, fcY + fcH - 30, 13);
         } else {
-          drawPill(ctx, "💡 閃卡背面（SM-2 記憶排程）", fcX + 12, fcY + 10, 168, 22, ACCENT_SOFT, null, "#9A4E0D", 9.8);
-          ctx.fillStyle = PRIMARY;
-          ctx.font = '800 13.5px "Noto Sans TC", sans-serif';
-          ctx.fillText("答案：心理韌性、恢復力 ✨", fcX + 14, fcY + fcH * 0.36);
+          drawPill(ctx, "💡 閃卡背面（間隔記憶排程）", fcX + 14, fcY + 14, 186, 24, ACCENT_SOFT, null, "#9A4E0D", 10.2);
+          drawFitText(ctx, "答案：心理韌性、恢復力 ✨", fcX + 16, fcY + 68, fcW - 32, PRIMARY, "800", 14.5);
+          drawFitText(ctx, "支援從書籍重點劃線與問答卡一鍵匯入題庫", fcX + 16, fcY + 98, fcW - 32, TEXT_MUTED, "500", 10.2);
 
           var grades = ["重來 · 1分", "偏難", "✓ 記得", "熟練"];
-          var gGap = 5;
-          var gW = (fcW - 24 - gGap * 3) / 4;
+          var gGap = 6;
+          var gW = (fcW - 28 - gGap * 3) / 4;
           for (var gi = 0; gi < 4; gi++) {
-            var gx3 = fcX + 12 + gi * (gW + gGap);
+            var gx3 = fcX + 14 + gi * (gW + gGap);
             var hit = gi === 2 && phase >= 0.68;
-            drawPill(ctx, grades[gi], gx3, fcY + fcH - 38, gW, 28, hit ? ACCENT_SOFT : "#F3F5F2", hit ? ACCENT : "#CCC", hit ? "#9A4E0D" : TEXT_DARK, 9.4);
-            if (hit && phase < 0.84) drawTapRipple(ctx, gx3 + gW * 0.5, fcY + fcH - 24, 12);
+            drawPill(ctx, grades[gi], gx3, fcY + fcH - 44, gW, 30, hit ? ACCENT_SOFT : "#F3F5F2", hit ? ACCENT : "#CCCCCC", hit ? "#9A4E0D" : TEXT_DARK, 10);
+            if (hit && phase < 0.84) drawTapRipple(ctx, gx3 + gW * 0.5, fcY + fcH - 29, 12);
           }
         }
         ctx.restore();
@@ -1301,11 +1250,9 @@
 
       case "note_audio": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, "rgba(30,94,63,0.35)", 1.3);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 10.5px "Noto Sans TC", sans-serif';
-        ctx.fillText("🎙️ 語音筆記 #1（切至「點讀複習」點手寫字跡即跳播原音）", 16, 16);
+        drawFitText(ctx, "🎙️ 音筆同步錄音（切至「點讀複習」點手寫字跡即跳播原音）", 18, 20, w - 36, PRIMARY, "700", 11.2);
 
-        var bl = 20, br = w - 20, by = h * 0.42;
+        var bl = 22, br = w - 22, by = 82;
         ctx.strokeStyle = "#D0D9D3";
         ctx.lineWidth = 6;
         ctx.lineCap = "round";
@@ -1328,24 +1275,25 @@
 
         var stamps = ["00:15 開場前言", "👆 01:45 必考結論", "02:30 Q&A 補充"];
         var sg = 8;
-        var sw2 = (w - 32 - sg * 2) / 3;
+        var sw2 = (w - 36 - sg * 2) / 3;
         for (var si2 = 0; si2 < 3; si2++) {
-          var sx2 = 16 + si2 * (sw2 + sg);
+          var sx2 = 18 + si2 * (sw2 + sg);
           var jumped = si2 === 1 && phase >= 0.35;
-          drawPill(ctx, stamps[si2], sx2, h * 0.60, sw2, 34, jumped ? ACCENT_SOFT : PRIMARY_SOFT, jumped ? ACCENT : PRIMARY, jumped ? "#9A4E0D" : PRIMARY, 9.8);
-          if (si2 === 1 && phase >= 0.26 && phase <= 0.42) drawTapRipple(ctx, sx2 + sw2 * 0.5, h * 0.60 + 17, 14);
+          drawPill(ctx, stamps[si2], sx2, 118, sw2, 34, jumped ? ACCENT_SOFT : PRIMARY_SOFT, jumped ? ACCENT : PRIMARY, jumped ? "#9A4E0D" : PRIMARY, 10.2);
+          if (si2 === 1 && phase >= 0.26 && phase <= 0.42) drawTapRipple(ctx, sx2 + sw2 * 0.5, 135, 14);
         }
+        drawFitText(ctx, "• 錄音期間每一筆手寫自動綁定秒數，亦支援語音轉逐字稿", 18, 168, w - 36, TEXT_MUTED, "500", 10.2);
         break;
       }
 
       case "note_scanner": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, "rgba(30,94,63,0.35)", 1.3);
-        var tL = w * 0.07, tR = w * 0.46, tT = 22, tB = h - 22;
+        var tL = 26, tR = 194, tT = 24, tB = h - 24;
         var rp = clamp01(phase / 0.36);
-        var pTL = { x: lerp(tL + 18, tL, rp), y: lerp(tT + 10, tT, rp) };
-        var pTR = { x: lerp(tR - 10, tR, rp), y: lerp(tT + 20, tT, rp) };
-        var pBR = { x: lerp(tR + 6, tR, rp), y: lerp(tB - 6, tB, rp) };
-        var pBL = { x: lerp(tL - 8, tL, rp), y: lerp(tB - 14, tB, rp) };
+        var pTL = { x: lerp(tL + 18, tL, rp), y: lerp(tT + 12, tT, rp) };
+        var pTR = { x: lerp(tR - 10, tR, rp), y: lerp(tT + 22, tT, rp) };
+        var pBR = { x: lerp(tR + 6, tR, rp), y: lerp(tB - 8, tB, rp) };
+        var pBL = { x: lerp(tL - 8, tL, rp), y: lerp(tB - 16, tB, rp) };
         var white = phase >= 0.56;
 
         ctx.beginPath();
@@ -1379,11 +1327,9 @@
           });
         }
         if (phase >= 0.36) {
-          ctx.fillStyle = white ? "#111111" : "#555555";
-          ctx.font = '700 10.2px "Noto Sans TC", sans-serif';
-          ctx.fillText("講義重點", tL + 12, tT + 16);
-          ctx.fillText("1. 光合作用", tL + 12, tT + 36);
-          ctx.fillText("2. 能量轉換", tL + 12, tT + 54);
+          drawFitText(ctx, "講義重點摘要", tL + 14, tT + 20, tR - tL - 28, white ? "#111111" : "#555555", "700", 11.2);
+          drawFitText(ctx, "1. 光合作用反應", tL + 14, tT + 48, tR - tL - 28, white ? "#111111" : "#555555", "600", 10.4);
+          drawFitText(ctx, "2. 能量轉換機制", tL + 14, tT + 72, tR - tL - 28, white ? "#111111" : "#555555", "600", 10.4);
         }
         if (phase >= 0.38 && phase <= 0.64) {
           var sy = lerp(tT, tB, clamp01((phase - 0.38) / 0.26));
@@ -1395,112 +1341,83 @@
           ctx.stroke();
         }
 
-        var ix = w * 0.51, iw = w * 0.44;
+        var ix = 212, iw = 210;
         if (phase < 0.38) {
-          ctx.fillStyle = PRIMARY;
-          ctx.font = '700 11.2px "Noto Sans TC", sans-serif';
-          ctx.fillText("①「📐 梯形四角拉正」", ix, 46);
-          ctx.fillStyle = TEXT_MUTED;
-          ctx.font = '500 10px "Noto Sans TC", sans-serif';
-          ctx.fillText("斜拍紙本講義自動變端正矩形", ix, 70);
+          drawFitText(ctx, "①「📐 梯形四角拉正」", ix, 54, iw, PRIMARY, "700", 12);
+          drawFitText(ctx, "斜拍紙本講義自動變端正矩形", ix, 84, iw, TEXT_MUTED, "500", 10.6);
         } else if (phase < 0.66) {
-          ctx.fillStyle = "#B85D14";
-          ctx.font = '700 11.2px "Noto Sans TC", sans-serif';
-          ctx.fillText("② 點選「白底去陰影」", ix, 46);
-          ctx.fillStyle = TEXT_MUTED;
-          ctx.font = '500 10px "Noto Sans TC", sans-serif';
-          ctx.fillText("濾除檯燈與手機陰影變清晰黑字", ix, 70);
+          drawFitText(ctx, "② 點選「白底去陰影」", ix, 54, iw, "#B85D14", "700", 12);
+          drawFitText(ctx, "濾除檯燈與手機陰影變清晰黑字", ix, 84, iw, TEXT_MUTED, "500", 10.6);
         } else {
-          fillStrokeCard(ctx, ix, 22, iw, h - 44, 8, PRIMARY_SOFT, PRIMARY, 1.4);
-          ctx.fillStyle = PRIMARY;
-          ctx.font = '700 9.8px "Noto Sans TC", sans-serif';
-          ctx.fillText("③ 🔍 本機離線 OCR 擷取：", ix + 10, 32);
-          ctx.fillStyle = TEXT_DARK;
-          ctx.fillText("「1. 光合作用 / 2. 能量轉換」", ix + 10, 54);
-          drawPill(ctx, "插入掃描圖卡 ／ 僅插入純文字", ix + 8, h - 52, iw - 16, 22, PRIMARY, null, "#FFFFFF", 9.1);
+          fillStrokeCard(ctx, ix, 24, iw, h - 48, 8, PRIMARY_SOFT, PRIMARY, 1.4);
+          drawFitText(ctx, "③ 🔍 本機離線 OCR 擷取：", ix + 12, 38, iw - 24, PRIMARY, "700", 10.8);
+          drawFitText(ctx, "「1. 光合作用 / 2. 能量轉換」", ix + 12, 68, iw - 24, TEXT_DARK, "600", 10.2);
+          drawFitText(ctx, "免連網即可辨識並現場編輯", ix + 12, 94, iw - 24, TEXT_MUTED, "500", 9.8);
+          drawPill(ctx, "插入掃描圖卡 ／ 僅插入純文字", ix + 10, h - 60, iw - 20, 25, PRIMARY, null, "#FFFFFF", 9.6);
         }
         break;
       }
 
       case "cloud_relay": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, PRIMARY, 1.4);
-        var phW = w * 0.28, phX = 16;
+        // 左：通勤手機 (16..138, w: 122)
+        var phX = 16, phW = 122;
         fillStrokeCard(ctx, phX, 24, phW, h - 48, 10, "#F4F8F5", PRIMARY, 1.6);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 10.2px "Noto Sans TC", sans-serif';
-        ctx.fillText("📱 通勤手機", phX + 10, 34);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '700 11.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("讀至 48%", phX + 10, 62);
-        ctx.fillStyle = TEXT_MUTED;
-        ctx.font = '500 9.5px "Noto Sans TC", sans-serif';
-        ctx.fillText("＋3 處重點筆記", phX + 10, 84);
+        drawFitText(ctx, "📱 通勤手機", phX + 10, 38, phW - 20, PRIMARY, "700", 10.8);
+        drawFitText(ctx, "讀至 48%", phX + 10, 74, phW - 20, TEXT_DARK, "800", 13);
+        drawFitText(ctx, "＋3 處重點筆記", phX + 10, 106, phW - 20, TEXT_MUTED, "500", 10);
+        drawFitText(ctx, "＋12 張記憶閃卡", phX + 10, 128, phW - 20, TEXT_MUTED, "500", 10);
 
-        var midX = w * 0.48;
-        drawPill(ctx, "☁️ 個人雲端直連", midX - 52, h * 0.5 - 15, 104, 30, ACCENT_SOFT, ACCENT, "#9A4E0D", 9.8);
+        // 中：個人雲端直連 (148..252, w: 104)
+        drawPill(ctx, "☁️ 個人雲端直連", 148, h * 0.5 - 16, 104, 32, ACCENT_SOFT, ACCENT, "#9A4E0D", 9.8);
         var beam = (phase * 1.4) % 1;
-        var bx2 = lerp(phX + phW + 4, w - 16 - w * 0.34 - 4, beam);
+        var bx2 = lerp(phX + phW + 5, 257, beam);
         ctx.beginPath();
-        ctx.arc(bx2, h * 0.5, 5, 0, Math.PI * 2);
+        ctx.arc(bx2, h * 0.5 - 26, 4.8, 0, Math.PI * 2);
         ctx.fillStyle = ACCENT;
         ctx.fill();
 
-        var erW = w * 0.34, erX = w - 16 - erW;
+        // 右：電子紙閱讀器 (262..424, w: 162)
+        var erX = 262, erW = 162;
         var synced = phase >= 0.45;
-        fillStrokeCard(ctx, erX, 20, erW, h - 40, 8, "#FFFFFF", synced ? ACCENT : "#333333", synced ? 2.2 : 1.6);
-        ctx.fillStyle = "#111111";
-        ctx.font = '700 10.2px "Noto Sans TC", sans-serif';
-        ctx.fillText("📖 家中電子紙閱讀器", erX + 10, 32);
-        ctx.fillStyle = synced ? "#B85D14" : TEXT_MUTED;
-        ctx.font = '800 11.2px "Noto Sans TC", sans-serif';
-        ctx.fillText(synced ? "⚡ 秒跳至 48% 同段落！" : "立即雙向同步接力…", erX + 10, 60);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '600 9.4px "Noto Sans TC", sans-serif';
-        ctx.fillText("✓ Google / Dropbox /", erX + 10, 86);
-        ctx.fillText("  OneDrive / WebDAV", erX + 10, 102);
+        fillStrokeCard(ctx, erX, 20, erW, h - 40, 9, "#FFFFFF", synced ? ACCENT : "#333333", synced ? 2.2 : 1.6);
+        drawFitText(ctx, "📖 家中電子紙閱讀器", erX + 10, 34, erW - 20, "#111111", "700", 10.8);
+        drawFitText(ctx, synced ? "⚡ 秒跳至 48% 同段落！" : "立即雙向同步接力…", erX + 10, 70, erW - 20, synced ? "#B85D14" : TEXT_MUTED, "800", 11.2);
+        drawFitText(ctx, "✓ Google / Dropbox", erX + 10, 108, erW - 20, PRIMARY, "600", 10);
+        drawFitText(ctx, "✓ OneDrive / WebDAV", erX + 10, 130, erW - 20, PRIMARY, "600", 10);
         break;
       }
 
       case "companion_tree": {
         fillStrokeCard(ctx, 8, 8, w - 16, h - 16, 10, CARD_BG, PRIMARY, 1.4);
         var grow = 0.35 + 0.65 * clamp01(phase / 0.65);
-        var tx = w * 0.21, baseY = h - 24;
+        var tx = 90, baseY = h - 34;
         ctx.strokeStyle = "#6D4C3D";
-        ctx.lineWidth = 6 * grow;
+        ctx.lineWidth = 6.5 * grow;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(tx, baseY);
-        ctx.lineTo(tx, baseY - 56 * grow);
+        ctx.lineTo(tx, baseY - 64 * grow);
         ctx.stroke();
 
-        var radii = [24, 19, 17];
-        var offsets = [[0, -64], [-18, -50], [18, -50]];
+        var radii = [27, 21, 19];
+        var offsets = [[0, -72], [-20, -56], [20, -56]];
         ctx.fillStyle = "#2E7D4F";
         for (var ci = 0; ci < 3; ci++) {
           ctx.beginPath();
           ctx.arc(tx + offsets[ci][0] * grow, baseY + offsets[ci][1] * grow, radii[ci] * grow, 0, Math.PI * 2);
           ctx.fill();
         }
-        if (phase > 0.45) drawPill(ctx, "🪙 +欣樹幣", tx - 36, 16, 74, 21, "#FFF4D6", ACCENT, "#9A4E0D", 9.5);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 9.8px "Noto Sans TC", sans-serif';
-        ctx.textAlign = "center";
-        ctx.fillText("欣樹年輪成長樹", tx, h - 20);
-        ctx.textAlign = "left";
+        if (phase > 0.45) drawPill(ctx, "🪙 +欣樹幣", tx - 42, 18, 84, 23, "#FFF4D6", ACCENT, "#9A4E0D", 9.8);
+        drawFitText(ctx, "欣樹年輪成長樹", tx, h - 26, 144, PRIMARY, "700", 10.4, FONT_SANS, "center");
 
-        var rx4 = w * 0.43;
-        fillStrokeCard(ctx, rx4, 18, w - rx4 - 16, h - 36, 9, "#F7FAF8", "rgba(30,94,63,0.4)", 1.3);
-        ctx.fillStyle = PRIMARY;
-        ctx.font = '700 10.8px "Noto Sans TC", sans-serif';
-        ctx.fillText("🏡 角色小屋 · 5 階段夥伴養成", rx4 + 10, 28);
-        ctx.fillStyle = TEXT_DARK;
-        ctx.font = '600 9.6px "Noto Sans TC", sans-serif';
-        ctx.fillText("💬「今天也一起安靜讀完一章吧！」", rx4 + 10, 50);
-        ctx.fillStyle = TEXT_MUTED;
-        ctx.font = '500 9.3px "Noto Sans TC", sans-serif';
-        ctx.fillText("• 房間家具／服裝造型／頭飾／跟寵", rx4 + 10, 72);
-        ctx.fillText("• 五子棋／數獨／密碼／成語／麻將", rx4 + 10, 90);
-        drawPill(ctx, phase > 0.5 ? "🀄 集滿 3 位夥伴開桌 · 純益智零押注" : "🐾 免費版開放前 4 位夥伴體驗", rx4 + 10, h - 48, w - rx4 - 36, 22, PRIMARY_SOFT, PRIMARY, PRIMARY, 9.1);
+        var rx4 = 176, rw4 = 248;
+        fillStrokeCard(ctx, rx4, 18, rw4, h - 36, 9, "#F7FAF8", "rgba(30,94,63,0.4)", 1.3);
+        drawFitText(ctx, "🏡 角色小屋 · 5 階段夥伴養成", rx4 + 12, 30, rw4 - 24, PRIMARY, "700", 11.4);
+        drawFitText(ctx, "💬「今天也一起安靜讀完一章吧！」", rx4 + 12, 58, rw4 - 24, TEXT_DARK, "600", 10.2);
+        drawFitText(ctx, "• 房間家具／服裝造型／頭飾／跟寵", rx4 + 12, 86, rw4 - 24, TEXT_MUTED, "500", 10);
+        drawFitText(ctx, "• 五子棋／數獨／密碼／成語／16 張麻將", rx4 + 12, 110, rw4 - 24, TEXT_MUTED, "500", 10);
+        drawPill(ctx, phase > 0.5 ? "🀄 集滿 3 位夥伴開桌 · 純益智零押注" : "🐾 免費版開放前 4 位夥伴體驗", rx4 + 12, h - 52, rw4 - 24, 25, PRIMARY_SOFT, PRIMARY, PRIMARY, 9.8);
         break;
       }
     }
@@ -1539,6 +1456,12 @@
       canvas.className = "demo-canvas";
       canvas.setAttribute("aria-label", topic.title);
       canvasWrap.appendChild(canvas);
+
+      var replayHint = document.createElement("span");
+      replayHint.className = "demo-replay-tag";
+      replayHint.textContent = "↻ 點擊重播";
+      canvasWrap.appendChild(replayHint);
+
       card.appendChild(canvasWrap);
 
       var titleEl = document.createElement("h3");
@@ -1611,24 +1534,24 @@
 
     var CYCLE_MS = 5200;
     function tick(now) {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      var dpr = Math.min(window.devicePixelRatio || 1, 3);
       for (var i = 0; i < cardsState.length; i++) {
         var st = cardsState[i];
         if (!st.visible) continue;
         var rect = st.canvas.getBoundingClientRect();
-        var cssW = Math.max(260, Math.round(rect.width || 360));
-        var cssH = 166;
-        var targetW = Math.round(cssW * dpr);
-        var targetH = Math.round(cssH * dpr);
+        var cssW = Math.max(240, Math.round(rect.width || 340));
+        var cssH = Math.round((cssW * DESIGN_H) / DESIGN_W);
+        var targetW = Math.max(1, Math.round(cssW * dpr));
+        var targetH = Math.max(1, Math.round(cssH * dpr));
         if (st.canvas.width !== targetW || st.canvas.height !== targetH) {
           st.canvas.width = targetW;
           st.canvas.height = targetH;
         }
         var ctx = st.canvas.getContext("2d");
         ctx.save();
-        ctx.scale(dpr, dpr);
+        ctx.scale(targetW / DESIGN_W, targetH / DESIGN_H);
         var phase = (((now + st.offsetMs) % CYCLE_MS) + CYCLE_MS) % CYCLE_MS / CYCLE_MS;
-        renderScene(ctx, cssW, cssH, st.id, phase);
+        renderScene(ctx, DESIGN_W, DESIGN_H, st.id, phase);
         ctx.restore();
       }
       requestAnimationFrame(tick);

@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>電腦端 Google Drive 批次傳書 ＆ 雲端挑書授權工作台 ｜ 讀欣樹電子書閱讀器官方網站</title>
+  <meta name="description" content="讀欣樹官方零伺服器直連 Google Drive 電腦端傳書工作台：支援一次拖曳數百本電子書／整個分類資料夾直傳雲端，或透過 Google Picker 全選雲端現有書檔秒速補齊授權。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="電腦端 Google Drive 批次傳書 ＆ 雲端挑書授權工作台 ｜ 讀欣樹" />
+  <meta property="og:description" content="100% 符合 Google drive.file 最高隱私規範，在電腦瀏覽器一次拖曳數百本電子書直傳雲端或全選補齊授權，手機與電子紙閱讀器點立即雙向同步即自動入庫。" />
+  <meta property="og:image" content="https://c091746.github.io/duxinshu-releases/assets/ch4_cloud.jpg" />
   <link rel="stylesheet" href="./site.css" />
 </head>
 <body>
@@ -51,7 +56,7 @@
 
     <!-- 步驟 1：Google Drive 帳號授權連結區 -->
     <div class="wb-auth-card" id="authCard">
-      <div style="flex:1; min-width:250px;">
+      <div style="flex:1; min-width:min(100%, 240px);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px;">
           <span id="authStatusPill" class="wb-status-pill">🔒 尚未連結 Google Drive</span>
           <span id="quotaInfoText" style="font-size:0.82rem; color:#4A5E51;"></span>
@@ -125,7 +130,7 @@
           </div>
           <h3 style="margin:4px 0 6px 0; color:#194730; font-size:1.13rem;">💻 從電腦批次拖曳書檔／整個資料夾直傳</h3>
           <p style="margin:0 0 10px 0; font-size:0.88rem; color:#4A5E51;">
-            直接從電腦檔案總管或 Finder 將多本電子書（或整個分類資料夾）拖入下方虛線框，即以《讀欣樹》官方授權身分直傳至您的 Google Drive <code>讀欣樹/Books</code>。
+            直接從電腦資料夾將多本電子書（或整個分類資料夾）拖入下方虛線框，即以《讀欣樹》官方授權身分直傳至您的 Google Drive <code>讀欣樹/Books</code>。
           </p>
 
           <div id="dropzone" class="wb-dropzone" role="button" tabindex="0" aria-label="拖曳電子書檔案或資料夾至此處上傳">
@@ -172,7 +177,7 @@
             <strong>💡 一次全選數百本書小技巧：</strong><br />
             1. 點擊下方按鈕開啟 Google 官方挑書視窗。<br />
             2. <strong>雙擊進入</strong>您存放電子書的雲端資料夾。<br />
-            3. 點一下任一本書後，按鍵盤 <code>Ctrl + A</code>（Mac 按 <code>⌘ + A</code>）或按住 <code>Shift</code> 連選<strong>書檔本身</strong>，再按「<strong>選取</strong>」即一次完成！
+            3. 點一下任一本書後，按鍵盤 <code>Ctrl + A</code>（或 <code>⌘ + A</code>）或按住 <code>Shift</code> 連選<strong>書檔本身</strong>，再按「<strong>選取</strong>」即一次完成！
           </div>
 
           <button id="openPickerBtn" type="button" class="btn btn-accent" style="width:100%; margin-top:6px;" disabled>
@@ -231,7 +236,7 @@
       </div>
       <div class="mini-card">
         <h4>☁️ 替代方案三：改綁 Dropbox / OneDrive / WebDAV</h4>
-        <p>《讀欣樹》內建的 <strong>Dropbox、OneDrive 與 WebDAV（NAS／堅果雲／Nextcloud）</strong> 無 Google 單檔授權限制，可直接從電腦檔案總管把書丟進雲端 <code>讀欣樹/Books</code> 資料夾，閱讀器按同步即自動入庫。</p>
+        <p>《讀欣樹》內建的 <strong>Dropbox、OneDrive 與標準 WebDAV（個人自架 NAS 或支援 WebDAV 之雲端空間）</strong> 無單檔授權限制，可直接從電腦資料夾把書放進雲端專屬 <code>Books</code> 資料夾，閱讀器點「立即雙向同步」即自動入庫。</p>
       </div>
       <div class="mini-card">
         <h4>🛡️ 隱私與權限透明承諾</h4>
@@ -552,6 +557,7 @@
         try {
           await fetchUserAbout();
           await initializeWorkspace();
+          if (window.dxsTrackEvent) window.dxsTrackEvent("wb_connected");
           authDetailText.innerHTML =
             "已就緒！您現在可使用下方 <strong>模式 A（電腦拖曳直傳）</strong> 或 <strong>模式 B（雲端挑書一鍵授權）</strong>，完成後在閱讀器點「<strong>立即雙向同步</strong>」（或書閣右上角 🔄 圖示）即可。";
           updateControlsState();
@@ -1102,7 +1108,7 @@
           .setOrigin(window.location.protocol + "//" + window.location.host)
           .setLocale("zh-TW")
           .enableFeature(window.google.picker.Feature.MULTISELECT_ENABLED)
-          .setTitle("請雙擊進入存放電子書的資料夾，按 Ctrl+A（Mac 為 ⌘+A）或 Shift 全選「書檔本身」")
+          .setTitle("請雙擊進入存放電子書的資料夾，按 Ctrl+A（或 ⌘+A）或 Shift 全選「書檔本身」")
           .addView(folderBrowseView)
           .addView(flatSearchView)
           .addView(sharedWithMeView)
@@ -1306,6 +1312,20 @@
         isProcessingQueue = false;
         renderCloudInventory();
         updateOverallProgressUi();
+
+        var newModeADone = 0;
+        var newModeBDone = 0;
+        queueItems.forEach(function (it) {
+          if (it.status === "done" && !it.reportedTelemetry) {
+            it.reportedTelemetry = true;
+            if (it.kind === "picker") newModeBDone++;
+            else newModeADone++;
+          }
+        });
+        if (window.dxsTrackEvent) {
+          if (newModeADone > 0) window.dxsTrackEvent("wb_mode_a_done", { count: newModeADone });
+          if (newModeBDone > 0) window.dxsTrackEvent("wb_mode_b_done", { count: newModeBDone });
+        }
 
         var succeededCount = queueItems.filter(function (it) { return it.status === "done"; }).length;
         if (succeededCount > 0) {
@@ -1589,6 +1609,7 @@
       });
     })();
   </script>
+  <script src="./site-assistant.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer onload="window.__onGisLoaded && window.__onGisLoaded()"></script>
   <script src="https://apis.google.com/js/api.js" async defer onload="window.__onGapiLoaded && window.__onGapiLoaded()"></script>
 </body>
