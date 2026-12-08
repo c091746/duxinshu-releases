@@ -16,6 +16,7 @@
 
   function detectCurrentPageKey() {
     var path = (window.location.pathname || "").toLowerCase();
+    if (path.indexOf("web-reader") !== -1) return "web_reader";
     if (path.indexOf("drive-uploader") !== -1) return "workbench";
     if (path.indexOf("reading-eink") !== -1) return "reading";
     if (path.indexOf("notes-studio") !== -1) return "notes";

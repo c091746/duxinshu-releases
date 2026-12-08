@@ -33,6 +33,7 @@
       <a href="./notes-studio.html">📓 自由筆記與閃卡</a>
       <a href="./cloud-companion.html">☁️ 書閣・雲端・養成</a>
       <a href="./drive-uploader.html">💻 電腦雲端傳書</a>
+      <a href="./web-reader.html">🌐 網頁閱讀器</a>
       <a href="./terms.html">服務條款與退換貨說明</a>
     </div>
 
@@ -79,6 +80,10 @@
         <li><strong>獨立版金流處理</strong>：官網單機啟用碼付款由第三方合格金流商「藍新金流（NewebPay）」加密處理，開發者僅接收訂單編號、授權裝置碼與寄送啟用碼所需之電子信箱，絕不經手或儲存信用卡號與銀行帳號。</li>
       </ul>
     </div>
+    <div class="edition-box">
+      <h3>3. 官網「網頁版雲端閱讀器」（Official Web Cloud Reader — Pro Only）</h3>
+      <p>為保障正式買斷用戶權益，當您於官網主動使用 <a href="./web-reader.html">網頁版雲端閱讀器</a> 並登入 Google Drive 或 Dropbox 時，瀏覽器僅會將一次性 OAuth 帳號核對權杖與買斷憑證（Google Play 加密收據信封或藍新電子紙 8 碼裝置碼／購買 Email）經 <code>HTTPS</code> 送往授權驗證服務（<code>duxinshu-license.duxinshu.workers.dev</code>）即時查驗正式版資格並簽發 12 小時短效工作階段權杖；授權伺服器<strong>不儲存您的 OAuth 權杖、不讀取亦不經手任何電子書檔案、閱讀進度或劃線筆記</strong>（所有書檔與進度皆維持 100% 由瀏覽器直連您本人的雲端硬碟）。本驗證機制僅作用於官網網頁閱讀器，不影響 Google Play 商店版 App 本體「零開發者伺服器連線」之架構承諾。</p>
+    </div>
 
     <h2>五、資料保留與自主刪除控制權（Data Retention, Deletion &amp; Revocation）</h2>
     <ul>
@@ -118,6 +123,7 @@
       <li><strong>Edition Specifics (Google Play Edition vs. Website Standalone E-Ink APK)</strong>:
         <br />• <strong>Google Play Store Edition</strong>: Makes zero connections to any developer server. All one-time Pro purchases and promo codes are processed exclusively via Google Play Billing.
         <br />• <strong>Website Standalone E-Ink APK</strong> (for Play-free E-Ink readers): Transmits only an irreversible 8-character SHA-256 hashed device code (and signed Play entitlement envelope when linking up to 2 E-Ink readers via the same cloud account) over <code>HTTPS</code> to our Cloudflare Worker license endpoint (<code>duxinshu-license.duxinshu.workers.dev</code>) solely for license activation; standalone web checkout is processed by NewebPay without exposing payment card details to the developer.
+        <br />• <strong>Official Website Web Cloud Reader</strong> (Pro-only browser companion): Only when a user explicitly signs into <code>web-reader.html</code>, the browser transmits a one-time cloud OAuth token and Pro purchase proof (signed Google Play receipt envelope or E-Ink 8-character device code) over <code>HTTPS</code> to our Cloudflare Worker solely to verify Pro entitlement and issue a short-lived session token; the Worker never stores OAuth tokens and never proxies or stores any e-book files, reading progress, or highlight notes (all book files and sync JSON flow directly between the user's browser and their own Google Drive / Dropbox).
       </li>
       <li><strong>Data Deletion &amp; Token Revocation</strong>: Users can delete local/synced books, notes, and attachments inside the app, uninstall the app to erase all local data, sign out in Settings to wipe local tokens, and revoke OAuth permissions anytime via <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google Account Permissions</a>, <a href="https://www.dropbox.com/account/connected_apps" target="_blank" rel="noopener">Dropbox Connected Apps</a>, or <a href="https://account.live.com/consent/Manage" target="_blank" rel="noopener">Microsoft Consent Management</a>.</li>
       <li><strong>Contact</strong>: Hsin (黃欣) — <a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a>.</li>
