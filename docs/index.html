@@ -262,10 +262,10 @@
 
     <div class="order-box" id="buy-license">
       <h3>🛒 無內建商店之電子紙閱讀器：線上購買「一機一碼永久離線啟用碼」（NT$ 60）</h3>
-      <p style="font-size:0.9rem; color:#44564B; margin-top:0;">
-        • <strong>已在 Android 手機 Google Play 買過完整版？</strong> 無需重複購買！請直接在閱讀器底部「<strong>設定 → 雲端書林跨裝置同步</strong>」登入與手機相同的雲端帳號並點「<strong>立即雙向同步</strong>」，即可免費在線連動最多 2 台本人閱讀器。<br />
-        • <strong>直接購買電子紙永久離線啟用碼</strong>（免綁雲端、永久離線有效，每組授權綁定 1 台閱讀器）：請開啟閱讀器 App 底部「<strong>設定 → 升級『讀欣樹・完整買斷版』</strong>」直接用手機掃描畫面上的 QR Code，或於下方填寫本機 <strong>8 碼裝置識別碼</strong>（例如 <code>K7M9-P4X2</code>）透過藍新金流安全結帳，<strong>付款完成 3 秒內閱讀器即自動認領解鎖</strong>：
-      </p>
+      <ul class="point-list" style="font-size:0.9rem; color:#44564B; margin:0 0 14px 0;">
+        <li><strong>已在 Android 手機 Google Play 買過完整版？</strong> 無需重複購買！請直接在閱讀器底部「<code class="path-chip">設定</code> → <code class="path-chip">雲端書林跨裝置同步</code>」登入與手機相同的雲端帳號並點「<code class="path-chip">立即雙向同步</code>」，即可免費在線連動最多 2 台本人閱讀器。</li>
+        <li><strong>直接購買電子紙永久離線啟用碼</strong>（免綁雲端、永久離線有效，每組授權綁定 1 台閱讀器）：請開啟閱讀器 App 底部「<code class="path-chip">設定</code> → <code class="path-chip">升級『讀欣樹・完整買斷版』</code>」直接用手機掃描畫面上的 QR Code，或於下方填寫本機 <strong>8 碼裝置識別碼</strong>（例如 <code>K7M9-P4X2</code>）透過藍新金流安全結帳，<strong>付款完成 3 秒內閱讀器即自動認領解鎖</strong>：</li>
+      </ul>
       <form id="licenseOrderForm" method="POST" action="https://duxinshu-license.duxinshu.workers.dev/api/v1/newebpay/create-order" onsubmit="return validateLicenseOrder(event)">
         <div class="form-row">
           <div class="form-field">

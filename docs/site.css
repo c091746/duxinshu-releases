@@ -472,39 +472,87 @@ h2 {
 
 .demo-path-box {
   background: #F1F8F4;
-  border: 1px solid #CBE0D3;
-  border-left: 3.5px solid var(--primary);
-  border-radius: 10px;
-  padding: 9px 12px;
-  margin: 0 0 11px 0;
-  font-size: 0.825rem;
-  line-height: 1.62;
-  color: #23382C;
+  border: 1.5px solid #C2DACB;
+  border-left: 4px solid var(--primary);
+  border-radius: 12px;
+  padding: 12px 14px 10px 14px;
+  margin: 0 0 14px 0;
+  font-size: 0.845rem;
+  line-height: 1.88;
+  color: #21362A;
 }
 
 .demo-path-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 800;
-  color: #164C32;
-  font-size: 0.82rem;
-  margin-bottom: 3px;
+  color: #154A30;
+  font-size: 0.855rem;
+  line-height: 1.48;
+  padding-bottom: 9px;
+  margin-bottom: 2px;
+  border-bottom: 1.5px solid rgba(30, 94, 63, 0.18);
 }
 
-.demo-path-row {
-  margin: 2px 0;
+.demo-path-header-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo-path-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.demo-path-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 0;
+  line-height: 1.92;
+}
+
+.demo-path-item:first-child {
+  padding-top: 10px;
+}
+
+.demo-path-item:last-child {
+  padding-bottom: 3px;
+}
+
+.demo-path-item + .demo-path-item {
+  border-top: 1px dashed rgba(30, 94, 63, 0.24);
+}
+
+.demo-path-icon {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  margin-top: 4px;
+}
+
+.demo-path-content {
+  flex: 1;
+  min-width: 0;
 }
 
 .demo-path-label {
-  font-weight: 700;
-  color: #194730;
+  font-weight: 800;
+  color: #15492F;
 }
 
 .path-chip {
   background: #FFFFFF;
-  border: 1px solid #C6DCD0;
-  color: #174B31;
-  padding: 0.5px 5.5px;
-  border-radius: 5px;
-  font-size: 0.805rem;
+  border: 1px solid #BCD5C7;
+  color: #164A30;
+  padding: 1.5px 6.5px;
+  margin: 0 1.5px;
+  border-radius: 6px;
+  font-size: 0.81rem;
   font-weight: 700;
   font-family: inherit;
   box-decoration-break: clone;
@@ -512,15 +560,131 @@ h2 {
   word-break: break-word;
 }
 
+/* 自繪古典雙色菱章 SVG 圖示（用於各說明條列開頭，首字嚴格垂直對齊） */
+:root {
+  --dxs-diamond-bullet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.3L14.7 8 8 14.7 1.3 8Z' fill='%23E5F2EB' stroke='%231E5E3F' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M8 4.6L11.4 8 8 11.4 4.6 8Z' fill='%23D97724'/%3E%3C/svg%3E");
+  --dxs-diamond-bullet-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.3L14.7 8 8 14.7 1.3 8Z' fill='%23FFF4E6' stroke='%23C86A19' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M8 4.6L11.4 8 8 11.4 4.6 8Z' fill='%231E5E3F'/%3E%3C/svg%3E");
+}
+
 .demo-bullets {
-  margin: 0;
-  padding-left: 19px;
-  font-size: 0.85rem;
-  color: #2F3E35;
+  list-style: none;
+  margin: 2px 0 0 0;
+  padding: 0;
+  font-size: 0.87rem;
+  line-height: 1.82;
+  color: #2C3D33;
 }
 
 .demo-bullets li {
-  margin-bottom: 5px;
+  position: relative;
+  padding: 10.5px 0 10.5px 25px;
+  margin: 0;
+}
+
+.demo-bullets li:first-child {
+  padding-top: 5px;
+}
+
+.demo-bullets li:last-child {
+  padding-bottom: 2px;
+}
+
+.demo-bullets li + li {
+  border-top: 1px dashed rgba(30, 94, 63, 0.17);
+}
+
+.demo-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 15px;
+  width: 15px;
+  height: 15px;
+  background-image: var(--dxs-diamond-bullet);
+  background-size: 15px 15px;
+  background-repeat: no-repeat;
+}
+
+.demo-bullets li:first-child::before {
+  top: 9.5px;
+}
+
+/* 通用首字對齊條列與編號清單（用於提示橫幅、購買說明框與各專頁欄位） */
+.point-list {
+  list-style: none;
+  margin: 8px 0 0 0;
+  padding: 0;
+}
+
+.point-list li {
+  position: relative;
+  padding: 10px 0 10px 25px;
+  line-height: 1.82;
+  margin: 0;
+}
+
+.point-list li:first-child {
+  padding-top: 6px;
+}
+
+.point-list li:last-child {
+  padding-bottom: 2px;
+}
+
+.point-list li + li {
+  border-top: 1px dashed rgba(30, 94, 63, 0.18);
+}
+
+.point-list li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 15px;
+  width: 15px;
+  height: 15px;
+  background-image: var(--dxs-diamond-bullet);
+  background-size: 15px 15px;
+  background-repeat: no-repeat;
+}
+
+.point-list li:first-child::before {
+  top: 11px;
+}
+
+.notice-banner.warn .point-list li + li {
+  border-top-color: rgba(186, 108, 32, 0.24);
+}
+
+.notice-banner.warn .point-list li::before {
+  background-image: var(--dxs-diamond-bullet-warn);
+}
+
+.num-list {
+  margin: 8px 0 0 0;
+  padding-left: 22px;
+}
+
+.num-list li {
+  padding: 8px 0;
+  line-height: 1.78;
+}
+
+.num-list li:first-child {
+  padding-top: 4px;
+}
+
+.num-list li:last-child {
+  padding-bottom: 2px;
+}
+
+.num-list li + li {
+  border-top: 1px dashed rgba(30, 94, 63, 0.16);
+}
+
+.mini-card-divider {
+  border-top: 1px dashed #D7E4DC;
+  margin-top: 8px;
+  padding-top: 8px;
 }
 
 /* 橫幅提示框與規格表 */
@@ -625,14 +789,34 @@ h2 {
 }
 
 .plan-list {
-  padding-left: 20px;
+  list-style: none;
+  padding: 0;
   margin: 12px 0 18px 0;
   font-size: 0.9rem;
   color: #2F3E35;
 }
 
 .plan-list li {
-  margin-bottom: 6px;
+  position: relative;
+  padding: 9px 0 9px 25px;
+  line-height: 1.78;
+  margin: 0;
+}
+
+.plan-list li + li {
+  border-top: 1px dashed rgba(30, 94, 63, 0.16);
+}
+
+.plan-list li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 14px;
+  width: 15px;
+  height: 15px;
+  background-image: var(--dxs-diamond-bullet);
+  background-size: 15px 15px;
+  background-repeat: no-repeat;
 }
 
 .order-box {
@@ -686,13 +870,85 @@ h2 {
 }
 
 .policy-list {
-  padding-left: 20px;
+  list-style: none;
+  padding: 12px 16px;
+  margin: 14px 0;
+  background: #FAFDFB;
+  border: 1px solid #DCE7DF;
+  border-radius: 14px;
   font-size: 0.91rem;
   color: #34463B;
 }
 
 .policy-list li {
-  margin-bottom: 8px;
+  position: relative;
+  padding: 10.5px 0 10.5px 25px;
+  line-height: 1.82;
+  margin: 0;
+}
+
+.policy-list li:first-child {
+  padding-top: 5px;
+}
+
+.policy-list li:last-child {
+  padding-bottom: 5px;
+}
+
+.policy-list li + li {
+  border-top: 1px dashed rgba(30, 94, 63, 0.17);
+}
+
+.policy-list li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 16px;
+  width: 15px;
+  height: 15px;
+  background-image: var(--dxs-diamond-bullet);
+  background-size: 15px 15px;
+  background-repeat: no-repeat;
+}
+
+.policy-list li:first-child::before {
+  top: 10.5px;
+}
+
+.dxs-ai-point-group {
+  margin: 6px 0;
+}
+
+.dxs-ai-point-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 0;
+}
+
+.dxs-ai-point-row + .dxs-ai-point-row {
+  border-top: 1px dashed #DFECE4;
+}
+
+.dxs-ai-point-marker {
+  flex-shrink: 0;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: #E5F2EB;
+  border: 1px solid #BBD8C7;
+  color: #174D32;
+  font-size: 0.73rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.dxs-ai-point-body {
+  flex: 1;
+  min-width: 0;
 }
 
 .msg-box {

@@ -10,6 +10,10 @@
     h1 { color: #1D4E36; margin-top: 0; font-size: 1.65rem; }
     h2 { color: #265C42; margin-top: 28px; font-size: 1.18rem; border-bottom: 1px solid #E5EDE7; padding-bottom: 6px; }
     p, li { font-size: 0.96rem; color: #2F3E35; }
+    ul { list-style: none; padding: 0; margin: 10px 0 16px 0; }
+    ul li { position: relative; padding: 10px 0 10px 25px; line-height: 1.82; }
+    ul li + li { border-top: 1px dashed #DFE9E2; }
+    ul li::before { content: ""; position: absolute; left: 1px; top: 15px; width: 15px; height: 15px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.3L14.7 8 8 14.7 1.3 8Z' fill='%23E5F2EB' stroke='%231E5E3F' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M8 4.6L11.4 8 8 11.4 4.6 8Z' fill='%23D97724'/%3E%3C/svg%3E"); background-size: 15px 15px; background-repeat: no-repeat; }
     .meta { color: #5F7266; font-size: 0.88rem; margin-bottom: 20px; }
     .nav { margin-bottom: 18px; font-size: 0.9rem; }
     .nav a { margin-right: 14px; font-weight: 600; text-decoration: none; }

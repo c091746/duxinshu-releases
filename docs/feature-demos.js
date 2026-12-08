@@ -449,6 +449,12 @@
     return escapeHtml(routeStr).replace(/【([^】]+)】/g, '<code class="path-chip">$1</code>');
   }
 
+  function formatBulletHtml(bulletStr) {
+    return escapeHtml(bulletStr)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/【([^】]+)】/g, '<code class="path-chip">$1</code>');
+  }
+
   function roundRect(ctx, x, y, w, h, r) {
     var rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
     ctx.beginPath();
@@ -1477,15 +1483,34 @@
       if (topic.paths && topic.paths.length > 0) {
         var pathBox = document.createElement("div");
         pathBox.className = "demo-path-box";
-        var pathHtml = '<div class="demo-path-header">📍 App 內開關／調整路徑（Play 商店版實機用字）</div>';
+        var headerSvg =
+          '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">' +
+            '<circle cx="10" cy="10" r="8.6" fill="#E3F2EA" stroke="#1E5E3F" stroke-width="1.5"/>' +
+            '<path d="M13.8 6.2L11.3 11.3 6.2 13.8 8.7 8.7Z" fill="#D97724" stroke="#1E5E3F" stroke-width="1" stroke-linejoin="round"/>' +
+            '<circle cx="10" cy="10" r="1.3" fill="#FFFDF8"/>' +
+          "</svg>";
+        var itemSvg =
+          '<svg class="demo-path-icon" viewBox="0 0 20 20" width="19" height="19" aria-hidden="true">' +
+            '<rect x="1" y="1" width="18" height="18" rx="5.5" fill="#1E5E3F"/>' +
+            '<rect x="1.5" y="1.5" width="17" height="17" rx="5" fill="none" stroke="#B4DEC7" stroke-width="1" opacity="0.65"/>' +
+            '<circle cx="5.6" cy="10" r="1.35" fill="#F5C06B"/>' +
+            '<path d="M7.6 10h6.4M10.7 6.6L14.2 10l-3.5 3.4" fill="none" stroke="#FFFFFF" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"/>' +
+          "</svg>";
+        var pathHtml =
+          '<div class="demo-path-header"><span class="demo-path-header-icon">' + headerSvg + "</span><span>App 內開關／調整路徑（Play 商店版實機用字）</span></div>" +
+          '<ul class="demo-path-list">';
         topic.paths.forEach(function (p) {
           pathHtml +=
-            '<div class="demo-path-row"><span class="demo-path-label">・' +
-            escapeHtml(p.label) +
-            "：</span>" +
-            formatRouteWithChips(p.route) +
-            "</div>";
+            '<li class="demo-path-item">' +
+              itemSvg +
+              '<div class="demo-path-content"><span class="demo-path-label">' +
+              escapeHtml(p.label) +
+              "：</span>" +
+              formatRouteWithChips(p.route) +
+              "</div>" +
+            "</li>";
         });
+        pathHtml += "</ul>";
         pathBox.innerHTML = pathHtml;
         card.appendChild(pathBox);
       }
@@ -1494,7 +1519,7 @@
       ul.className = "demo-bullets";
       topic.bullets.forEach(function (b) {
         var li = document.createElement("li");
-        li.textContent = b;
+        li.innerHTML = formatBulletHtml(b);
         ul.appendChild(li);
       });
       card.appendChild(ul);

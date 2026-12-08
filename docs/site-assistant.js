@@ -69,12 +69,51 @@
       .replace(/"/g, "&quot;");
   }
 
-  function formatAnswerHtml(text) {
-    var safe = escapeHtml(text);
+  function formatInlineTokens(str) {
+    var safe = escapeHtml(str);
     safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
     safe = safe.replace(/【([^】]+)】/g, '<code class="path-chip">$1</code>');
-    safe = safe.replace(/\n/g, "<br />");
     return safe;
+  }
+
+  function formatAnswerHtml(text) {
+    var lines = String(text || "").split(/\r?\n/);
+    var out = [];
+    var inList = false;
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i].trim();
+      if (!raw) {
+        if (inList) {
+          out.push("</div>");
+          inList = false;
+        }
+        out.push('<div style="height:6px;"></div>');
+        continue;
+      }
+      var bulletMatch = raw.match(/^([・•\-*]|\d+\.)\s*(.+)$/);
+      if (bulletMatch) {
+        if (!inList) {
+          out.push('<div class="dxs-ai-point-group">');
+          inList = true;
+        }
+        var marker = /^\d+\.$/.test(bulletMatch[1]) ? bulletMatch[1].replace(".", "") : "▸";
+        out.push(
+          '<div class="dxs-ai-point-row">' +
+            '<span class="dxs-ai-point-marker">' + escapeHtml(marker) + "</span>" +
+            '<div class="dxs-ai-point-body">' + formatInlineTokens(bulletMatch[2]) + "</div>" +
+          "</div>"
+        );
+      } else {
+        if (inList) {
+          out.push("</div>");
+          inList = false;
+        }
+        out.push('<div style="margin:3px 0;">' + formatInlineTokens(raw) + "</div>");
+      }
+    }
+    if (inList) out.push("</div>");
+    return out.join("");
   }
 
   function ensureFallbackStyles() {
