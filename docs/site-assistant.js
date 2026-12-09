@@ -5,6 +5,17 @@
   var API_BASE = "https://duxinshu-license.duxinshu.workers.dev";
   var SUPPORT_EMAIL = "kashiwaforyt@gmail.com";
 
+  // Google Play 商店版 App 內外連模式（?source=play）：完全停用客服懸浮鈕與開發者伺服器匿名統計，確保零外部導流與零伺服器連線
+  try {
+    var _params = new URLSearchParams(window.location.search || "");
+    if (
+      (_params.get("source") || "").toLowerCase() === "play" ||
+      document.documentElement.classList.contains("play-source")
+    ) {
+      return;
+    }
+  } catch (_) {}
+
   var DEFAULT_SUGGESTIONS = [
     "💻 電腦如何一次傳幾百本書到 Google Drive？",
     "📱 手機買斷後，電子紙閱讀器怎麼免費連動？",

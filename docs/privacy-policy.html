@@ -28,17 +28,12 @@
 <body>
   <div class="card">
     <div class="nav">
-      <a href="./index.html">← 官方首頁</a>
-      <a href="./reading-eink.html">📖 閱讀與電子紙</a>
-      <a href="./notes-studio.html">📓 自由筆記與閃卡</a>
-      <a href="./cloud-companion.html">☁️ 書閣・雲端・養成</a>
-      <a href="./drive-uploader.html">💻 電腦雲端傳書</a>
-      <a href="./web-reader.html">🌐 網頁閱讀器</a>
-      <a href="./terms.html">服務條款與退換貨說明</a>
+      <span style="color:#1D4E36; font-weight:700; margin-right:14px;">📄 隱私權政策（目前頁面）</span>
+      <a href="./terms.html" data-keep-source="1">📋 服務條款與退換貨說明</a>
     </div>
 
     <h1>《讀欣樹》隱私權政策（Privacy Policy）</h1>
-    <div class="meta">生效與最後更新日期：2026 年 12 月 9 日 ｜ 開發者：黃欣（Hsin） ｜ 聯絡信箱：<a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a></div>
+    <div class="meta">生效與最後更新日期：2026 年 12 月 10 日 ｜ 開發者：黃欣（Hsin） ｜ 聯絡信箱：<a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a></div>
 
     <p>歡迎使用<strong>《讀欣樹》（DuXinShu Reader，應用程式套件代號：<code>com.duxinshu.app</code>）</strong>。我們極為重視您的個人隱私與閱讀資料自主權，本政策完整說明《讀欣樹》如何處理、保護及讓您完全掌控您的資料，並明確區分「Google Play 商店版」與「官網無商店電子紙獨立版」之連線範圍。</p>
 
@@ -82,7 +77,7 @@
     </div>
     <div class="edition-box">
       <h3>3. 官網「網頁版雲端閱讀器」（Official Web Cloud Reader — Lifetime Pass）</h3>
-      <p>當您於官網主動使用 <a href="./web-reader.html">網頁版雲端閱讀器</a> 並登入 Google Drive 或 Dropbox 時，瀏覽器僅會將一次性 OAuth 帳號核對權杖（及首次兌換通行碼時之邀請碼）經 <code>HTTPS</code> 送往授權驗證服務（<code>duxinshu-license.duxinshu.workers.dev</code>）即時核對該雲端帳號之不可逆雜湊值是否持有「網頁閱讀終身通行證」，並簽發 12 小時短效工作階段權杖；授權伺服器<strong>不儲存您的 OAuth 權杖、不讀取亦不經手任何電子書檔案、閱讀進度或劃線筆記</strong>（所有書檔與進度皆維持 100% 由瀏覽器直連您本人的雲端硬碟）。本驗證機制僅作用於官網網頁閱讀器，不影響 Google Play 商店版 App 本體「零開發者伺服器連線」之架構承諾。</p>
+      <p>當您於官網主動使用<strong>網頁版雲端閱讀器</strong>並登入 Google Drive 或 Dropbox 時，瀏覽器僅會將一次性 OAuth 帳號核對權杖（及首次兌換通行碼時之邀請碼）經 <code>HTTPS</code> 送往授權驗證服務（<code>duxinshu-license.duxinshu.workers.dev</code>）即時核對該雲端帳號之不可逆雜湊值是否持有「網頁閱讀終身通行證」，並簽發 12 小時短效工作階段權杖；授權伺服器<strong>不儲存您的 OAuth 權杖、不讀取亦不經手任何電子書檔案、閱讀進度或劃線筆記</strong>（所有書檔與進度皆維持 100% 由瀏覽器直連您本人的雲端硬碟）。本驗證機制僅作用於官網網頁閱讀器，不影響 Google Play 商店版 App 本體「零開發者伺服器連線」之架構承諾。</p>
     </div>
 
     <h2>五、資料保留與自主刪除控制權（Data Retention, Deletion &amp; Revocation）</h2>
@@ -130,9 +125,24 @@
     </ul>
 
     <div class="footer">
-      © 2026 讀欣樹（DuXinShu Reader）· 開發者：黃欣 ｜ <a href="./index.html">官方首頁</a> ｜ <a href="./terms.html">服務條款與免責聲明</a>
+      © 2026 讀欣樹（DuXinShu Reader）· 開發者：黃欣 ｜ 聯絡信箱：<a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a> ｜ <a href="./terms.html" data-keep-source="1">服務條款與免責聲明</a>
     </div>
   </div>
-  <script src="./site-assistant.js?v=20261209a"></script>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        if ((params.get("source") || "").toLowerCase() === "play") {
+          var links = document.querySelectorAll("a[data-keep-source]");
+          for (var i = 0; i < links.length; i++) {
+            var href = links[i].getAttribute("href") || "";
+            if (href && href.indexOf("source=play") === -1) {
+              links[i].setAttribute("href", href + (href.indexOf("?") === -1 ? "?source=play" : "&source=play"));
+            }
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
 </body>
 </html>

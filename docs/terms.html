@@ -27,13 +27,8 @@
 <body>
   <div class="card">
     <div class="nav">
-      <a href="./index.html">← 官方首頁</a>
-      <a href="./reading-eink.html">📖 閱讀與電子紙</a>
-      <a href="./notes-studio.html">📓 自由筆記與閃卡</a>
-      <a href="./cloud-companion.html">☁️ 書閣・雲端・養成</a>
-      <a href="./drive-uploader.html">💻 電腦雲端傳書</a>
-      <a href="./web-reader.html">🌐 網頁閱讀器</a>
-      <a href="./privacy-policy.html">隱私權政策</a>
+      <a href="./privacy-policy.html" data-keep-source="1">📄 隱私權政策</a>
+      <span style="color:#1D4E36; font-weight:700; margin-right:14px;">📋 服務條款與退換貨說明（目前頁面）</span>
     </div>
 
     <h1>《讀欣樹電子書閱讀器》服務條款、數位授權與退換貨說明（Terms of Service）</h1>
@@ -73,9 +68,24 @@
     <p><strong>DuXinShu Reader</strong> is a local-first e-book formatting and reading tool developed by <strong>Hsin (黃欣)</strong>. It does not host, index, or distribute any third-party copyrighted books. Users are solely responsible for ensuring they hold lawful rights to any files they import or sync to their own cloud storage. A free trial (5 books, 3 freeform notes, 15 flashcards) is provided prior to any one-time lifetime Pro license purchase (NT$ 60). Contact &amp; Support: <a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a>.</p>
 
     <div class="footer">
-      © 2026 讀欣樹電子書閱讀器（DuXinShu Reader）· 開發者：黃欣 ｜ <a href="./index.html">官方首頁</a> ｜ <a href="./privacy-policy.html">隱私權政策</a>
+      © 2026 讀欣樹電子書閱讀器（DuXinShu Reader）· 開發者：黃欣 ｜ 聯絡信箱：<a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a> ｜ <a href="./privacy-policy.html" data-keep-source="1">隱私權政策</a>
     </div>
   </div>
-  <script src="./site-assistant.js?v=20261208b"></script>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        if ((params.get("source") || "").toLowerCase() === "play") {
+          var links = document.querySelectorAll("a[data-keep-source]");
+          for (var i = 0; i < links.length; i++) {
+            var href = links[i].getAttribute("href") || "";
+            if (href && href.indexOf("source=play") === -1) {
+              links[i].setAttribute("href", href + (href.indexOf("?") === -1 ? "?source=play" : "&source=play"));
+            }
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
 </body>
 </html>

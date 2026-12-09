@@ -10,6 +10,30 @@
   <meta property="og:description" content="100% 符合 Google drive.file 最高隱私規範，在電腦瀏覽器一次拖曳數百本電子書直傳雲端或全選補齊授權，手機與電子紙閱讀器點立即雙向同步即自動入庫。" />
   <meta property="og:image" content="https://c091746.github.io/duxinshu-releases/assets/ch4_cloud.jpg" />
   <link rel="stylesheet" href="./site.css?v=20261208b" />
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        var src = (params.get("source") || "").toLowerCase();
+        if (src === "play") {
+          try { sessionStorage.setItem("dxs_play_workbench", "1"); } catch (_) {}
+          document.documentElement.classList.add("play-source");
+        } else if (src === "web") {
+          try { sessionStorage.removeItem("dxs_play_workbench"); } catch (_) {}
+        } else {
+          try {
+            if (sessionStorage.getItem("dxs_play_workbench") === "1") {
+              document.documentElement.classList.add("play-source");
+            }
+          } catch (_) {}
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    html.play-source .hide-on-play { display: none !important; }
+    html.play-source a.brand-link { pointer-events: none; cursor: default; }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -19,13 +43,12 @@
         <span>讀欣樹 DuXinShu Reader</span>
       </a>
       <nav class="nav-links">
-        <a class="nav-pill" href="./index.html">🏠 首頁</a>
-        <a class="nav-pill" href="./reading-eink.html">📖 閱讀與電子紙</a>
-        <a class="nav-pill" href="./notes-studio.html">📓 自由筆記與閃卡</a>
-        <a class="nav-pill" href="./cloud-companion.html">☁️ 書閣・雲端・養成</a>
-        <a class="nav-pill active" href="./drive-uploader.html">💻 電腦雲端傳書</a>
-        <a class="nav-pill" href="./web-reader.html">🌐 網頁閱讀器</a>
-        <a class="nav-pill cta" href="./index.html#buy-license">🔑 購買／查碼 (NT$ 60)</a>
+        <a class="nav-pill hide-on-play" href="./index.html">🏠 首頁</a>
+        <a class="nav-pill hide-on-play" href="./reading-eink.html">📖 閱讀與電子紙</a>
+        <a class="nav-pill hide-on-play" href="./notes-studio.html">📓 自由筆記與閃卡</a>
+        <a class="nav-pill hide-on-play" href="./cloud-companion.html">☁️ 書閣・雲端・養成</a>
+        <a class="nav-pill active" href="./drive-uploader.html" data-keep-source="1">💻 電腦雲端傳書</a>
+        <a class="nav-pill hide-on-play" href="./web-reader.html">🌐 網頁閱讀器</a>
       </nav>
     </div>
   </header>
@@ -227,10 +250,10 @@
     <!-- 方案額度提醒與其他大量傳書替代方案 -->
     <h2>📌 版本同步額度提醒 ＆ 其他兩種大量匯入書庫方式</h2>
     <div class="notice-banner warn">
-      <strong>💡 免費體驗版 vs NT$ 60 終身買斷版 書庫同步額度提醒：</strong>
+      <strong>💡 免費體驗版 vs 完整買斷版 書庫同步額度提醒：</strong>
       <ul class="point-list">
-        <li><strong>免費體驗版</strong>：累計可匯入／從雲端自動同步發現 <strong>5 本書籍</strong> 入庫體驗（刪除書籍不退還免費體驗額度）。若您一次上傳超過 5 本書至雲端，免費版同步時會先入庫前 5 本，其餘書檔仍安全保存在您的 Google Drive 中，待解鎖買斷版後再點一次 <code class="path-chip">立即雙向同步</code> 即可全數入庫！</li>
-        <li><strong>NT$ 60 終身買斷版</strong>：解鎖<strong>不限本數</strong>雲端書庫自動掃描入庫、跨裝置閱讀進度與全類型筆記完整同步。</li>
+        <li><strong>免費體驗版</strong>：累計可匯入／從雲端自動同步發現 <strong>5 本書籍</strong> 入庫體驗（刪除書籍不退還免費體驗額度）。若您一次上傳超過 5 本書至雲端，免費版同步時會先入庫前 5 本，其餘書檔仍安全保存在您的 Google Drive 中，待於 App 內升級完整版後再點一次 <code class="path-chip">立即雙向同步</code> 即可全數入庫！</li>
+        <li><strong>完整買斷版</strong>：解鎖<strong>不限本數</strong>雲端書庫自動掃描入庫、跨裝置閱讀進度與全類型筆記完整同步。</li>
       </ul>
     </div>
 
@@ -249,13 +272,12 @@
       </div>
     </div>
 
-    <div class="btn-row" style="margin-top:26px;">
+    <div class="btn-row hide-on-play" style="margin-top:26px;">
       <a class="btn btn-outline" href="./cloud-companion.html">← 查看書閣整理・四大雲端接力動態教學</a>
-      <a class="btn btn-primary" href="./index.html#buy-license">前往首頁下載電子紙 APK ／ 購買終身買斷授權（NT$ 60） →</a>
     </div>
 
     <div class="footer">
-      © 2026 讀欣樹電子書閱讀器（DuXinShu Reader）· 開發者：黃欣 ｜ <a href="./index.html">官方首頁</a> ｜ <a href="./privacy-policy.html">隱私權政策</a> ｜ <a href="./terms.html">服務條款</a>
+      © 2026 讀欣樹電子書閱讀器（DuXinShu Reader）· 開發者：黃欣 ｜ <span class="hide-on-play"><a href="./index.html">官方首頁</a> ｜ </span><a href="./privacy-policy.html" data-keep-source="1">隱私權政策</a> ｜ <a href="./terms.html" data-keep-source="1">服務條款</a>
     </div>
   </main>
 
@@ -1608,13 +1630,26 @@
 
       // 確保非同步外部腳本若先完成也能順利初始化
       document.addEventListener("DOMContentLoaded", function () {
+        if (document.documentElement.classList.contains("play-source")) {
+          var keepLinks = document.querySelectorAll("a[data-keep-source]");
+          for (var i = 0; i < keepLinks.length; i++) {
+            var h = keepLinks[i].getAttribute("href") || "";
+            if (h && h.indexOf("source=play") === -1) {
+              keepLinks[i].setAttribute("href", h + (h.indexOf("?") === -1 ? "?source=play" : "&source=play"));
+            }
+          }
+          var brandEl = document.querySelector("a.brand-link");
+          if (brandEl) {
+            brandEl.removeAttribute("href");
+          }
+        }
         initGisIfReady();
         initGapiIfReady();
         updateControlsState();
       });
     })();
   </script>
-  <script src="./site-assistant.js?v=20261208b"></script>
+  <script src="./site-assistant.js?v=20261210a"></script>
   <script src="https://accounts.google.com/gsi/client" async defer onload="window.__onGisLoaded && window.__onGisLoaded()"></script>
   <script src="https://apis.google.com/js/api.js" async defer onload="window.__onGapiLoaded && window.__onGapiLoaded()"></script>
 </body>
