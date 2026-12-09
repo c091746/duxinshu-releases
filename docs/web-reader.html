@@ -511,6 +511,11 @@
           workerExpiresAt: 0
         };
         try { sessionStorage.removeItem("dxs_wr_token"); } catch (_) {}
+        try {
+          Object.keys(localStorage).forEach(function (k) {
+            if (k && k.indexOf("dxs_wr_pref_ws_v1:") === 0) localStorage.removeItem(k);
+          });
+        } catch (_) {}
         readerMount.innerHTML = "";
         var openReaderShell = document.getElementById("dwr-reader-shell");
         if (openReaderShell) openReaderShell.remove();
@@ -623,90 +628,358 @@
         return r.json();
       }
 
-      async function inspectSingleGoogleRoot(rootFolder, token) {
+      function filterEffectiveActiveBooks(lib) {
+        if (!lib || !Array.isArray(lib.books)) return [];
+        var tombstones = {};
+        if (Array.isArray(lib.deletedBooks)) {
+          for (var ti = 0; ti < lib.deletedBooks.length; ti++) {
+            var t = lib.deletedBooks[ti];
+            if (!t || !t.syncKey) continue;
+            var dAt = Number(t.deletedAt || 0);
+            if (!(t.syncKey in tombstones) || dAt > tombstones[t.syncKey]) {
+              tombstones[t.syncKey] = dAt;
+            }
+          }
+        }
+        var byKey = {};
+        var order = [];
+        for (var i = 0; i < lib.books.length; i++) {
+          var b = lib.books[i];
+          if (!b || !b.syncKey || b.isFileDeletedArchive) continue;
+          if (b.syncKey in tombstones && Number(b.addedAt || 0) <= tombstones[b.syncKey]) continue;
+          var prev = byKey[b.syncKey];
+          if (!prev) {
+            byKey[b.syncKey] = b;
+            order.push(b.syncKey);
+          } else if (Number(b.progressUpdatedAt || 0) >= Number(prev.progressUpdatedAt || 0)) {
+            byKey[b.syncKey] = b;
+          }
+        }
+        var realClaimedIds = {};
+        for (var r = 0; r < order.length; r++) {
+          var rk = order[r];
+          if (rk.indexOf("drive_") === 0) continue;
+          var rb = byKey[rk];
+          if (rb.driveFileId) realClaimedIds[rb.driveFileId] = true;
+          if (rb.cloudFileIds && typeof rb.cloudFileIds === "object") {
+            Object.keys(rb.cloudFileIds).forEach(function (pk) {
+              if (rb.cloudFileIds[pk]) realClaimedIds[rb.cloudFileIds[pk]] = true;
+            });
+          }
+        }
+        var out = [];
+        for (var o = 0; o < order.length; o++) {
+          var k = order[o];
+          var bk = byKey[k];
+          if (k.indexOf("drive_") === 0) {
+            var suf = k.slice(6);
+            var isDup = (suf && realClaimedIds[suf]) ||
+              (bk.driveFileId && realClaimedIds[bk.driveFileId]) ||
+              (bk.cloudFileIds && typeof bk.cloudFileIds === "object" && Object.keys(bk.cloudFileIds).some(function (pk) {
+                return bk.cloudFileIds[pk] && realClaimedIds[bk.cloudFileIds[pk]];
+              }));
+            if (isDup) continue;
+          }
+          out.push(bk);
+        }
+        return out;
+      }
+
+      function formatWorkspaceSyncTime(tsMs) {
+        var n = Number(tsMs || 0);
+        if (!n || !isFinite(n)) return "無同步紀錄";
+        try {
+          var d = new Date(n);
+          var mm = String(d.getMonth() + 1).padStart(2, "0");
+          var dd = String(d.getDate()).padStart(2, "0");
+          var hh = String(d.getHours()).padStart(2, "0");
+          var mi = String(d.getMinutes()).padStart(2, "0");
+          return d.getFullYear() + "/" + mm + "/" + dd + " " + hh + ":" + mi;
+        } catch (_) {
+          return "未知時間";
+        }
+      }
+
+      function rankGoogleRootCandidates(candidates, preferFriendsFlavor) {
+        function flavorAffinity(c) {
+          var fl = String(c.writerFlavor || "").trim().toLowerCase();
+          if (preferFriendsFlavor) {
+            if (fl === "friends") return 2;
+            if (!fl && !c.hasProReceipt) return 1;
+            return 0;
+          }
+          if (fl === "play" || fl === "eink" || c.hasProReceipt) return 2;
+          if (!fl) return 1;
+          return 0;
+        }
+        return candidates.slice().sort(function (a, b) {
+          var aHasBooks = a.bookCount > 0 ? 1 : 0;
+          var bHasBooks = b.bookCount > 0 ? 1 : 0;
+          if (aHasBooks !== bHasBooks) return bHasBooks - aHasBooks;
+          if (aHasBooks === 0) {
+            var aHasLib = (a.workspace && a.workspace.libraryFileId) ? 1 : 0;
+            var bHasLib = (b.workspace && b.workspace.libraryFileId) ? 1 : 0;
+            if (aHasLib !== bHasLib) return bHasLib - aHasLib;
+            var aHasSync = (a.workspace && a.workspace.syncId) ? 1 : 0;
+            var bHasSync = (b.workspace && b.workspace.syncId) ? 1 : 0;
+            if (aHasSync !== bHasSync) return bHasSync - aHasSync;
+          }
+          var aInRoot = a.isInMyDriveRoot ? 1 : 0;
+          var bInRoot = b.isInMyDriveRoot ? 1 : 0;
+          if (aInRoot !== bInRoot) return bInRoot - aInRoot;
+          var aAff = flavorAffinity(a);
+          var bAff = flavorAffinity(b);
+          if (aAff !== bAff) return bAff - aAff;
+          if (a.effectiveUpdatedAt !== b.effectiveUpdatedAt) return b.effectiveUpdatedAt - a.effectiveUpdatedAt;
+          if (a.bookCount !== b.bookCount) return b.bookCount - a.bookCount;
+          return String((a.workspace && a.workspace.rootId) || "").localeCompare(String((b.workspace && b.workspace.rootId) || ""));
+        });
+      }
+
+      async function inspectSingleGoogleRoot(rootFolder, token, myDriveRootId) {
+        var parents = Array.isArray(rootFolder.parents) ? rootFolder.parents : [];
+        var isInRoot = !myDriveRootId || parents.length === 0 || parents.indexOf(myDriveRootId) >= 0;
         var ws = {
           rootId: rootFolder.id,
+          shortId: rootFolder.id.length > 6 ? rootFolder.id.slice(-6) : rootFolder.id,
           createdTime: rootFolder.createdTime || "",
           booksId: "",
           syncId: "",
           libraryFileId: "",
           notesFileId: ""
         };
+        var parentNamePromise = (!isInRoot && parents.length > 0)
+          ? driveJsonFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(parents[0]) + "?fields=name", token)
+              .then(function (p) { return (p && p.name) || ""; })
+              .catch(function () { return ""; })
+          : Promise.resolve("");
+
         var qSub = "'" + escapeDriveQ(ws.rootId) + "' in parents and mimeType='" + FOLDER_MIME + "' and trashed=false";
         var subRes = await driveJsonFetch(
-          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qSub) + "&pageSize=20&fields=files(id,name)&spaces=drive",
+          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qSub) + "&orderBy=modifiedTime%20desc&pageSize=30&fields=files(id,name,modifiedTime)&spaces=drive",
           token
         );
+        var syncFolders = [];
         (subRes.files || []).forEach(function (f) {
           if (f.name === "Books" && !ws.booksId) ws.booksId = f.id;
-          if (f.name === "Sync" && !ws.syncId) ws.syncId = f.id;
+          if (f.name === "Sync") syncFolders.push(f.id);
         });
-        if (!ws.syncId) return { workspace: ws, library: null, bookCount: 0, hasProReceipt: false, exportedAt: 0 };
+        var parentFolderName = await parentNamePromise;
+        if (syncFolders.length === 0) {
+          return {
+            workspace: ws,
+            library: null,
+            bookCount: 0,
+            hasProReceipt: false,
+            writerFlavor: "",
+            exportedAt: 0,
+            libraryModifiedAt: 0,
+            effectiveUpdatedAt: 0,
+            isInMyDriveRoot: isInRoot,
+            parentFolderName: parentFolderName
+          };
+        }
 
-        var qFiles = "'" + escapeDriveQ(ws.syncId) + "' in parents and trashed=false";
-        var filesRes = await driveJsonFetch(
-          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qFiles) + "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,modifiedTime)&spaces=drive",
-          token
-        );
-        (filesRes.files || []).forEach(function (f) {
-          if (f.name === "library_and_progress.json" && !ws.libraryFileId) ws.libraryFileId = f.id;
-          if (f.name === "notes_vault.json" && !ws.notesFileId) ws.notesFileId = f.id;
-        });
-        if (!ws.libraryFileId) return { workspace: ws, library: null, bookCount: 0, hasProReceipt: false, exportedAt: 0 };
+        // Check all Sync subfolders (usually 1) and pick the one holding the newest library_and_progress.json
+        var bestSyncId = syncFolders[0];
+        var bestLibId = "";
+        var bestNotesId = "";
+        var bestLibModMs = 0;
+        var syncChecks = await Promise.all(syncFolders.slice(0, 5).map(function (sid) {
+          var qFiles = "'" + escapeDriveQ(sid) + "' in parents and trashed=false";
+          return driveJsonFetch(
+            "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qFiles) + "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,modifiedTime)&spaces=drive",
+            token
+          ).then(function (res) {
+            var libFile = null;
+            var notesFile = null;
+            (res.files || []).forEach(function (f) {
+              if (f.name === "library_and_progress.json" && !libFile) libFile = f;
+              if (f.name === "notes_vault.json" && !notesFile) notesFile = f;
+            });
+            return {
+              sid: sid,
+              libId: libFile ? libFile.id : "",
+              libModMs: (libFile && libFile.modifiedTime) ? (Date.parse(libFile.modifiedTime) || 0) : 0,
+              notesId: notesFile ? notesFile.id : ""
+            };
+          }).catch(function () {
+            return { sid: sid, libId: "", libModMs: 0, notesId: "" };
+          });
+        }));
+        for (var sc = 0; sc < syncChecks.length; sc++) {
+          var item = syncChecks[sc];
+          if (item.libId && (!bestLibId || item.libModMs > bestLibModMs)) {
+            bestSyncId = item.sid;
+            bestLibId = item.libId;
+            bestNotesId = item.notesId;
+            bestLibModMs = item.libModMs;
+          }
+        }
+        ws.syncId = bestSyncId;
+        ws.libraryFileId = bestLibId;
+        ws.notesFileId = bestNotesId;
+
+        if (!ws.libraryFileId) {
+          return {
+            workspace: ws,
+            library: null,
+            bookCount: 0,
+            hasProReceipt: false,
+            writerFlavor: "",
+            exportedAt: 0,
+            libraryModifiedAt: 0,
+            effectiveUpdatedAt: 0,
+            isInMyDriveRoot: isInRoot,
+            parentFolderName: parentFolderName
+          };
+        }
 
         var mediaResp = await fetch(
           "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(ws.libraryFileId) + "?alt=media",
           { headers: { Authorization: "Bearer " + token }, cache: "no-store" }
         );
-        if (!mediaResp.ok) return { workspace: ws, library: null, bookCount: 0, hasProReceipt: false, exportedAt: 0 };
+        if (!mediaResp.ok) {
+          return {
+            workspace: ws,
+            library: null,
+            bookCount: 0,
+            hasProReceipt: false,
+            writerFlavor: "",
+            exportedAt: 0,
+            libraryModifiedAt: bestLibModMs,
+            effectiveUpdatedAt: bestLibModMs,
+            isInMyDriveRoot: isInRoot,
+            parentFolderName: parentFolderName
+          };
+        }
         var txt = await mediaResp.text();
         var lib = null;
         try { lib = txt ? JSON.parse(txt) : null; } catch (_) {}
-        var activeCount = (lib && Array.isArray(lib.books))
-          ? lib.books.filter(function (b) { return !b.isFileDeletedArchive; }).length
-          : 0;
+        var activeCount = filterEffectiveActiveBooks(lib).length;
         var hasPro = Boolean(lib && lib.proEntitlement && lib.proEntitlement.purchaseJson);
+        var writerFlavor = String((lib && lib.writerFlavor) || "").trim().toLowerCase();
         var expAt = Number((lib && lib.exportedAt) || 0);
-        return { workspace: ws, library: lib, bookCount: activeCount, hasProReceipt: hasPro, exportedAt: expAt };
+        return {
+          workspace: ws,
+          library: lib,
+          bookCount: activeCount,
+          hasProReceipt: hasPro,
+          writerFlavor: writerFlavor,
+          exportedAt: expAt,
+          libraryModifiedAt: bestLibModMs,
+          effectiveUpdatedAt: Math.max(expAt, bestLibModMs),
+          isInMyDriveRoot: isInRoot,
+          parentFolderName: parentFolderName
+        };
       }
 
-      async function readGoogleLibraryAndWorkspace(token, edition) {
-        var emptyWs = { rootId: "", booksId: "", syncId: "", libraryFileId: "", notesFileId: "" };
-        var qRoot = "mimeType='" + FOLDER_MIME + "' and name='讀欣樹' and trashed=false";
-        var rootRes = await driveJsonFetch(
-          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qRoot) + "&pageSize=10&fields=files(id,name,createdTime,modifiedTime)&spaces=drive",
-          token
-        );
-        if (!rootRes || !rootRes.files || rootRes.files.length === 0) {
-          return { workspace: emptyWs, library: null, alternateWorkspaces: [] };
-        }
-        var candidates = await Promise.all(
-          rootRes.files.map(function (rf) { return inspectSingleGoogleRoot(rf, token); })
-        );
-        // Sort candidates: non-empty library always wins; in friends mode prefer folder without Play proEntitlement
-        candidates.sort(function (a, b) {
-          var aHasBooks = a.bookCount > 0 ? 1 : 0;
-          var bHasBooks = b.bookCount > 0 ? 1 : 0;
-          if (aHasBooks !== bHasBooks) return bHasBooks - aHasBooks;
-          if (edition === "friends" && aHasBooks && bHasBooks && a.hasProReceipt !== b.hasProReceipt) {
-            return a.hasProReceipt ? 1 : -1;
+      async function readGoogleLibraryAndWorkspace(token, edition, email) {
+        var emptyWs = { rootId: "", shortId: "", booksId: "", syncId: "", libraryFileId: "", notesFileId: "" };
+        var strictQ = "mimeType='" + FOLDER_MIME + "' and name='讀欣樹' and trashed=false and 'me' in owners";
+        var fallbackQ = "mimeType='" + FOLDER_MIME + "' and name='讀欣樹' and trashed=false";
+        var rootRes = null;
+        try {
+          rootRes = await driveJsonFetch(
+            "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(strictQ) + "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,parents,createdTime,modifiedTime,ownedByMe)&spaces=drive",
+            token
+          );
+        } catch (qErr) {
+          if (qErr && qErr.status === 400) {
+            rootRes = await driveJsonFetch(
+              "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(fallbackQ) + "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,parents,createdTime,modifiedTime,ownedByMe)&spaces=drive",
+              token
+            );
+          } else {
+            throw qErr;
           }
-          if (a.bookCount !== b.bookCount) return b.bookCount - a.bookCount;
-          return b.exportedAt - a.exportedAt;
-        });
+        }
+        var ownedFiles = (rootRes && Array.isArray(rootRes.files))
+          ? rootRes.files.filter(function (f) { return f && f.ownedByMe !== false; })
+          : [];
+        if (ownedFiles.length === 0) {
+          return { workspace: emptyWs, library: null, alternateWorkspaces: [], activeWsIdx: 0 };
+        }
+
+        var myDriveRootId = "";
+        if (ownedFiles.length > 1) {
+          myDriveRootId = await driveJsonFetch("https://www.googleapis.com/drive/v3/files/root?fields=id", token)
+            .then(function (r) { return (r && r.id) || ""; })
+            .catch(function () { return ""; });
+        }
+        var rawCandidates = await Promise.all(
+          ownedFiles.map(function (rf) { return inspectSingleGoogleRoot(rf, token, myDriveRootId); })
+        );
+        var candidates = rankGoogleRootCandidates(rawCandidates, edition === "friends");
         var chosen = candidates[0];
-        var nonEmptyAlts = candidates.filter(function (c) { return c.bookCount > 0 || c === chosen; }).map(function (c, idx) {
-          var tag = c.hasProReceipt ? "正式版書櫃" : (edition === "friends" ? "親友版書櫃" : ("書櫃 #" + (idx + 1)));
+
+        var visibleCandidates = candidates.filter(function (c) { return c.bookCount > 0 || c === chosen; });
+        var baseTagCounts = {};
+        var baseTags = visibleCandidates.map(function (c) {
+          var t = c.writerFlavor === "friends"
+            ? "親友版書櫃"
+            : ((c.writerFlavor === "play" || c.hasProReceipt)
+                ? "正式版書櫃"
+                : (c.writerFlavor === "eink"
+                    ? "電子紙書櫃"
+                    : (!c.isInMyDriveRoot ? "子資料夾書櫃" : "讀欣樹書櫃")));
+          baseTagCounts[t] = (baseTagCounts[t] || 0) + 1;
+          return t;
+        });
+        var seenTagIdx = {};
+        var altEntries = visibleCandidates.map(function (c, idx) {
+          var baseTag = baseTags[idx];
+          seenTagIdx[baseTag] = (seenTagIdx[baseTag] || 0) + 1;
+          var title = baseTagCounts[baseTag] > 1
+            ? (idx === 0 ? (baseTag + " #1（主書櫃）") : (baseTag + " #" + seenTagIdx[baseTag]))
+            : baseTag;
+          var originLabel = c.writerFlavor === "friends"
+            ? "親友版 App"
+            : ((c.writerFlavor === "play" || c.hasProReceipt)
+                ? "Play 正式版"
+                : (c.writerFlavor === "eink" ? "電子紙獨立版" : "未標記通道（舊版／其他版本）"));
+          var locLabel = c.isInMyDriveRoot
+            ? "我的雲端硬碟根目錄"
+            : ("子資料夾：" + (c.parentFolderName || "非根目錄"));
+          var shortId = c.workspace.shortId;
           return {
-            label: tag + "（" + c.bookCount + " 本）",
+            rootId: c.workspace.rootId,
+            shortId: shortId,
+            title: title,
+            label: title + " #" + shortId + "（" + c.bookCount + " 本）",
+            bookCount: c.bookCount,
+            effectiveUpdatedAt: c.effectiveUpdatedAt,
+            updatedTimeLabel: formatWorkspaceSyncTime(c.effectiveUpdatedAt),
+            locationLabel: locLabel,
+            originLabel: originLabel,
+            isCanonical: idx === 0,
+            isInMyDriveRoot: c.isInMyDriveRoot,
+            driveUrl: "https://drive.google.com/drive/folders/" + encodeURIComponent(c.workspace.rootId),
             workspace: c.workspace,
             library: c.library
           };
         });
+
+        var activeIdx = 0;
+        var prefKey = "dxs_wr_pref_ws_v1:" + (edition || "standard") + ":" + String(email || "").toLowerCase();
+        try {
+          var savedRootId = localStorage.getItem(prefKey) || "";
+          if (savedRootId && altEntries.length > 1) {
+            for (var ai = 0; ai < altEntries.length; ai++) {
+              if (altEntries[ai].rootId === savedRootId) {
+                activeIdx = ai;
+                break;
+              }
+            }
+          }
+        } catch (_) {}
+        var activeEntry = altEntries[activeIdx] || altEntries[0];
         return {
-          workspace: chosen.workspace,
-          library: chosen.library,
-          alternateWorkspaces: nonEmptyAlts.length > 1 ? nonEmptyAlts : []
+          workspace: activeEntry ? activeEntry.workspace : chosen.workspace,
+          library: activeEntry ? activeEntry.library : chosen.library,
+          alternateWorkspaces: altEntries,
+          activeWsIdx: activeIdx,
+          workspacePrefKey: prefKey
         };
       }
 
@@ -1081,10 +1354,10 @@
 
           // Load cloud library & gated reader module in parallel
           var cloudPromise = currentSession.provider === "google"
-            ? readGoogleLibraryAndWorkspace(currentSession.accessToken, currentSession.googleEdition)
+            ? readGoogleLibraryAndWorkspace(currentSession.accessToken, currentSession.googleEdition, currentSession.email)
             : (currentSession.provider === "onedrive"
-                ? readOneDriveLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [] }; })
-                : readDropboxLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [] }; }));
+                ? readOneDriveLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [], activeWsIdx: 0 }; })
+                : readDropboxLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [], activeWsIdx: 0 }; }));
 
           var bundlePromise = fetch(WORKER_BASE + "/api/v1/web-reader/bundle", {
             method: "GET",
@@ -1141,6 +1414,8 @@
           currentSession.workspace = results[0].workspace;
           currentSession.initialLibrary = results[0].library;
           currentSession.alternateWorkspaces = results[0].alternateWorkspaces || [];
+          currentSession.activeWsIdx = Number(results[0].activeWsIdx || 0);
+          currentSession.workspacePrefKey = results[0].workspacePrefKey || "";
           var coreCode = results[1];
 
           var execFn = new Function(coreCode);
@@ -1172,6 +1447,8 @@
             initialLibrary: currentSession.initialLibrary,
             workspace: currentSession.workspace,
             alternateWorkspaces: currentSession.alternateWorkspaces,
+            activeWsIdx: currentSession.activeWsIdx,
+            workspacePrefKey: currentSession.workspacePrefKey,
             onRefreshAccessToken: async function () {
               if (currentSession.provider === "dropbox" && currentSession.refreshToken) {
                 var nextTok = await refreshDropboxAccessToken(currentSession.refreshToken);
