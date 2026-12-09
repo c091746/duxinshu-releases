@@ -4,16 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>網頁版雲端閱讀器（終身通行證）｜ 讀欣樹電子書閱讀器官方網站</title>
-  <meta name="description" content="《讀欣樹》網頁版雲端閱讀器（終身通行證 NT$ 50 買斷／封測受邀體驗）：登入 Google Drive 或 Dropbox 立即接續閱讀 EPUB、TXT、PDF、CBZ，進度、書籤與劃線筆記與 Android 手機及電子紙閱讀器雙向即時同步。" />
+  <meta name="description" content="《讀欣樹》網頁版雲端閱讀器（終身通行證 NT$ 50 買斷／封測受邀體驗）：登入 Google Drive、Dropbox 或 OneDrive 立即接續閱讀 EPUB、TXT、PDF、CBZ，進度、書籤、劃線筆記、詞彙替換與 PDF 手寫批註與 Android 及電子紙閱讀器雙向即時同步。" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="網頁版雲端閱讀器（終身通行證）｜ 讀欣樹" />
   <meta property="og:description" content="零書檔經手伺服器！在電腦、Mac 或 iPad 瀏覽器登入雲端硬碟，立即接續 Android 與電子紙閱讀進度、書籤與劃線筆記。" />
   <meta property="og:image" content="https://c091746.github.io/duxinshu-releases/assets/ch4_cloud.jpg" />
   <link rel="stylesheet" href="./site.css?v=20261208b" />
   <style>
-    .wr-gate-wrap { max-width: 920px; margin: 0 auto; }
+    .wr-gate-wrap { max-width: 980px; margin: 0 auto; }
     .wr-invite-banner { display: none; background: #E7F5ED; border: 1.5px solid #9ECDB4; color: #16492F; border-radius: 14px; padding: 14px 18px; margin: 14px 0 4px; font-size: 0.92rem; font-weight: 600; }
-    .wr-provider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 20px 0; }
+    .wr-provider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 20px 0; }
+    body.dwr-reading-active { overflow: hidden !important; }
+    body.dwr-reading-active #siteHeader,
+    body.dwr-reading-active .dxs-ai-fab,
+    body.dwr-reading-active .dxs-ai-panel { display: none !important; }
     .wr-provider-card { background: #FFFFFF; border: 1.5px solid #D5E4DA; border-radius: 16px; padding: 20px; box-shadow: 0 6px 20px rgba(20, 45, 30, 0.05); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .wr-provider-card h3 { margin: 0 0 6px 0; color: #194730; font-size: 1.12rem; }
     .wr-provider-card p { margin: 0; font-size: 0.88rem; color: #4A5E51; line-height: 1.65; }
@@ -57,7 +61,7 @@
     <span class="badge">網頁閱讀終身通行證（NT$ 50 買斷／封測受邀體驗） · 零書檔經手伺服器 · 雙向即時同步</span>
     <h1>🌐 《讀欣樹》網頁版雲端閱讀器</h1>
     <p class="subtitle">
-      出門用手機或電子紙閱讀器，回到電腦、Mac 或 iPad 打開瀏覽器即可無縫接續閱讀！登入您在《讀欣樹》App 綁定的 <strong>Google Drive</strong> 或 <strong>Dropbox</strong>，完成「網頁閱讀終身通行證」驗證後立即開啟雲端書櫃，閱讀進度、閱讀年輪時數、書籤與反白劃線筆記全程雙向同步。
+      出門用手機或電子紙閱讀器，回到電腦、Mac 或 iPad 打開瀏覽器即可無縫接續閱讀！登入您在《讀欣樹》App 綁定的 <strong>Google Drive</strong>、<strong>Dropbox</strong> 或 <strong>OneDrive</strong>，完成「網頁閱讀終身通行證」驗證後立即開啟雲端書櫃，閱讀進度、閱讀年輪時數、書籤、反白劃線、詞彙替換與 PDF 批註全程雙向同步。
     </p>
 
     <div id="pendingInviteBanner" class="wr-invite-banner"></div>
@@ -78,7 +82,7 @@
     <div style="margin:12px 0 4px;">
       <label style="display:inline-flex;align-items:flex-start;gap:8px;font-size:0.86rem;color:#234935;font-weight:600;cursor:pointer;line-height:1.55;">
         <input type="checkbox" id="rememberDeviceChk" checked style="margin-top:3px;accent-color:#1E5E3F;" />
-        <span>在這台裝置維持登入狀態（Dropbox 可長期自動免重登；Google Drive 1 小時內免重登、逾時可一鍵續簽；共用電腦請取消勾選）</span>
+        <span>在這台裝置維持登入狀態（Dropbox／OneDrive 可長期自動免重登；Google Drive 1 小時內免重登、逾時可一鍵續簽；共用電腦請取消勾選）</span>
       </label>
     </div>
 
@@ -109,6 +113,24 @@
           </p>
         </div>
         <button id="dropboxLoginBtn" type="button" class="btn btn-primary">📦 使用 Dropbox 帳號登入</button>
+      </div>
+
+      <div class="wr-provider-card">
+        <div>
+          <h3>🟦 連結 OneDrive 登入閱讀</h3>
+          <p>
+            採用 Microsoft OAuth 2.0 PKCE 與 <code>Files.ReadWrite.AppFolder</code> 最小權限，嚴格隔離於專屬應用資料夾 <code>/Apps/讀欣樹</code>，支援個人 Microsoft 帳號跨裝置無縫同步。
+          </p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="onedriveLoginBtn" type="button" class="btn btn-primary">🟦 使用 OneDrive 帳號登入</button>
+          <details style="font-size:0.78rem;color:#486153;">
+            <summary style="cursor:pointer;text-align:center;font-weight:700;color:#2A6447;">進階：使用自訂 OneDrive Client ID（選填）</summary>
+            <div style="margin-top:6px;">
+              <input id="customOneDriveClientInput" type="text" placeholder="留空即採用官方內建 Client ID" style="width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #C3D6CA;border-radius:8px;font-size:0.78rem;font-family:ui-monospace,monospace;" />
+            </div>
+          </details>
+        </div>
       </div>
     </div>
 
@@ -205,6 +227,9 @@
         }
       };
       var DROPBOX_APP_KEY = "bpw3hvqtszx1f1j";
+      var DEFAULT_ONEDRIVE_CLIENT_ID = "1ab59527-e29e-44c6-9d80-b6e9426df359";
+      var ONEDRIVE_SCOPES = "Files.ReadWrite.AppFolder User.Read openid email profile offline_access";
+      var ONEDRIVE_CUSTOM_CID_KEY = "dxs_wr_onedrive_custom_cid_v1";
       var DEFAULT_WORKER_BASE = "https://duxinshu-license.duxinshu.workers.dev";
       var FOLDER_MIME = "application/vnd.google-apps.folder";
 
@@ -223,6 +248,8 @@
       var toggleGoogleEditionBtn = document.getElementById("toggleGoogleEditionBtn");
       var googleProviderCard = document.getElementById("googleProviderCard");
       var dropboxLoginBtn = document.getElementById("dropboxLoginBtn");
+      var onedriveLoginBtn = document.getElementById("onedriveLoginBtn");
+      var customOneDriveClientInput = document.getElementById("customOneDriveClientInput");
       var statusBox = document.getElementById("statusBox");
       var pendingInviteBanner = document.getElementById("pendingInviteBanner");
       var quickResumeCard = document.getElementById("quickResumeCard");
@@ -289,11 +316,34 @@
         }
       }
 
+      function resolveOneDriveClientId() {
+        var custom = customOneDriveClientInput ? String(customOneDriveClientInput.value || "").trim() : "";
+        if (!custom) {
+          try { custom = String(localStorage.getItem(ONEDRIVE_CUSTOM_CID_KEY) || "").trim(); } catch (_) {}
+        }
+        return custom || DEFAULT_ONEDRIVE_CLIENT_ID;
+      }
+
+      if (customOneDriveClientInput) {
+        try {
+          var savedOdCid = localStorage.getItem(ONEDRIVE_CUSTOM_CID_KEY) || "";
+          if (savedOdCid) customOneDriveClientInput.value = savedOdCid;
+        } catch (_) {}
+        customOneDriveClientInput.addEventListener("change", function () {
+          var v = String(customOneDriveClientInput.value || "").trim();
+          try {
+            if (v) localStorage.setItem(ONEDRIVE_CUSTOM_CID_KEY, v);
+            else localStorage.removeItem(ONEDRIVE_CUSTOM_CID_KEY);
+          } catch (_) {}
+        });
+      }
+
       function savePersistedSession(sess) {
         if (!sess || !sess.provider) return;
         var payload = JSON.stringify({
           provider: sess.provider,
           googleEdition: sess.googleEdition || "standard",
+          onedriveClientId: sess.onedriveClientId || "",
           accessToken: sess.accessToken || "",
           accessExpiresAt: Number(sess.accessExpiresAt || 0),
           refreshToken: sess.refreshToken || "",
@@ -421,7 +471,7 @@
         var pending = getPendingInviteCode();
         if (pending) {
           inviteCodeInput.value = pending;
-          pendingInviteBanner.textContent = "🎟️ 已自動帶入受邀通行碼 " + pending + "：點選下方 Google Drive 或 Dropbox 登入後，將自動為您完成永久綁定！";
+          pendingInviteBanner.textContent = "🎟️ 已自動帶入受邀通行碼 " + pending + "：點選下方 Google Drive、Dropbox 或 OneDrive 登入後，將自動為您完成永久綁定！";
           pendingInviteBanner.style.display = "block";
         }
       }
@@ -464,6 +514,7 @@
         readerMount.innerHTML = "";
         var openReaderShell = document.getElementById("dwr-reader-shell");
         if (openReaderShell) openReaderShell.remove();
+        document.body.classList.remove("dwr-reading-active");
         gateContainer.style.display = "block";
         entitleGateCard.style.display = "none";
         updateQuickResumeCard(loadPersistedSession());
@@ -691,10 +742,11 @@
         var verifierBytes = new Uint8Array(48);
         crypto.getRandomValues(verifierBytes);
         var verifier = base64UrlBytes(verifierBytes);
-        var stateToken = base64UrlBytes(crypto.getRandomValues(new Uint8Array(16)));
+        var stateToken = "dbx_" + base64UrlBytes(crypto.getRandomValues(new Uint8Array(16)));
         var digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
         var challenge = base64UrlBytes(new Uint8Array(digest));
 
+        sessionStorage.setItem("dxs_oauth_provider", "dropbox");
         sessionStorage.setItem("dxs_dbx_verifier", verifier);
         sessionStorage.setItem("dxs_dbx_state", stateToken);
 
@@ -709,6 +761,87 @@
           "&state=" + encodeURIComponent(stateToken) +
           "&scope=" + encodeURIComponent("account_info.read files.metadata.read files.content.read files.content.write");
         window.location.href = authUrl;
+      }
+
+      // ==================== ONEDRIVE OAUTH 2.0 PKCE ====================
+      async function startOneDrivePkceLogin() {
+        entitleGateCard.style.display = "none";
+        var clientId = resolveOneDriveClientId();
+        var verifierBytes = new Uint8Array(48);
+        crypto.getRandomValues(verifierBytes);
+        var verifier = base64UrlBytes(verifierBytes);
+        var stateToken = "od_" + base64UrlBytes(crypto.getRandomValues(new Uint8Array(16)));
+        var digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+        var challenge = base64UrlBytes(new Uint8Array(digest));
+
+        sessionStorage.setItem("dxs_oauth_provider", "onedrive");
+        sessionStorage.setItem("dxs_od_verifier", verifier);
+        sessionStorage.setItem("dxs_od_state", stateToken);
+        sessionStorage.setItem("dxs_od_client_id", clientId);
+
+        var redirectUri = window.location.origin + window.location.pathname;
+        var authUrl = "https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize" +
+          "?client_id=" + encodeURIComponent(clientId) +
+          "&response_type=code" +
+          "&response_mode=query" +
+          "&redirect_uri=" + encodeURIComponent(redirectUri) +
+          "&scope=" + encodeURIComponent(ONEDRIVE_SCOPES) +
+          "&code_challenge=" + encodeURIComponent(challenge) +
+          "&code_challenge_method=S256" +
+          "&prompt=select_account" +
+          "&state=" + encodeURIComponent(stateToken);
+        window.location.href = authUrl;
+      }
+
+      async function refreshOneDriveAccessToken(refreshToken, overrideCid) {
+        if (!refreshToken) return null;
+        var clientId = overrideCid || resolveOneDriveClientId();
+        var form = new URLSearchParams();
+        form.set("client_id", clientId);
+        form.set("grant_type", "refresh_token");
+        form.set("refresh_token", refreshToken);
+        form.set("scope", ONEDRIVE_SCOPES);
+        var resp = await fetch("https://login.microsoftonline.com/consumers/oauth2/v2.0/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form.toString()
+        });
+        var data = await resp.json().catch(function () { return {}; });
+        if (!resp.ok || !data.access_token) return null;
+        var expiresInSec = Number(data.expires_in || 3600);
+        return {
+          accessToken: data.access_token,
+          refreshToken: data.refresh_token || refreshToken,
+          accessExpiresAt: Date.now() + Math.max(300, expiresInSec - 180) * 1000
+        };
+      }
+
+      async function readOneDriveLibrary(token) {
+        var metaResp = await fetch(
+          "https://graph.microsoft.com/v1.0/me/drive/special/approot:/Sync/library_and_progress.json?$select=id,@microsoft.graph.downloadUrl",
+          { headers: { Authorization: "Bearer " + token } }
+        );
+        if (metaResp.status === 404) return null;
+        if (!metaResp.ok) {
+          var err = new Error("無法讀取 OneDrive 同步檔案（HTTP " + metaResp.status + "）");
+          err.status = metaResp.status;
+          throw err;
+        }
+        var meta = await metaResp.json();
+        var dlUrl = meta && meta["@microsoft.graph.downloadUrl"];
+        if (!dlUrl) return null;
+        var fileResp = await fetch(dlUrl);
+        if (!fileResp.ok) return null;
+        var txt = await fileResp.text();
+        try { return txt ? JSON.parse(txt) : null; } catch (_) { return null; }
+      }
+
+      if (onedriveLoginBtn) {
+        onedriveLoginBtn.addEventListener("click", function () {
+          startOneDrivePkceLogin().catch(function (err) {
+            showStatus("無法啟動 OneDrive 登入：" + (err && err.message ? err.message : String(err)), true);
+          });
+        });
       }
 
       async function refreshDropboxAccessToken(refreshToken) {
@@ -740,18 +873,77 @@
       async function completeDropboxPkceIfReturning() {
         var params = new URLSearchParams(window.location.search);
         var code = params.get("code");
-        var returnedState = params.get("state");
+        var returnedState = params.get("state") || "";
         var errParam = params.get("error");
+        var pendingProv = sessionStorage.getItem("dxs_oauth_provider") || "";
+        var isOneDriveCb = returnedState.indexOf("od_") === 0 || (pendingProv === "onedrive" && Boolean(sessionStorage.getItem("dxs_od_verifier")));
+
         if (errParam) {
           window.history.replaceState({}, document.title, window.location.pathname);
-          showStatus("Dropbox 授權已取消或失敗：" + (params.get("error_description") || errParam), true);
+          sessionStorage.removeItem("dxs_oauth_provider");
+          var errDesc = params.get("error_description") || errParam;
+          if (isOneDriveCb && /redirect_uri|AADSTS50011/i.test(errDesc)) {
+            showStatus("OneDrive 授權回跳網址尚未登記：請於 Microsoft Entra（Azure）應用程式「驗證 → 單頁應用程式 (SPA)」加入 " + (window.location.origin + window.location.pathname), true);
+          } else {
+            showStatus((isOneDriveCb ? "OneDrive" : "Dropbox") + " 授權已取消或失敗：" + errDesc, true);
+          }
           return true;
         }
+
+        if (isOneDriveCb && code) {
+          var expectedOdState = sessionStorage.getItem("dxs_od_state") || "";
+          var odVerifier = sessionStorage.getItem("dxs_od_verifier") || "";
+          var odClientId = sessionStorage.getItem("dxs_od_client_id") || resolveOneDriveClientId();
+          sessionStorage.removeItem("dxs_oauth_provider");
+          sessionStorage.removeItem("dxs_od_state");
+          sessionStorage.removeItem("dxs_od_verifier");
+          sessionStorage.removeItem("dxs_od_client_id");
+          window.history.replaceState({}, document.title, window.location.pathname);
+
+          if (!odVerifier || (expectedOdState && returnedState !== expectedOdState)) {
+            showStatus("OneDrive 登入狀態已過期或不相符，請重新點擊 OneDrive 登入。", true);
+            return true;
+          }
+          showStatus("⏳ 正在完成 OneDrive 安全授權並驗證通行證資格…", false);
+          var odRedirectUri = window.location.origin + window.location.pathname;
+          var odForm = new URLSearchParams();
+          odForm.set("client_id", odClientId);
+          odForm.set("grant_type", "authorization_code");
+          odForm.set("code", code);
+          odForm.set("redirect_uri", odRedirectUri);
+          odForm.set("scope", ONEDRIVE_SCOPES);
+          odForm.set("code_verifier", odVerifier);
+
+          try {
+            var odTokResp = await fetch("https://login.microsoftonline.com/consumers/oauth2/v2.0/token", {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: odForm.toString()
+            });
+            var odTokData = await odTokResp.json();
+            if (!odTokResp.ok || !odTokData.access_token) {
+              throw new Error(odTokData.error_description || odTokData.error || ("HTTP " + odTokResp.status));
+            }
+            var odExpSec = Number(odTokData.expires_in || 3600);
+            currentSession.provider = "onedrive";
+            currentSession.googleEdition = "standard";
+            currentSession.onedriveClientId = odClientId;
+            currentSession.accessToken = odTokData.access_token;
+            currentSession.refreshToken = odTokData.refresh_token || "";
+            currentSession.accessExpiresAt = Date.now() + Math.max(300, odExpSec - 180) * 1000;
+            await verifyPassAndBootReader(getPendingInviteCode(), false);
+          } catch (odErr) {
+            showStatus("OneDrive 權杖交換失敗：" + (odErr && odErr.message ? odErr.message : String(odErr)), true);
+          }
+          return true;
+        }
+
         // Only treat ?code= as Dropbox OAuth callback when state is present (or verifier exists)
         if (!code || (!returnedState && !sessionStorage.getItem("dxs_dbx_verifier"))) return false;
 
         var expectedState = sessionStorage.getItem("dxs_dbx_state") || "";
         var verifier = sessionStorage.getItem("dxs_dbx_verifier") || "";
+        sessionStorage.removeItem("dxs_oauth_provider");
         sessionStorage.removeItem("dxs_dbx_state");
         sessionStorage.removeItem("dxs_dbx_verifier");
         window.history.replaceState({}, document.title, window.location.pathname);
@@ -890,7 +1082,9 @@
           // Load cloud library & gated reader module in parallel
           var cloudPromise = currentSession.provider === "google"
             ? readGoogleLibraryAndWorkspace(currentSession.accessToken, currentSession.googleEdition)
-            : readDropboxLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [] }; });
+            : (currentSession.provider === "onedrive"
+                ? readOneDriveLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [] }; })
+                : readDropboxLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [] }; }));
 
           var bundlePromise = fetch(WORKER_BASE + "/api/v1/web-reader/bundle", {
             method: "GET",
@@ -924,6 +1118,16 @@
                   return verifyPassAndBootReader("", canReuseWorker);
                 }
               }
+              if (currentSession.provider === "onedrive" && currentSession.refreshToken) {
+                var odRefreshed = await refreshOneDriveAccessToken(currentSession.refreshToken, currentSession.onedriveClientId);
+                if (odRefreshed && odRefreshed.accessToken) {
+                  currentSession.accessToken = odRefreshed.accessToken;
+                  currentSession.refreshToken = odRefreshed.refreshToken || currentSession.refreshToken;
+                  currentSession.accessExpiresAt = odRefreshed.accessExpiresAt;
+                  savePersistedSession(currentSession);
+                  return verifyPassAndBootReader("", canReuseWorker);
+                }
+              }
               if (currentSession.provider === "google" && currentSession.email) {
                 clearPersistedSession(currentSession);
                 updateQuickResumeCard(loadPersistedSession());
@@ -952,7 +1156,9 @@
 
           var resolvedProviderLabel = currentSession.provider === "dropbox"
             ? "📦 Dropbox"
-            : (GOOGLE_PROFILES[currentSession.googleEdition] || GOOGLE_PROFILES.standard).providerLabel;
+            : (currentSession.provider === "onedrive"
+                ? "🟦 OneDrive"
+                : (GOOGLE_PROFILES[currentSession.googleEdition] || GOOGLE_PROFILES.standard).providerLabel);
 
           window.__DXS_WEB_READER_BOOT__({
             mountEl: readerMount,
@@ -974,6 +1180,16 @@
                   currentSession.accessExpiresAt = nextTok.accessExpiresAt;
                   savePersistedSession(currentSession);
                   return nextTok.accessToken;
+                }
+              }
+              if (currentSession.provider === "onedrive" && currentSession.refreshToken) {
+                var nextOd = await refreshOneDriveAccessToken(currentSession.refreshToken, currentSession.onedriveClientId);
+                if (nextOd && nextOd.accessToken) {
+                  currentSession.accessToken = nextOd.accessToken;
+                  currentSession.refreshToken = nextOd.refreshToken || currentSession.refreshToken;
+                  currentSession.accessExpiresAt = nextOd.accessExpiresAt;
+                  savePersistedSession(currentSession);
+                  return nextOd.accessToken;
                 }
               }
               return "";
@@ -1044,6 +1260,40 @@
           return;
         }
 
+        if (saved.provider === "onedrive") {
+          currentSession.provider = "onedrive";
+          currentSession.googleEdition = "standard";
+          currentSession.onedriveClientId = saved.onedriveClientId || resolveOneDriveClientId();
+          currentSession.accessToken = saved.accessToken || "";
+          currentSession.accessExpiresAt = Number(saved.accessExpiresAt || 0);
+          currentSession.refreshToken = saved.refreshToken || "";
+          currentSession.email = saved.email || "";
+          currentSession.displayName = saved.displayName || "";
+          currentSession.entitlementLabel = saved.entitlementLabel || "網頁閱讀終身通行證";
+          currentSession.workerToken = saved.workerToken || "";
+          currentSession.workerExpiresAt = Number(saved.workerExpiresAt || 0);
+
+          if (currentSession.accessToken && currentSession.accessExpiresAt > Date.now() + 30000) {
+            await verifyPassAndBootReader("", true);
+            return;
+          }
+          if (currentSession.refreshToken) {
+            showStatus("⚡ 正在自動續期 OneDrive 登入狀態…", false);
+            var odRef = await refreshOneDriveAccessToken(currentSession.refreshToken, currentSession.onedriveClientId);
+            if (odRef && odRef.accessToken) {
+              currentSession.accessToken = odRef.accessToken;
+              currentSession.refreshToken = odRef.refreshToken || currentSession.refreshToken;
+              currentSession.accessExpiresAt = odRef.accessExpiresAt;
+              savePersistedSession(currentSession);
+              await verifyPassAndBootReader("", true);
+              return;
+            }
+            clearPersistedSession(null);
+            showStatus("上次的 OneDrive 登入授權已失效，請重新點擊 OneDrive 登入。", false);
+          }
+          return;
+        }
+
         if (saved.provider === "google") {
           var savedEd = saved.googleEdition === "friends" ? "friends" : "standard";
           setGoogleEdition(savedEd, false);
@@ -1072,7 +1322,7 @@
       inviteRedeemForm.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!currentSession.accessToken) {
-          resetToGate("請先登入您的 Google Drive 或 Dropbox 雲端帳號。", true);
+          resetToGate("請先登入您的 Google Drive、Dropbox 或 OneDrive 雲端帳號。", true);
           return;
         }
         var codeVal = inviteCodeInput.value.trim();
