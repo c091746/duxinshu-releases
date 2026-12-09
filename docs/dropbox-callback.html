@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>讀欣樹 · Dropbox 授權回跳</title>
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --card: #ffffff;
+      --ink: #141c17;
+      --muted: #4b5850;
+      --border: #c9d4cc;
+      --accent: #1b6b3a;
+      --accent-dark: #13502b;
+      --warn-bg: #fff8eb;
+      --warn-border: #d9a043;
+      --err-bg: #fdf1f1;
+      --err-border: #c94a4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 36px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 12px auto 0;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #e8f3ec;
+      border: 1px solid #b9dac5;
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      line-height: 1.35;
+    }
+    p {
+      margin: 0 0 12px;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      margin: 14px 0 10px;
+    }
+    .btn:active { background: var(--accent-dark); }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1.5px solid #44554a;
+      font-size: 14.5px;
+      padding: 11px 14px;
+      margin-top: 8px;
+    }
+    .box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fbfdfb;
+    }
+    .box.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .box.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+    .box-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .code-input {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      padding: 10px;
+      border: 1.5px solid #8a9b90;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+    .toast {
+      margin-top: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      min-height: 20px;
+    }
+    .foot {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e3e9e4;
+      font-size: 12px;
+      color: #5f6d64;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="badge" id="badge">讀欣樹 DuXinShu · OAuth 2.0 PKCE</div>
+    <h1 id="title">正在返回《讀欣樹》完成 Dropbox 連結…</h1>
+    <p id="subtitle">授權已完成！系統正在自動喚起《讀欣樹》App。若您的瀏覽器（如 Firefox 或電子紙閱讀器內建瀏覽器）未自動切換，請點擊下方按鈕。</p>
+
+    <div id="successPanel" class="hidden">
+      <a id="openAppBtn" class="btn" href="#">🚀 開啟《讀欣樹》完成連結</a>
+
+      <div class="box">
+        <div class="box-title" id="fallbackTitle">若上方按鈕仍無法喚起 App（例如 Firefox 停用外部開啟）</div>
+        <p id="fallbackDesc" style="margin-bottom:6px;font-size:13.5px;">請按下方按鈕複製授權碼，手動切回《讀欣樹》→ 雲端同步 → 點「🔑 授權碼／手機掃碼登入」→「貼上剪貼簿並連結」即可完成：</p>
+        <input id="codeField" class="code-input" type="text" readonly aria-label="Dropbox 授權碼" />
+        <button id="copyBtn" type="button" class="btn btn-secondary">📋 一鍵複製授權碼（貼回 App）</button>
+        <div id="copyToast" class="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div id="errorPanel" class="box err hidden">
+      <div class="box-title" id="errorTitle">Dropbox 授權未完成</div>
+      <p id="errorDesc" style="margin-bottom:8px;"></p>
+      <a id="errorReturnBtn" class="btn btn-secondary" href="#">返回《讀欣樹》</a>
+    </div>
+
+    <div id="idlePanel" class="box warn hidden">
+      <div class="box-title" id="idleTitle">已完成授權或頁面經重新整理</div>
+      <p id="idleDesc" style="margin-bottom:0;">此頁面為《讀欣樹》Dropbox 專屬純前端安全回跳頁。如果您剛才已點擊「允許」，請直接切回《讀欣樹》查看是否已連結成功；若尚未連結，請從《讀欣樹》「設定 → 雲端同步」重新點擊連結 Dropbox 即可。</p>
+    </div>
+
+    <div class="foot" id="privacyFoot">
+      🔒 本頁為純靜態網頁，無任何後端伺服器；授權碼僅於您的瀏覽器本機傳回《讀欣樹》並搭配裝置專屬 PKCE 金鑰向 Dropbox 官方換取權杖。
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var isHans = /^zh-(cn|sg|hans)/i.test(navigator.language || "");
+      var T = isHans ? {
+        titleSuccess: "授权已完成，正在返回《读欣树》…",
+        subtitleSuccess: "系统正在自动唤起《读欣树》App。若您的浏览器（如 Firefox 或墨水屏内置浏览器）未自动跳转，请点击下方按钮：",
+        openBtn: "🚀 打开《读欣树》完成绑定",
+        fallbackTitle: "若上方按钮仍无法唤起 App（例如 Firefox 关闭了外部应用跳转）",
+        fallbackDesc: "请点下方按钮复制授权链接，手动切回《读欣树》→ 云端同步 → 点“🔑 授权码／手机扫码登录”→“粘贴剪贴板并绑定”即可完成：",
+        copyBtn: "📋 一键复制授权信息（贴回 App）",
+        copied: "✅ 已复制！请切回《读欣树》粘贴即可完成绑定。",
+        copyFail: "请长按上方输入框全选并复制，再贴回《读欣树》。",
+        errTitle: "Dropbox 授权未完成",
+        errReturn: "返回《读欣树》",
+        idleTitle: "已完成授权或页面被刷新",
+        idleDesc: "此页面为《读欣树》Dropbox 专属纯前端安全回跳页。若刚才已点击“允许”，请直接切回《读欣树》查看是否已绑定成功；若未绑定，请从《读欣树》“设置 → 云端同步”重新点击连接 Dropbox。",
+        foot: "🔒 本页为纯静态网页，无任何后端服务器；授权码仅在您的浏览器本地传回《读欣树》，并搭配设备专属 PKCE 密钥向 Dropbox 官方换取令牌。"
+      } : {
+        titleSuccess: "授權已完成，正在返回《讀欣樹》…",
+        subtitleSuccess: "系統正在自動喚起《讀欣樹》App。若您的瀏覽器（如 Firefox 或電子紙內建瀏覽器）未自動跳轉，請點擊下方按鈕：",
+        openBtn: "🚀 開啟《讀欣樹》完成連結",
+        fallbackTitle: "若上方按鈕仍無法喚起 App（例如 Firefox 關閉了外部應用開啟）",
+        fallbackDesc: "請點下方按鈕複製授權資訊，手動切回《讀欣樹》→ 雲端同步 → 點「🔑 授權碼／手機掃碼登入」→「貼上剪貼簿並連結」即可完成：",
+        copyBtn: "📋 一鍵複製授權資訊（貼回 App）",
+        copied: "✅ 已複製！請切回《讀欣樹》貼上即可完成連結。",
+        copyFail: "請長按上方輸入框全選複製，再貼回《讀欣樹》。",
+        errTitle: "Dropbox 授權未完成",
+        errReturn: "返回《讀欣樹》",
+        idleTitle: "已完成授權或頁面經重新整理",
+        idleDesc: "此頁面為《讀欣樹》Dropbox 專屬純前端安全回跳頁。如果您剛才已點擊「允許」，請直接切回《讀欣樹》查看是否已連結成功；若尚未連結，請從《讀欣樹》「設定 → 雲端同步」重新點擊連結 Dropbox。",
+        foot: "🔒 本頁為純靜態網頁，無任何後端伺服器；授權碼僅於您的瀏覽器本機傳回《讀欣樹》，並搭配裝置專屬 PKCE 金鑰向 Dropbox 官方換取權杖。"
+      };
+
+      document.getElementById("privacyFoot").textContent = T.foot;
+
+      var params = new URLSearchParams(window.location.search || "");
+      var code = (params.get("code") || "").trim();
+      var state = (params.get("state") || "").trim();
+      var err = (params.get("error") || "").trim();
+      var errDesc = (params.get("error_description") || "").trim();
+
+      // Scrub single-use code from URL bar & browser history immediately
+      try {
+        if (window.location.search && window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", window.location.pathname);
+        }
+      } catch (_) {}
+
+      // Strict allowlist of DuXinShu Android custom URI schemes
+      var targetScheme = state.indexOf("r.") === 0
+        ? "com.duxinshu.reader.dropbox"
+        : "com.duxinshu.app.dropbox";
+
+      function buildDeepLink(queryObj) {
+        var qs = [];
+        Object.keys(queryObj).forEach(function (k) {
+          if (queryObj[k]) {
+            qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(queryObj[k]));
+          }
+        });
+        return targetScheme + "://oauth2redirect" + (qs.length ? "?" + qs.join("&") : "");
+      }
+
+      var titleEl = document.getElementById("title");
+      var subEl = document.getElementById("subtitle");
+
+      if (err) {
+        titleEl.textContent = T.errTitle;
+        subEl.classList.add("hidden");
+        var errPanel = document.getElementById("errorPanel");
+        errPanel.classList.remove("hidden");
+        document.getElementById("errorTitle").textContent = T.errTitle;
+        document.getElementById("errorDesc").textContent = errDesc ? (err + "：" + errDesc) : err;
+        var errLink = buildDeepLink({ error: err, error_description: errDesc, state: state });
+        var errBtn = document.getElementById("errorReturnBtn");
+        errBtn.textContent = T.errReturn;
+        errBtn.href = errLink;
+        return;
+      }
+
+      if (!code) {
+        titleEl.textContent = T.idleTitle;
+        subEl.classList.add("hidden");
+        var idlePanel = document.getElementById("idlePanel");
+        idlePanel.classList.remove("hidden");
+        document.getElementById("idleTitle").textContent = T.idleTitle;
+        document.getElementById("idleDesc").textContent = T.idleDesc;
+        return;
+      }
+
+      var deepLink = buildDeepLink({ code: code, state: state });
+
+      titleEl.textContent = T.titleSuccess;
+      subEl.textContent = T.subtitleSuccess;
+
+      var successPanel = document.getElementById("successPanel");
+      successPanel.classList.remove("hidden");
+
+      var openBtn = document.getElementById("openAppBtn");
+      openBtn.textContent = T.openBtn;
+      openBtn.href = deepLink;
+
+      document.getElementById("fallbackTitle").textContent = T.fallbackTitle;
+      document.getElementById("fallbackDesc").textContent = T.fallbackDesc;
+
+      var codeField = document.getElementById("codeField");
+      codeField.value = deepLink;
+      codeField.addEventListener("focus", function () {
+        try { codeField.select(); } catch (_) {}
+      });
+
+      var copyBtn = document.getElementById("copyBtn");
+      var copyToast = document.getElementById("copyToast");
+      copyBtn.textContent = T.copyBtn;
+      copyBtn.addEventListener("click", function () {
+        var textToCopy = deepLink;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(function () {
+            copyToast.textContent = T.copied;
+          }).catch(function () {
+            fallbackCopy(textToCopy);
+          });
+        } else {
+          fallbackCopy(textToCopy);
+        }
+      });
+
+      function fallbackCopy(val) {
+        try {
+          codeField.value = val;
+          codeField.focus();
+          codeField.select();
+          var ok = document.execCommand && document.execCommand("copy");
+          copyToast.textContent = ok ? T.copied : T.copyFail;
+        } catch (_) {
+          copyToast.textContent = T.copyFail;
+        }
+      }
+
+      // Attempt automatic handoff back to DuXinShu right after paint
+      setTimeout(function () {
+        try {
+          window.location.href = deepLink;
+        } catch (_) {}
+      }, 150);
+    })();
+  </script>
+</body>
+</html>
