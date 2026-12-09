@@ -178,11 +178,11 @@
     <div class="wr-feature-row">
       <div class="wr-mini-feat">
         <strong>📚 四大主流格式精準對齊</strong>
-        支援 <code>EPUB</code>、<code>TXT</code>、<code>PDF</code> 與 <code>CBZ</code> 漫畫；TXT 與 Android 端字元級對齊、PDF／CBZ 100% 頁碼同步。
+        支援 <code>EPUB</code>、<code>TXT</code>、<code>PDF</code> 與 <code>CBZ</code> 漫畫（支援雙頁漫畫依裝置螢幕自動切換雙頁／切單頁）；TXT 與 Android 端字元級對齊、PDF／CBZ 100% 頁碼同步。
       </div>
       <div class="wr-mini-feat">
-        <strong>🖍️ 劃線筆記與書籤雙向同步</strong>
-        電腦大螢幕反白劃線寫心得、隨手標記書籤，立即同步回手機與電子紙閱讀器，絕不覆蓋您的自由筆記與小屋存檔。
+        <strong>🖍️ 筆記、套書與批次整理雙向同步</strong>
+        電腦大螢幕反白劃線寫心得、收攏同步 Android 套書與集數順序、批次編輯書名與作者，立即同步回手機與電子紙閱讀器，絕不覆蓋您的自由筆記與小屋存檔。
       </div>
       <div class="wr-mini-feat">
         <strong>🎨 14 款紙色 × 繁體右起直排</strong>
@@ -638,25 +638,25 @@
           token
         );
         (subRes.files || []).forEach(function (f) {
-          if (f.name === "Books") ws.booksId = f.id;
-          if (f.name === "Sync") ws.syncId = f.id;
+          if (f.name === "Books" && !ws.booksId) ws.booksId = f.id;
+          if (f.name === "Sync" && !ws.syncId) ws.syncId = f.id;
         });
         if (!ws.syncId) return { workspace: ws, library: null, bookCount: 0, hasProReceipt: false, exportedAt: 0 };
 
         var qFiles = "'" + escapeDriveQ(ws.syncId) + "' in parents and trashed=false";
         var filesRes = await driveJsonFetch(
-          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qFiles) + "&pageSize=20&fields=files(id,name)&spaces=drive",
+          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qFiles) + "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,modifiedTime)&spaces=drive",
           token
         );
         (filesRes.files || []).forEach(function (f) {
-          if (f.name === "library_and_progress.json") ws.libraryFileId = f.id;
-          if (f.name === "notes_vault.json") ws.notesFileId = f.id;
+          if (f.name === "library_and_progress.json" && !ws.libraryFileId) ws.libraryFileId = f.id;
+          if (f.name === "notes_vault.json" && !ws.notesFileId) ws.notesFileId = f.id;
         });
         if (!ws.libraryFileId) return { workspace: ws, library: null, bookCount: 0, hasProReceipt: false, exportedAt: 0 };
 
         var mediaResp = await fetch(
           "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(ws.libraryFileId) + "?alt=media",
-          { headers: { Authorization: "Bearer " + token } }
+          { headers: { Authorization: "Bearer " + token }, cache: "no-store" }
         );
         if (!mediaResp.ok) return { workspace: ws, library: null, bookCount: 0, hasProReceipt: false, exportedAt: 0 };
         var txt = await mediaResp.text();
