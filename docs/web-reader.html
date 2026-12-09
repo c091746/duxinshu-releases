@@ -62,6 +62,26 @@
 
     <div id="pendingInviteBanner" class="wr-invite-banner"></div>
 
+    <div id="quickResumeCard" class="wr-invite-banner" style="background:#EEF7F2;border-color:#7BB897;display:none;margin-top:12px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-size:0.95rem;color:#14462C;font-weight:800;">⚡ 歡迎回來！上次登入的 Google 授權已逾時（Google 安全限制每小時需續簽一次）</div>
+          <div id="quickResumeMeta" style="font-size:0.84rem;color:#395A48;font-weight:500;margin-top:3px;"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="quickResumeBtn" type="button" class="btn btn-primary" style="padding:8px 16px;font-size:0.88rem;" disabled>⏳ 載入 Google 元件中…</button>
+          <button id="quickResumeForgetBtn" type="button" class="btn btn-outline" style="padding:8px 12px;font-size:0.84rem;">清除記憶帳號</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin:12px 0 4px;">
+      <label style="display:inline-flex;align-items:flex-start;gap:8px;font-size:0.86rem;color:#234935;font-weight:600;cursor:pointer;line-height:1.55;">
+        <input type="checkbox" id="rememberDeviceChk" checked style="margin-top:3px;accent-color:#1E5E3F;" />
+        <span>在這台裝置維持登入狀態（Dropbox 可長期自動免重登；Google Drive 1 小時內免重登、逾時可一鍵續簽；共用電腦請取消勾選）</span>
+      </label>
+    </div>
+
     <div class="wr-provider-grid">
       <div class="wr-provider-card" id="googleProviderCard">
         <div>
@@ -205,6 +225,11 @@
       var dropboxLoginBtn = document.getElementById("dropboxLoginBtn");
       var statusBox = document.getElementById("statusBox");
       var pendingInviteBanner = document.getElementById("pendingInviteBanner");
+      var quickResumeCard = document.getElementById("quickResumeCard");
+      var quickResumeMeta = document.getElementById("quickResumeMeta");
+      var quickResumeBtn = document.getElementById("quickResumeBtn");
+      var quickResumeForgetBtn = document.getElementById("quickResumeForgetBtn");
+      var rememberDeviceChk = document.getElementById("rememberDeviceChk");
       var entitleGateCard = document.getElementById("entitleGateCard");
       var entitleGateMsg = document.getElementById("entitleGateMsg");
       var gateEmailMirror = document.getElementById("gateEmailMirror");
@@ -215,21 +240,127 @@
       var gateContainer = document.getElementById("gateContainer");
       var readerMount = document.getElementById("readerMount");
 
+      var REMEMBER_PREF_KEY = "dxs_wr_remember_device_v1";
+      var SESSION_STORAGE_KEY = "dxs_wr_saved_session_v1";
+
       var gisLoaded = false;
       var tokenClients = { standard: null, friends: null };
       var googleEdition = "standard";
       var activeAuthGoogleEdition = "standard";
+      var rememberedGoogleHint = null;
       var currentSession = {
         provider: "",
         googleEdition: "standard",
         accessToken: "",
+        accessExpiresAt: 0,
+        refreshToken: "",
         email: "",
         displayName: "",
+        entitlementLabel: "",
         workspace: null,
         alternateWorkspaces: [],
         initialLibrary: null,
-        workerToken: ""
+        workerToken: "",
+        workerExpiresAt: 0
       };
+
+      function isRememberDeviceEnabled() {
+        if (rememberDeviceChk) return Boolean(rememberDeviceChk.checked);
+        try { return localStorage.getItem(REMEMBER_PREF_KEY) !== "0"; } catch (_) { return true; }
+      }
+
+      function initRememberCheckbox() {
+        var enabled = true;
+        try {
+          var v = localStorage.getItem(REMEMBER_PREF_KEY);
+          if (v === "0") enabled = false;
+        } catch (_) {}
+        if (rememberDeviceChk) {
+          rememberDeviceChk.checked = enabled;
+          rememberDeviceChk.addEventListener("change", function () {
+            var next = Boolean(rememberDeviceChk.checked);
+            try { localStorage.setItem(REMEMBER_PREF_KEY, next ? "1" : "0"); } catch (_) {}
+            var existing = loadPersistedSession();
+            if (existing) savePersistedSession(existing);
+            if (!next) {
+              try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+            }
+          });
+        }
+      }
+
+      function savePersistedSession(sess) {
+        if (!sess || !sess.provider) return;
+        var payload = JSON.stringify({
+          provider: sess.provider,
+          googleEdition: sess.googleEdition || "standard",
+          accessToken: sess.accessToken || "",
+          accessExpiresAt: Number(sess.accessExpiresAt || 0),
+          refreshToken: sess.refreshToken || "",
+          email: sess.email || "",
+          displayName: sess.displayName || "",
+          entitlementLabel: sess.entitlementLabel || "",
+          workerToken: sess.workerToken || "",
+          workerExpiresAt: Number(sess.workerExpiresAt || 0)
+        });
+        try {
+          if (isRememberDeviceEnabled()) {
+            localStorage.setItem(SESSION_STORAGE_KEY, payload);
+            sessionStorage.removeItem(SESSION_STORAGE_KEY);
+          } else {
+            sessionStorage.setItem(SESSION_STORAGE_KEY, payload);
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+          }
+        } catch (_) {}
+      }
+
+      function loadPersistedSession() {
+        try {
+          var raw = sessionStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem(SESSION_STORAGE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          return (parsed && typeof parsed === "object" && parsed.provider) ? parsed : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function clearPersistedSession(keepGoogleHint) {
+        if (keepGoogleHint && keepGoogleHint.provider === "google" && keepGoogleHint.email && isRememberDeviceEnabled()) {
+          savePersistedSession({
+            provider: "google",
+            googleEdition: keepGoogleHint.googleEdition || "standard",
+            accessToken: "",
+            accessExpiresAt: 0,
+            refreshToken: "",
+            email: keepGoogleHint.email,
+            displayName: keepGoogleHint.displayName || "",
+            entitlementLabel: keepGoogleHint.entitlementLabel || "",
+            workerToken: keepGoogleHint.workerToken || "",
+            workerExpiresAt: Number(keepGoogleHint.workerExpiresAt || 0)
+          });
+          return;
+        }
+        try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+        try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+      }
+
+      function updateQuickResumeCard(saved) {
+        if (!quickResumeCard) return;
+        if (saved && saved.provider === "google" && saved.email) {
+          rememberedGoogleHint = saved;
+          var edLabel = saved.googleEdition === "friends" ? "🤝 親友版書櫃通道" : "☁️ 正式版／電子紙版通道";
+          quickResumeMeta.textContent = "記憶帳號：" + saved.email + "（" + edLabel + "）";
+          quickResumeCard.style.display = "block";
+          if (gisLoaded) {
+            quickResumeBtn.disabled = false;
+            quickResumeBtn.textContent = "⚡ 一鍵續簽並回到書櫃";
+          }
+        } else {
+          rememberedGoogleHint = null;
+          quickResumeCard.style.display = "none";
+        }
+      }
 
       function setGoogleEdition(ed, persist) {
         googleEdition = ed === "friends" ? "friends" : "standard";
@@ -307,14 +438,35 @@
         statusBox.style.display = "block";
       }
 
-      function resetToGate(noticeMsg, isError) {
-        currentSession = { provider: "", googleEdition: googleEdition, accessToken: "", email: "", displayName: "", workspace: null, alternateWorkspaces: [], initialLibrary: null, workerToken: "" };
+      function resetToGate(noticeMsg, isError, opts) {
+        var keepHint = opts && opts.keepGoogleHint ? Object.assign({}, currentSession) : null;
+        if (keepHint && keepHint.provider === "google" && keepHint.email) {
+          clearPersistedSession(keepHint);
+        } else if (!opts || !opts.preserveStorage) {
+          clearPersistedSession(null);
+        }
+        currentSession = {
+          provider: "",
+          googleEdition: googleEdition,
+          accessToken: "",
+          accessExpiresAt: 0,
+          refreshToken: "",
+          email: "",
+          displayName: "",
+          entitlementLabel: "",
+          workspace: null,
+          alternateWorkspaces: [],
+          initialLibrary: null,
+          workerToken: "",
+          workerExpiresAt: 0
+        };
         try { sessionStorage.removeItem("dxs_wr_token"); } catch (_) {}
         readerMount.innerHTML = "";
         var openReaderShell = document.getElementById("dwr-reader-shell");
         if (openReaderShell) openReaderShell.remove();
         gateContainer.style.display = "block";
         entitleGateCard.style.display = "none";
+        updateQuickResumeCard(loadPersistedSession());
         showStatus(noticeMsg || "", Boolean(isError));
       }
 
@@ -341,9 +493,41 @@
           gisLoaded = true;
           googleLoginBtn.disabled = false;
           googleLoginBtn.textContent = GOOGLE_PROFILES[googleEdition].btnLabel;
+          if (quickResumeBtn && rememberedGoogleHint) {
+            quickResumeBtn.disabled = false;
+            quickResumeBtn.textContent = "⚡ 一鍵續簽並回到書櫃";
+          }
         }
       }
       window.__onGisLoaded = initGisIfReady;
+
+      if (quickResumeBtn) {
+        quickResumeBtn.addEventListener("click", function () {
+          initGisIfReady();
+          var hint = rememberedGoogleHint;
+          if (!hint || hint.provider !== "google") return;
+          var targetEd = hint.googleEdition === "friends" ? "friends" : "standard";
+          setGoogleEdition(targetEd, true);
+          var client = getOrCreateTokenClient(targetEd);
+          if (!client) {
+            showStatus("Google 安全登入元件尚未載入完成，請稍候重試。", true);
+            return;
+          }
+          activeAuthGoogleEdition = targetEd;
+          entitleGateCard.style.display = "none";
+          showStatus("⚡ 正在為 " + hint.email + " 續簽 Google 雲端授權…", false);
+          var reqOpts = { prompt: "" };
+          if (hint.email) reqOpts.hint = hint.email;
+          client.requestAccessToken(reqOpts);
+        });
+      }
+      if (quickResumeForgetBtn) {
+        quickResumeForgetBtn.addEventListener("click", function () {
+          clearPersistedSession(null);
+          updateQuickResumeCard(null);
+          showStatus("已清除本機記憶的登入帳號。", false);
+        });
+      }
 
       toggleGoogleEditionBtn.addEventListener("click", function () {
         var nextEd = googleEdition === "friends" ? "standard" : "friends";
@@ -380,7 +564,11 @@
 
       async function driveJsonFetch(url, token) {
         var r = await fetch(url, { headers: { Authorization: "Bearer " + token } });
-        if (!r.ok) throw new Error("Google Drive 讀取失敗（HTTP " + r.status + "）");
+        if (!r.ok) {
+          var err = new Error("Google Drive 讀取失敗（HTTP " + r.status + "）");
+          err.status = r.status;
+          throw err;
+        }
         return r.json();
       }
 
@@ -482,10 +670,13 @@
           showStatus("請務必勾選 Google 雲端硬碟檔案存取權限，才能讀取您的《讀欣樹》書櫃與進度。", true);
           return;
         }
+        var expiresInSec = Number(resp.expires_in || 3600);
         currentSession.provider = "google";
         currentSession.googleEdition = activeAuthGoogleEdition;
         currentSession.accessToken = resp.access_token;
-        await verifyPassAndBootReader(getPendingInviteCode());
+        currentSession.accessExpiresAt = Date.now() + Math.max(300, expiresInSec - 90) * 1000;
+        currentSession.refreshToken = "";
+        await verifyPassAndBootReader(getPendingInviteCode(), false);
       }
 
       // ==================== DROPBOX OAUTH 2.0 PKCE ====================
@@ -511,12 +702,33 @@
         var authUrl = "https://www.dropbox.com/oauth2/authorize" +
           "?client_id=" + encodeURIComponent(DROPBOX_APP_KEY) +
           "&response_type=code" +
+          "&token_access_type=offline" +
           "&code_challenge=" + encodeURIComponent(challenge) +
           "&code_challenge_method=S256" +
           "&redirect_uri=" + encodeURIComponent(redirectUri) +
           "&state=" + encodeURIComponent(stateToken) +
           "&scope=" + encodeURIComponent("account_info.read files.metadata.read files.content.read files.content.write");
         window.location.href = authUrl;
+      }
+
+      async function refreshDropboxAccessToken(refreshToken) {
+        if (!refreshToken) return null;
+        var form = new URLSearchParams();
+        form.set("grant_type", "refresh_token");
+        form.set("refresh_token", refreshToken);
+        form.set("client_id", DROPBOX_APP_KEY);
+        var resp = await fetch("https://api.dropboxapi.com/oauth2/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form.toString()
+        });
+        var data = await resp.json().catch(function () { return {}; });
+        if (!resp.ok || !data.access_token) return null;
+        var expiresInSec = Number(data.expires_in || 14400);
+        return {
+          accessToken: data.access_token,
+          accessExpiresAt: Date.now() + Math.max(300, expiresInSec - 180) * 1000
+        };
       }
 
       dropboxLoginBtn.addEventListener("click", function () {
@@ -533,10 +745,10 @@
         if (errParam) {
           window.history.replaceState({}, document.title, window.location.pathname);
           showStatus("Dropbox 授權已取消或失敗：" + (params.get("error_description") || errParam), true);
-          return;
+          return true;
         }
         // Only treat ?code= as Dropbox OAuth callback when state is present (or verifier exists)
-        if (!code || (!returnedState && !sessionStorage.getItem("dxs_dbx_verifier"))) return;
+        if (!code || (!returnedState && !sessionStorage.getItem("dxs_dbx_verifier"))) return false;
 
         var expectedState = sessionStorage.getItem("dxs_dbx_state") || "";
         var verifier = sessionStorage.getItem("dxs_dbx_verifier") || "";
@@ -546,7 +758,7 @@
 
         if (!verifier || (expectedState && returnedState !== expectedState)) {
           showStatus("Dropbox 登入狀態已過期或不相符，請重新點擊 Dropbox 登入。", true);
-          return;
+          return true;
         }
 
         showStatus("⏳ 正在完成 Dropbox 安全授權並驗證通行證資格…", false);
@@ -568,12 +780,17 @@
           if (!tokResp.ok || !tokData.access_token) {
             throw new Error(tokData.error_description || tokData.error || ("HTTP " + tokResp.status));
           }
+          var expiresInSec = Number(tokData.expires_in || 14400);
           currentSession.provider = "dropbox";
+          currentSession.googleEdition = "standard";
           currentSession.accessToken = tokData.access_token;
-          await verifyPassAndBootReader(getPendingInviteCode());
+          currentSession.refreshToken = tokData.refresh_token || "";
+          currentSession.accessExpiresAt = Date.now() + Math.max(300, expiresInSec - 180) * 1000;
+          await verifyPassAndBootReader(getPendingInviteCode(), false);
         } catch (err) {
           showStatus("Dropbox 權杖交換失敗：" + (err && err.message ? err.message : String(err)), true);
         }
+        return true;
       }
 
       async function readDropboxLibrary(token) {
@@ -585,65 +802,90 @@
           }
         });
         if (resp.status === 409) return null;
-        if (!resp.ok) throw new Error("無法讀取 Dropbox 同步檔案（HTTP " + resp.status + "）");
+        if (!resp.ok) {
+          var err = new Error("無法讀取 Dropbox 同步檔案（HTTP " + resp.status + "）");
+          err.status = resp.status;
+          throw err;
+        }
         var txt = await resp.text();
         try { return txt ? JSON.parse(txt) : null; } catch (_) { return null; }
       }
 
       // ==================== WORKER PASS VERIFICATION & GATED BUNDLE LOAD ====================
-      async function verifyPassAndBootReader(inviteCode) {
+      async function verifyPassAndBootReader(inviteCode, reuseExistingWorkerToken) {
         entitleGateCard.style.display = "none";
-        showStatus(
-          inviteCode
-            ? "⏳ 正在核銷通行碼並永久綁定至您的雲端帳號…"
-            : "⏳ 正在向授權伺服器驗證您的網頁閱讀終身通行證…",
-          false
+        var canReuseWorker = Boolean(
+          !inviteCode &&
+          reuseExistingWorkerToken &&
+          currentSession.workerToken &&
+          currentSession.workerExpiresAt > Date.now() + 60000
         );
+        var authData = null;
+
         try {
-          var reqBody = {
-            provider: currentSession.provider,
-            accessToken: currentSession.accessToken
-          };
-          if (inviteCode) reqBody.inviteCode = inviteCode;
+          if (canReuseWorker) {
+            showStatus("⚡ 已自動恢復登入狀態，正在開啟雲端書櫃…", false);
+          } else {
+            showStatus(
+              inviteCode
+                ? "⏳ 正在核銷通行碼並永久綁定至您的雲端帳號…"
+                : "⏳ 正在向授權伺服器驗證您的網頁閱讀終身通行證…",
+              false
+            );
+            var reqBody = {
+              provider: currentSession.provider,
+              accessToken: currentSession.accessToken
+            };
+            if (inviteCode) reqBody.inviteCode = inviteCode;
 
-          var authResp = await fetch(WORKER_BASE + "/api/v1/web-reader/auth", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(reqBody)
-          });
-          var authData = await authResp.json();
+            var authResp = await fetch(WORKER_BASE + "/api/v1/web-reader/auth", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(reqBody)
+            });
+            authData = await authResp.json();
 
-          if (!authResp.ok || !authData.entitled || !authData.sessionToken) {
-            var verifiedMail = authData.verifiedEmail || "";
-            currentSession.email = verifiedMail;
-            if (authResp.status === 401) {
-              showStatus(authData.error || "雲端登入憑證無效，請重新登入。", true);
+            if (!authResp.ok || !authData.entitled || !authData.sessionToken) {
+              var verifiedMail = authData.verifiedEmail || "";
+              currentSession.email = verifiedMail;
+              if (authResp.status === 401) {
+                if (reuseExistingWorkerToken && currentSession.provider === "google" && currentSession.email) {
+                  clearPersistedSession(currentSession);
+                  updateQuickResumeCard(loadPersistedSession());
+                  showStatus("", false);
+                  return;
+                }
+                showStatus(authData.error || "雲端登入憑證無效，請重新登入。", true);
+                return;
+              }
+              // Clear invalid auto-filled pending code so user can correct it
+              if (inviteCode) setPendingInviteCode("");
+              showStatus("", false);
+              entitleGateMsg.textContent =
+                (authData.error || "此雲端帳號尚未開通《讀欣樹》網頁閱讀終身通行證。") +
+                (verifiedMail ? ("（目前登入帳號：" + verifiedMail + "）") : "");
+              gateEmailMirror.textContent = verifiedMail || "您登入的雲端帳號";
+              entitleGateCard.style.display = "block";
               return;
             }
-            // Clear invalid auto-filled pending code so user can correct it
-            if (inviteCode) setPendingInviteCode("");
-            showStatus("", false);
-            entitleGateMsg.textContent =
-              (authData.error || "此雲端帳號尚未開通《讀欣樹》網頁閱讀終身通行證。") +
-              (verifiedMail ? ("（目前登入帳號：" + verifiedMail + "）") : "");
-            gateEmailMirror.textContent = verifiedMail || "您登入的雲端帳號";
-            entitleGateCard.style.display = "block";
-            return;
+
+            // Pass verified! Clear any pending invite code and save persisted session
+            setPendingInviteCode("");
+            pendingInviteBanner.style.display = "none";
+            currentSession.email = authData.verifiedEmail || currentSession.email || "";
+            currentSession.displayName = authData.displayName || currentSession.displayName || "";
+            currentSession.entitlementLabel = authData.entitlementLabel || "網頁閱讀終身通行證";
+            currentSession.workerToken = authData.sessionToken;
+            currentSession.workerExpiresAt = Number(authData.expiresAt || (Date.now() + 11 * 3600 * 1000));
+            try { sessionStorage.setItem("dxs_wr_token", authData.sessionToken); } catch (_) {}
+            savePersistedSession(currentSession);
+
+            showStatus(
+              (authData.newlyActivated ? "🎉 通行碼兌換成功並已永久綁定！" : "✅ 通行證驗證通過") +
+              "（" + currentSession.entitlementLabel + "），正在讀取雲端書櫃與載入閱讀器…",
+              false
+            );
           }
-
-          // Pass verified! Clear any pending invite code and load user's cloud library directly from Google/Dropbox
-          setPendingInviteCode("");
-          pendingInviteBanner.style.display = "none";
-          currentSession.email = authData.verifiedEmail || "";
-          currentSession.displayName = authData.displayName || "";
-          currentSession.workerToken = authData.sessionToken;
-          try { sessionStorage.setItem("dxs_wr_token", authData.sessionToken); } catch (_) {}
-
-          showStatus(
-            (authData.newlyActivated ? "🎉 通行碼兌換成功並已永久綁定！" : "✅ 通行證驗證通過") +
-            "（" + (authData.entitlementLabel || "網頁閱讀終身通行證") + "），正在讀取雲端書櫃與載入閱讀器…",
-            false
-          );
 
           // Load cloud library & gated reader module in parallel
           var cloudPromise = currentSession.provider === "google"
@@ -654,11 +896,44 @@
             method: "GET",
             headers: { Authorization: "Bearer " + currentSession.workerToken }
           }).then(function (r) {
-            if (!r.ok) throw new Error("核心閱讀器載入授權驗證失敗（HTTP " + r.status + "），請重新登入。");
+            if (!r.ok) {
+              var bErr = new Error("核心閱讀器載入授權驗證失敗（HTTP " + r.status + "），請重新登入。");
+              bErr.status = r.status;
+              bErr.isBundleAuth = (r.status === 401 || r.status === 403);
+              throw bErr;
+            }
             return r.text();
           });
 
-          var results = await Promise.all([cloudPromise, bundlePromise]);
+          var results;
+          try {
+            results = await Promise.all([cloudPromise, bundlePromise]);
+          } catch (loadErr) {
+            if (canReuseWorker && loadErr && loadErr.isBundleAuth) {
+              currentSession.workerToken = "";
+              currentSession.workerExpiresAt = 0;
+              return verifyPassAndBootReader("", false);
+            }
+            if (loadErr && loadErr.status === 401) {
+              if (currentSession.provider === "dropbox" && currentSession.refreshToken) {
+                var refreshed = await refreshDropboxAccessToken(currentSession.refreshToken);
+                if (refreshed && refreshed.accessToken) {
+                  currentSession.accessToken = refreshed.accessToken;
+                  currentSession.accessExpiresAt = refreshed.accessExpiresAt;
+                  savePersistedSession(currentSession);
+                  return verifyPassAndBootReader("", canReuseWorker);
+                }
+              }
+              if (currentSession.provider === "google" && currentSession.email) {
+                clearPersistedSession(currentSession);
+                updateQuickResumeCard(loadPersistedSession());
+                showStatus("", false);
+                return;
+              }
+            }
+            throw loadErr;
+          }
+
           currentSession.workspace = results[0].workspace;
           currentSession.initialLibrary = results[0].library;
           currentSession.alternateWorkspaces = results[0].alternateWorkspaces || [];
@@ -673,6 +948,7 @@
           showStatus("", false);
           gateContainer.style.display = "none";
           entitleGateCard.style.display = "none";
+          if (quickResumeCard) quickResumeCard.style.display = "none";
 
           var resolvedProviderLabel = currentSession.provider === "dropbox"
             ? "📦 Dropbox"
@@ -686,18 +962,42 @@
             accessToken: currentSession.accessToken,
             email: currentSession.email,
             displayName: currentSession.displayName,
-            entitlementLabel: authData.entitlementLabel || "網頁閱讀終身通行證",
+            entitlementLabel: currentSession.entitlementLabel || "網頁閱讀終身通行證",
             initialLibrary: currentSession.initialLibrary,
             workspace: currentSession.workspace,
             alternateWorkspaces: currentSession.alternateWorkspaces,
+            onRefreshAccessToken: async function () {
+              if (currentSession.provider === "dropbox" && currentSession.refreshToken) {
+                var nextTok = await refreshDropboxAccessToken(currentSession.refreshToken);
+                if (nextTok && nextTok.accessToken) {
+                  currentSession.accessToken = nextTok.accessToken;
+                  currentSession.accessExpiresAt = nextTok.accessExpiresAt;
+                  savePersistedSession(currentSession);
+                  return nextTok.accessToken;
+                }
+              }
+              return "";
+            },
             onSignOut: function () {
               if (currentSession.provider === "google" && currentSession.accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
                 try { window.google.accounts.oauth2.revoke(currentSession.accessToken, function () {}); } catch (_) {}
+              } else if (currentSession.provider === "dropbox" && currentSession.accessToken) {
+                try {
+                  fetch("https://api.dropboxapi.com/2/auth/token/revoke", {
+                    method: "POST",
+                    headers: { Authorization: "Bearer " + currentSession.accessToken }
+                  }).catch(function () {});
+                } catch (_) {}
               }
-              resetToGate("已安全登出並清除本次工作階段憑證。", false);
+              resetToGate("已安全登出並清除本機登入憑證。", false);
             },
             onAuthExpired: function (msg) {
-              resetToGate(msg || "雲端權杖已過期，請重新登入繼續閱讀。", true);
+              var isGoogle = currentSession.provider === "google";
+              resetToGate(
+                isGoogle ? "" : (msg || "雲端權杖已過期，請重新登入繼續閱讀。"),
+                !isGoogle,
+                { keepGoogleHint: isGoogle }
+              );
             },
             onTrackEvent: function (ev) {
               if (window.dxsTrackEvent) window.dxsTrackEvent(ev);
@@ -705,6 +1005,63 @@
           });
         } catch (err) {
           showStatus("❌ 驗證或載入失敗：" + (err && err.message ? err.message : String(err)), true);
+        }
+      }
+
+      async function tryAutoRestoreSession() {
+        var saved = loadPersistedSession();
+        if (!saved || !saved.provider) return;
+
+        if (saved.provider === "dropbox") {
+          currentSession.provider = "dropbox";
+          currentSession.googleEdition = "standard";
+          currentSession.accessToken = saved.accessToken || "";
+          currentSession.accessExpiresAt = Number(saved.accessExpiresAt || 0);
+          currentSession.refreshToken = saved.refreshToken || "";
+          currentSession.email = saved.email || "";
+          currentSession.displayName = saved.displayName || "";
+          currentSession.entitlementLabel = saved.entitlementLabel || "網頁閱讀終身通行證";
+          currentSession.workerToken = saved.workerToken || "";
+          currentSession.workerExpiresAt = Number(saved.workerExpiresAt || 0);
+
+          if (currentSession.accessToken && currentSession.accessExpiresAt > Date.now() + 30000) {
+            await verifyPassAndBootReader("", true);
+            return;
+          }
+          if (currentSession.refreshToken) {
+            showStatus("⚡ 正在自動續期 Dropbox 登入狀態…", false);
+            var refreshed = await refreshDropboxAccessToken(currentSession.refreshToken);
+            if (refreshed && refreshed.accessToken) {
+              currentSession.accessToken = refreshed.accessToken;
+              currentSession.accessExpiresAt = refreshed.accessExpiresAt;
+              savePersistedSession(currentSession);
+              await verifyPassAndBootReader("", true);
+              return;
+            }
+            clearPersistedSession(null);
+            showStatus("上次的 Dropbox 登入授權已失效，請重新點擊 Dropbox 登入。", false);
+          }
+          return;
+        }
+
+        if (saved.provider === "google") {
+          var savedEd = saved.googleEdition === "friends" ? "friends" : "standard";
+          setGoogleEdition(savedEd, false);
+          if (saved.accessToken && Number(saved.accessExpiresAt || 0) > Date.now() + 30000) {
+            currentSession.provider = "google";
+            currentSession.googleEdition = savedEd;
+            currentSession.accessToken = saved.accessToken;
+            currentSession.accessExpiresAt = Number(saved.accessExpiresAt || 0);
+            currentSession.refreshToken = "";
+            currentSession.email = saved.email || "";
+            currentSession.displayName = saved.displayName || "";
+            currentSession.entitlementLabel = saved.entitlementLabel || "網頁閱讀終身通行證";
+            currentSession.workerToken = saved.workerToken || "";
+            currentSession.workerExpiresAt = Number(saved.workerExpiresAt || 0);
+            await verifyPassAndBootReader("", true);
+          } else if (saved.email) {
+            updateQuickResumeCard(saved);
+          }
         }
       }
 
@@ -729,9 +1086,14 @@
       });
 
       document.addEventListener("DOMContentLoaded", function () {
+        initRememberCheckbox();
         captureInviteCodeFromUrl();
         initGisIfReady();
-        completeDropboxPkceIfReturning();
+        completeDropboxPkceIfReturning().then(function (handledDropboxCallback) {
+          if (!handledDropboxCallback) {
+            tryAutoRestoreSession();
+          }
+        });
       });
     })();
   </script>
