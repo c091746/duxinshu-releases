@@ -63,14 +63,22 @@
     <div id="pendingInviteBanner" class="wr-invite-banner"></div>
 
     <div class="wr-provider-grid">
-      <div class="wr-provider-card">
+      <div class="wr-provider-card" id="googleProviderCard">
         <div>
-          <h3>☁️ 連結 Google Drive 登入閱讀</h3>
-          <p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <h3 style="margin:0;">☁️ 連結 Google Drive 登入閱讀</h3>
+            <span id="googleFriendsPill" style="display:none;background:#E5F4EC;color:#175436;border:1px solid #A8D5BC;font-size:0.75rem;font-weight:800;padding:2px 9px;border-radius:999px;">🤝 親友版書櫃通道</span>
+          </div>
+          <p id="googleCardDesc">
             與《讀欣樹》App 共用相同官方 GCP 專案與 <code>drive.file</code> 最小權限，僅讀寫專屬 <code>讀欣樹</code> 資料夾，絕不觸碰其他私人雲端檔案。
           </p>
         </div>
-        <button id="googleLoginBtn" type="button" class="btn btn-primary" disabled>⏳ 載入 Google 安全元件中…</button>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="googleLoginBtn" type="button" class="btn btn-primary" disabled>⏳ 載入 Google 安全元件中…</button>
+          <button id="toggleGoogleEditionBtn" type="button" style="background:none;border:none;padding:2px 4px;font-size:0.8rem;color:#2A6447;font-weight:700;cursor:pointer;text-decoration:underline;text-align:center;">
+            🤝 使用親友版 App？點此切換「親友版 Google Drive 通道」
+          </button>
+        </div>
       </div>
 
       <div class="wr-provider-card">
@@ -156,8 +164,26 @@
     (function () {
       "use strict";
 
-      var GOOGLE_OAUTH_CLIENT_ID = "680357148101-8vc3ohc6c525duca45psue1mgq0pe30i.apps.googleusercontent.com";
-      var GOOGLE_DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+      var GOOGLE_PROFILES = {
+        standard: {
+          edition: "standard",
+          clientId: "680357148101-8vc3ohc6c525duca45psue1mgq0pe30i.apps.googleusercontent.com",
+          scope: "https://www.googleapis.com/auth/drive.file",
+          btnLabel: "🔐 使用 Google Drive 帳號登入",
+          providerLabel: "☁️ Google Drive",
+          descHtml: "與《讀欣樹》Play 商店版／電子紙獨立版共用相同官方 GCP 專案與 <code>drive.file</code> 最小權限，僅讀寫專屬 <code>讀欣樹</code> 資料夾，絕不觸碰其他私人雲端檔案。",
+          toggleText: "🤝 使用親友版 App？點此切換「親友版 Google Drive 通道」"
+        },
+        friends: {
+          edition: "friends",
+          clientId: "12312420128-dtq2hmv9oetb3ojf2i6ih2c8rjmkpr2p.apps.googleusercontent.com",
+          scope: "https://www.googleapis.com/auth/drive",
+          btnLabel: "🤝 使用 Google Drive 登入（親友版書櫃）",
+          providerLabel: "☁️ Google Drive（親友版書櫃）",
+          descHtml: "🤝 <strong>已切換為親友版專屬通道</strong>：與手機「讀欣樹親友版」共用同一專案，可直接讀寫親友版 Google Drive <code>讀欣樹</code> 書櫃、原書檔與閱讀進度，100% 雙向即時同步！",
+          toggleText: "↩️ 切回一般正式版／電子紙版 Google Drive 通道"
+        }
+      };
       var DROPBOX_APP_KEY = "bpw3hvqtszx1f1j";
       var DEFAULT_WORKER_BASE = "https://duxinshu-license.duxinshu.workers.dev";
       var FOLDER_MIME = "application/vnd.google-apps.folder";
@@ -172,6 +198,10 @@
       var WORKER_BASE = resolveWorkerBase();
 
       var googleLoginBtn = document.getElementById("googleLoginBtn");
+      var googleCardDesc = document.getElementById("googleCardDesc");
+      var googleFriendsPill = document.getElementById("googleFriendsPill");
+      var toggleGoogleEditionBtn = document.getElementById("toggleGoogleEditionBtn");
+      var googleProviderCard = document.getElementById("googleProviderCard");
       var dropboxLoginBtn = document.getElementById("dropboxLoginBtn");
       var statusBox = document.getElementById("statusBox");
       var pendingInviteBanner = document.getElementById("pendingInviteBanner");
@@ -186,16 +216,36 @@
       var readerMount = document.getElementById("readerMount");
 
       var gisLoaded = false;
-      var tokenClient = null;
+      var tokenClients = { standard: null, friends: null };
+      var googleEdition = "standard";
+      var activeAuthGoogleEdition = "standard";
       var currentSession = {
         provider: "",
+        googleEdition: "standard",
         accessToken: "",
         email: "",
         displayName: "",
         workspace: null,
+        alternateWorkspaces: [],
         initialLibrary: null,
         workerToken: ""
       };
+
+      function setGoogleEdition(ed, persist) {
+        googleEdition = ed === "friends" ? "friends" : "standard";
+        if (persist) {
+          try { localStorage.setItem("dxs_wr_google_edition", googleEdition); } catch (_) {}
+        }
+        var prof = GOOGLE_PROFILES[googleEdition];
+        googleCardDesc.innerHTML = prof.descHtml;
+        toggleGoogleEditionBtn.textContent = prof.toggleText;
+        googleFriendsPill.style.display = googleEdition === "friends" ? "inline-block" : "none";
+        googleProviderCard.style.borderColor = googleEdition === "friends" ? "#6BB38E" : "#D5E4DA";
+        if (gisLoaded) {
+          googleLoginBtn.disabled = false;
+          googleLoginBtn.textContent = prof.btnLabel;
+        }
+      }
 
       function getPendingInviteCode() {
         try { return String(sessionStorage.getItem("dxs_wr_pending_code") || "").trim(); } catch (_) { return ""; }
@@ -209,6 +259,20 @@
 
       function captureInviteCodeFromUrl() {
         var params = new URLSearchParams(window.location.search);
+        var edParam = String(params.get("edition") || "").trim().toLowerCase();
+        var savedEd = "";
+        try { savedEd = String(localStorage.getItem("dxs_wr_google_edition") || "").trim().toLowerCase(); } catch (_) {}
+        var urlDirty = false;
+        if (edParam === "friends" || edParam === "standard") {
+          setGoogleEdition(edParam, true);
+          params.delete("edition");
+          urlDirty = true;
+        } else if (savedEd === "friends" || savedEd === "standard") {
+          setGoogleEdition(savedEd, false);
+        } else {
+          setGoogleEdition("standard", false);
+        }
+
         // Note: Dropbox PKCE also uses ?code=..., distinguished by presence of &state= or not starting with DXSW
         var raw = String(params.get("code") || "").trim();
         var hasState = params.has("state");
@@ -216,7 +280,12 @@
           var normalized = raw.toUpperCase();
           setPendingInviteCode(normalized);
           inviteCodeInput.value = normalized;
-          window.history.replaceState({}, document.title, window.location.pathname);
+          params.delete("code");
+          urlDirty = true;
+        }
+        if (urlDirty) {
+          var rest = params.toString();
+          window.history.replaceState({}, document.title, window.location.pathname + (rest ? "?" + rest : ""));
         }
         var pending = getPendingInviteCode();
         if (pending) {
@@ -239,7 +308,7 @@
       }
 
       function resetToGate(noticeMsg, isError) {
-        currentSession = { provider: "", accessToken: "", email: "", displayName: "", workspace: null, initialLibrary: null, workerToken: "" };
+        currentSession = { provider: "", googleEdition: googleEdition, accessToken: "", email: "", displayName: "", workspace: null, alternateWorkspaces: [], initialLibrary: null, workerToken: "" };
         try { sessionStorage.removeItem("dxs_wr_token"); } catch (_) {}
         readerMount.innerHTML = "";
         var openReaderShell = document.getElementById("dwr-reader-shell");
@@ -250,33 +319,59 @@
       }
 
       // ==================== GOOGLE DRIVE GIS AUTH ====================
-      function initGisIfReady() {
-        if (gisLoaded) return;
+      function getOrCreateTokenClient(ed) {
+        var key = ed === "friends" ? "friends" : "standard";
+        if (tokenClients[key]) return tokenClients[key];
         if (window.google && window.google.accounts && window.google.accounts.oauth2) {
-          tokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: GOOGLE_OAUTH_CLIENT_ID,
-            scope: GOOGLE_DRIVE_SCOPE,
+          var prof = GOOGLE_PROFILES[key];
+          tokenClients[key] = window.google.accounts.oauth2.initTokenClient({
+            client_id: prof.clientId,
+            scope: prof.scope,
             include_granted_scopes: false,
             callback: handleGoogleTokenResp
           });
+          return tokenClients[key];
+        }
+        return null;
+      }
+
+      function initGisIfReady() {
+        if (gisLoaded) return;
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
           gisLoaded = true;
           googleLoginBtn.disabled = false;
-          googleLoginBtn.textContent = "🔐 使用 Google Drive 帳號登入";
+          googleLoginBtn.textContent = GOOGLE_PROFILES[googleEdition].btnLabel;
         }
       }
       window.__onGisLoaded = initGisIfReady;
 
+      toggleGoogleEditionBtn.addEventListener("click", function () {
+        var nextEd = googleEdition === "friends" ? "standard" : "friends";
+        setGoogleEdition(nextEd, true);
+        showStatus(
+          nextEd === "friends"
+            ? "🤝 已切換為「親友版 Google Drive 專屬通道」，現在點擊上方按鈕即可直接連結親友版雲端書櫃！"
+            : "已切回一般「Play 正式版／電子紙版 Google Drive 通道」。",
+          false
+        );
+      });
+
       googleLoginBtn.addEventListener("click", function () {
-        if (!tokenClient) {
-          initGisIfReady();
-          if (!tokenClient) {
-            showStatus("Google 安全登入元件尚未載入完成，請檢查網路或關閉廣告阻擋外掛後重整。", true);
-            return;
-          }
+        initGisIfReady();
+        var client = getOrCreateTokenClient(googleEdition);
+        if (!client) {
+          showStatus("Google 安全登入元件尚未載入完成，請檢查網路或關閉廣告阻擋外掛後重整。", true);
+          return;
         }
+        activeAuthGoogleEdition = googleEdition;
         entitleGateCard.style.display = "none";
-        showStatus("正在開啟 Google 安全登入視窗…", false);
-        tokenClient.requestAccessToken({ prompt: "" });
+        showStatus(
+          googleEdition === "friends"
+            ? "正在開啟 Google 安全登入視窗（親友版書櫃通道）…"
+            : "正在開啟 Google 安全登入視窗…",
+          false
+        );
+        client.requestAccessToken({ prompt: "" });
       });
 
       function escapeDriveQ(s) {
@@ -289,18 +384,15 @@
         return r.json();
       }
 
-      async function readGoogleLibraryAndWorkspace(token) {
-        var ws = { rootId: "", booksId: "", syncId: "", libraryFileId: "", notesFileId: "" };
-        var qRoot = "mimeType='" + FOLDER_MIME + "' and name='讀欣樹' and trashed=false";
-        var rootRes = await driveJsonFetch(
-          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qRoot) + "&pageSize=5&fields=files(id,name)&spaces=drive",
-          token
-        );
-        if (!rootRes || !rootRes.files || rootRes.files.length === 0) {
-          return { workspace: ws, library: null };
-        }
-        ws.rootId = rootRes.files[0].id;
-
+      async function inspectSingleGoogleRoot(rootFolder, token) {
+        var ws = {
+          rootId: rootFolder.id,
+          createdTime: rootFolder.createdTime || "",
+          booksId: "",
+          syncId: "",
+          libraryFileId: "",
+          notesFileId: ""
+        };
         var qSub = "'" + escapeDriveQ(ws.rootId) + "' in parents and mimeType='" + FOLDER_MIME + "' and trashed=false";
         var subRes = await driveJsonFetch(
           "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qSub) + "&pageSize=20&fields=files(id,name)&spaces=drive",
@@ -310,7 +402,7 @@
           if (f.name === "Books") ws.booksId = f.id;
           if (f.name === "Sync") ws.syncId = f.id;
         });
-        if (!ws.syncId) return { workspace: ws, library: null };
+        if (!ws.syncId) return { workspace: ws, library: null, bookCount: 0, hasProReceipt: false, exportedAt: 0 };
 
         var qFiles = "'" + escapeDriveQ(ws.syncId) + "' in parents and trashed=false";
         var filesRes = await driveJsonFetch(
@@ -321,17 +413,62 @@
           if (f.name === "library_and_progress.json") ws.libraryFileId = f.id;
           if (f.name === "notes_vault.json") ws.notesFileId = f.id;
         });
-        if (!ws.libraryFileId) return { workspace: ws, library: null };
+        if (!ws.libraryFileId) return { workspace: ws, library: null, bookCount: 0, hasProReceipt: false, exportedAt: 0 };
 
         var mediaResp = await fetch(
           "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(ws.libraryFileId) + "?alt=media",
           { headers: { Authorization: "Bearer " + token } }
         );
-        if (!mediaResp.ok) return { workspace: ws, library: null };
+        if (!mediaResp.ok) return { workspace: ws, library: null, bookCount: 0, hasProReceipt: false, exportedAt: 0 };
         var txt = await mediaResp.text();
         var lib = null;
         try { lib = txt ? JSON.parse(txt) : null; } catch (_) {}
-        return { workspace: ws, library: lib };
+        var activeCount = (lib && Array.isArray(lib.books))
+          ? lib.books.filter(function (b) { return !b.isFileDeletedArchive; }).length
+          : 0;
+        var hasPro = Boolean(lib && lib.proEntitlement && lib.proEntitlement.purchaseJson);
+        var expAt = Number((lib && lib.exportedAt) || 0);
+        return { workspace: ws, library: lib, bookCount: activeCount, hasProReceipt: hasPro, exportedAt: expAt };
+      }
+
+      async function readGoogleLibraryAndWorkspace(token, edition) {
+        var emptyWs = { rootId: "", booksId: "", syncId: "", libraryFileId: "", notesFileId: "" };
+        var qRoot = "mimeType='" + FOLDER_MIME + "' and name='讀欣樹' and trashed=false";
+        var rootRes = await driveJsonFetch(
+          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qRoot) + "&pageSize=10&fields=files(id,name,createdTime,modifiedTime)&spaces=drive",
+          token
+        );
+        if (!rootRes || !rootRes.files || rootRes.files.length === 0) {
+          return { workspace: emptyWs, library: null, alternateWorkspaces: [] };
+        }
+        var candidates = await Promise.all(
+          rootRes.files.map(function (rf) { return inspectSingleGoogleRoot(rf, token); })
+        );
+        // Sort candidates: non-empty library always wins; in friends mode prefer folder without Play proEntitlement
+        candidates.sort(function (a, b) {
+          var aHasBooks = a.bookCount > 0 ? 1 : 0;
+          var bHasBooks = b.bookCount > 0 ? 1 : 0;
+          if (aHasBooks !== bHasBooks) return bHasBooks - aHasBooks;
+          if (edition === "friends" && aHasBooks && bHasBooks && a.hasProReceipt !== b.hasProReceipt) {
+            return a.hasProReceipt ? 1 : -1;
+          }
+          if (a.bookCount !== b.bookCount) return b.bookCount - a.bookCount;
+          return b.exportedAt - a.exportedAt;
+        });
+        var chosen = candidates[0];
+        var nonEmptyAlts = candidates.filter(function (c) { return c.bookCount > 0 || c === chosen; }).map(function (c, idx) {
+          var tag = c.hasProReceipt ? "正式版書櫃" : (edition === "friends" ? "親友版書櫃" : ("書櫃 #" + (idx + 1)));
+          return {
+            label: tag + "（" + c.bookCount + " 本）",
+            workspace: c.workspace,
+            library: c.library
+          };
+        });
+        return {
+          workspace: chosen.workspace,
+          library: chosen.library,
+          alternateWorkspaces: nonEmptyAlts.length > 1 ? nonEmptyAlts : []
+        };
       }
 
       async function handleGoogleTokenResp(resp) {
@@ -339,12 +476,14 @@
           showStatus("Google 登入未完成（" + (resp ? resp.error : "cancelled") + "），請重試。", true);
           return;
         }
+        var prof = GOOGLE_PROFILES[activeAuthGoogleEdition] || GOOGLE_PROFILES.standard;
         if (window.google && window.google.accounts && window.google.accounts.oauth2 &&
-            !window.google.accounts.oauth2.hasGrantedAllScopes(resp, GOOGLE_DRIVE_SCOPE)) {
-          showStatus("請務必勾選 Google 雲端硬碟專屬檔案存取權限，才能讀取您的《讀欣樹》書櫃與進度。", true);
+            !window.google.accounts.oauth2.hasGrantedAllScopes(resp, prof.scope)) {
+          showStatus("請務必勾選 Google 雲端硬碟檔案存取權限，才能讀取您的《讀欣樹》書櫃與進度。", true);
           return;
         }
         currentSession.provider = "google";
+        currentSession.googleEdition = activeAuthGoogleEdition;
         currentSession.accessToken = resp.access_token;
         await verifyPassAndBootReader(getPendingInviteCode());
       }
@@ -508,8 +647,8 @@
 
           // Load cloud library & gated reader module in parallel
           var cloudPromise = currentSession.provider === "google"
-            ? readGoogleLibraryAndWorkspace(currentSession.accessToken)
-            : readDropboxLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib }; });
+            ? readGoogleLibraryAndWorkspace(currentSession.accessToken, currentSession.googleEdition)
+            : readDropboxLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [] }; });
 
           var bundlePromise = fetch(WORKER_BASE + "/api/v1/web-reader/bundle", {
             method: "GET",
@@ -522,6 +661,7 @@
           var results = await Promise.all([cloudPromise, bundlePromise]);
           currentSession.workspace = results[0].workspace;
           currentSession.initialLibrary = results[0].library;
+          currentSession.alternateWorkspaces = results[0].alternateWorkspaces || [];
           var coreCode = results[1];
 
           var execFn = new Function(coreCode);
@@ -534,15 +674,22 @@
           gateContainer.style.display = "none";
           entitleGateCard.style.display = "none";
 
+          var resolvedProviderLabel = currentSession.provider === "dropbox"
+            ? "📦 Dropbox"
+            : (GOOGLE_PROFILES[currentSession.googleEdition] || GOOGLE_PROFILES.standard).providerLabel;
+
           window.__DXS_WEB_READER_BOOT__({
             mountEl: readerMount,
             provider: currentSession.provider,
+            googleEdition: currentSession.googleEdition,
+            providerLabel: resolvedProviderLabel,
             accessToken: currentSession.accessToken,
             email: currentSession.email,
             displayName: currentSession.displayName,
             entitlementLabel: authData.entitlementLabel || "網頁閱讀終身通行證",
             initialLibrary: currentSession.initialLibrary,
             workspace: currentSession.workspace,
+            alternateWorkspaces: currentSession.alternateWorkspaces,
             onSignOut: function () {
               if (currentSession.provider === "google" && currentSession.accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
                 try { window.google.accounts.oauth2.revoke(currentSession.accessToken, function () {}); } catch (_) {}
