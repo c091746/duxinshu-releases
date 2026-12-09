@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>網頁版雲端閱讀器（終身通行證）｜ 讀欣樹電子書閱讀器官方網站</title>
-  <meta name="description" content="《讀欣樹》網頁版雲端閱讀器（終身通行證 NT$ 50 買斷／封測受邀體驗）：登入 Google Drive、Dropbox 或 OneDrive 立即接續閱讀 EPUB、TXT、PDF、CBZ，進度、書籤、劃線筆記、詞彙替換與 PDF 手寫批註與 Android 及電子紙閱讀器雙向即時同步。" />
+  <title>網頁版雲端閱讀器（完整買斷版免費享有）｜ 讀欣樹電子書閱讀器官方網站</title>
+  <meta name="description" content="《讀欣樹》網頁版雲端閱讀器（完整買斷版免費附贈・不另收費）：登入 Google Drive、Dropbox 或 OneDrive 立即接續閱讀 EPUB、TXT、PDF、CBZ，進度、書籤、劃線筆記、詞彙替換與 PDF 手寫批註與 Android 及電子紙閱讀器雙向即時同步。" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="網頁版雲端閱讀器（終身通行證）｜ 讀欣樹" />
+  <meta property="og:title" content="網頁版雲端閱讀器（完整買斷版免費享有）｜ 讀欣樹" />
   <meta property="og:description" content="零書檔經手伺服器！在電腦、Mac 或 iPad 瀏覽器登入雲端硬碟，立即接續 Android 與電子紙閱讀進度、書籤與劃線筆記。" />
   <meta property="og:image" content="https://c091746.github.io/duxinshu-releases/assets/ch4_cloud.jpg" />
   <link rel="stylesheet" href="./site.css?v=20261208b" />
@@ -51,17 +51,17 @@
         <a class="nav-pill" href="./cloud-companion.html">☁️ 書閣・雲端・養成</a>
         <a class="nav-pill" href="./drive-uploader.html">💻 電腦雲端傳書</a>
         <a class="nav-pill active" href="./web-reader.html">🌐 網頁閱讀器</a>
-        <a class="nav-pill cta" href="./index.html#buy-license">🔑 購買／查碼 (NT$ 60)</a>
+        <a class="nav-pill cta hide-on-play" href="./index.html#buy-license">🔑 購買／查碼 (NT$ 90)</a>
       </nav>
     </div>
   </header>
 
-  <!-- 入口與網頁閱讀終身通行證驗證閘門（通過後自動隱藏並切換至核心閱讀器） -->
+  <!-- 入口與買斷資格驗證閘門（通過後自動隱藏並切換至核心閱讀器） -->
   <main class="container wr-gate-wrap" id="gateContainer">
-    <span class="badge">網頁閱讀終身通行證（NT$ 50 買斷／封測受邀體驗） · 零書檔經手伺服器 · 雙向即時同步</span>
+    <span class="badge">完整買斷版免費享有（不另行收費） · 零書檔經手伺服器 · 雙向即時同步</span>
     <h1>🌐 《讀欣樹》網頁版雲端閱讀器</h1>
     <p class="subtitle">
-      出門用手機或電子紙閱讀器，回到電腦、Mac 或 iPad 打開瀏覽器即可無縫接續閱讀！登入您在《讀欣樹》App 綁定的 <strong>Google Drive</strong>、<strong>Dropbox</strong> 或 <strong>OneDrive</strong>，完成「網頁閱讀終身通行證」驗證後立即開啟雲端書櫃，閱讀進度、閱讀年輪時數、書籤、反白劃線、詞彙替換與 PDF 批註全程雙向同步。
+      出門用手機或電子紙閱讀器，回到電腦、Mac 或 iPad 打開瀏覽器即可無縫接續閱讀！凡購買《讀欣樹・完整買斷版》（NT$ 90，含既有早鳥買斷與受邀封測讀者）<strong>皆免費享有跨平台網頁版雲端閱讀器，無須另行付費</strong>；登入您在 App 綁定的 <strong>Google Drive</strong>、<strong>Dropbox</strong> 或 <strong>OneDrive</strong> 即可自動核對買斷資格並開啟雲端書櫃，進度、年輪時數、書籤、劃線、詞彙替換與 PDF 批註全程雙向同步。
     </p>
 
     <div id="pendingInviteBanner" class="wr-invite-banner"></div>
@@ -136,10 +136,10 @@
 
     <div id="statusBox" class="wr-status-box"></div>
 
-    <!-- 未開通通行證時的兌換邀請碼／購買說明面板 -->
+    <!-- 未偵測到完整買斷版授權時的開通與綁定說明面板 -->
     <section id="entitleGateCard" class="wr-entitle-card" aria-live="polite">
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
-        <h2 style="margin:0; font-size:1.18rem; color:#7A4B08;">🎟️ 需要《讀欣樹》網頁閱讀終身通行證</h2>
+        <h2 style="margin:0; font-size:1.18rem; color:#194730;">🌳 網頁版雲端閱讀器為《讀欣樹・完整買斷版》免費附贈權益</h2>
         <button id="gateSignOutBtn" type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.84rem;">切換／登出雲端帳號</button>
       </div>
       <p id="entitleGateMsg" style="margin:0 0 8px 0; font-size:0.92rem; color:#3B4C41;"></p>
@@ -147,30 +147,42 @@
       <div class="wr-entitle-grid">
         <div class="wr-subpanel">
           <div>
-            <h4>🎟️ 我有封測感謝／親友受邀通行碼</h4>
-            <p style="font-size:0.85rem; color:#4A5E51; margin:0 0 8px 0;">
-              輸入您收到的一次性通行碼（<code>DXSW-XXXX-XXXX</code>），驗證成功後將<strong>永久綁定</strong>至目前雲端帳號（<code id="gateEmailMirror"></code>），日後直接登入免再輸入：
+            <h4>📱 已在 Google Play 購買完整買斷版？</h4>
+            <p style="font-size:0.85rem; color:#4A5E51; margin:0 0 10px 0;">
+              <strong>完全免輸序號、免額外付費！</strong>請在已買斷的手機或平板《讀欣樹》App 進入「<strong>設定 → 雲端書林跨裝置同步</strong>」，登入與本頁相同的雲端帳號（<code id="gateEmailMirror"></code>）並點一次「<strong>立即雙向同步</strong>」，完成後點下方按鈕即可自動開通：
             </p>
           </div>
-          <form id="inviteRedeemForm">
-            <label for="inviteCodeInput" style="font-size:0.82rem; font-weight:700; color:#194730;">網頁閱讀通行碼</label>
-            <input id="inviteCodeInput" class="wr-input" type="text" placeholder="DXSW-XXXX-XXXX" maxlength="16" autocomplete="off" required />
-            <button id="inviteRedeemBtn" type="submit" class="btn btn-primary" style="width:100%;">🔓 立即兌換並永久綁定本帳號</button>
+          <button id="recheckCloudProBtn" type="button" class="btn btn-primary" style="width:100%;">🔄 我已在手機同步完成，重新檢查並自動開通</button>
+        </div>
+
+        <div class="wr-subpanel">
+          <div>
+            <h4>🖥️ 已購買電子紙獨立版離線啟用碼？</h4>
+            <p style="font-size:0.85rem; color:#4A5E51; margin:0 0 8px 0;">
+              輸入您閱讀器的 <strong>8 碼裝置識別碼</strong> 與<strong>購買時填寫的 Email</strong>（或貼上 <code>DXS1-</code> 離線啟用碼），即可免費永久綁定目前雲端帳號開通網頁閱讀器（每台單機授權限綁定 1 個雲端帳號）：
+            </p>
+          </div>
+          <form id="einkBindForm">
+            <label for="einkDeviceInput" style="font-size:0.82rem; font-weight:700; color:#194730;">閱讀器 8 碼裝置識別碼</label>
+            <input id="einkDeviceInput" class="wr-input" type="text" placeholder="例如 K7M9-P4X2" maxlength="12" autocomplete="off" required />
+            <label for="einkCredInput" style="font-size:0.82rem; font-weight:700; color:#194730;">購買 Email 或 DXS1- 離線啟用碼</label>
+            <input id="einkCredInput" class="wr-input" type="text" placeholder="name@example.com 或 DXS1-..." style="text-transform:none;" autocomplete="off" required />
+            <button id="einkBindBtn" type="submit" class="btn btn-primary" style="width:100%;">🔓 驗證電子紙買斷資格並綁定本帳號</button>
           </form>
         </div>
 
         <div class="wr-subpanel">
           <div>
-            <h4>💳 網頁閱讀終身通行證（選購）</h4>
-            <div class="wr-price-tag">NT$ 50 <span>／ 單次買斷・免月費・永久綁定單一雲端帳號</span></div>
-            <p style="font-size:0.85rem; color:#4A5E51; margin:0 0 12px 0;">
-              專為有「電腦大螢幕／Mac／iPad 瀏覽器接續閱讀」需求的讀者設計，與手機 App（NT$ 60）各自獨立買斷；若僅在手機或電子紙閱讀，完全不需額外購買本通行證。
+            <h4>🎟️ 我有封測感謝／親友受邀通行碼</h4>
+            <p style="font-size:0.85rem; color:#4A5E51; margin:0 0 8px 0;">
+              輸入您收到的一次性受邀通行碼（<code>DXSW-XXXX-XXXX</code>），驗證成功後將永久綁定至目前雲端帳號，日後登入免再輸入：
             </p>
           </div>
-          <div class="wr-coming-pill">
-            🌱 <strong>目前為封測受邀體驗期</strong><br />
-            線上購買通道將於《讀欣樹》Google Play 正式版上架時同步開放；受邀封測夥伴與親友可直接使用左側通行碼兌換啟用！
-          </div>
+          <form id="inviteRedeemForm">
+            <label for="inviteCodeInput" style="font-size:0.82rem; font-weight:700; color:#194730;">受邀通行碼</label>
+            <input id="inviteCodeInput" class="wr-input" type="text" placeholder="DXSW-XXXX-XXXX" maxlength="16" autocomplete="off" required />
+            <button id="inviteRedeemBtn" type="submit" class="btn btn-outline" style="width:100%;">🎟️ 兌換受邀通行碼並永久綁定</button>
+          </form>
         </div>
       </div>
     </section>
@@ -261,6 +273,11 @@
       var entitleGateMsg = document.getElementById("entitleGateMsg");
       var gateEmailMirror = document.getElementById("gateEmailMirror");
       var gateSignOutBtn = document.getElementById("gateSignOutBtn");
+      var recheckCloudProBtn = document.getElementById("recheckCloudProBtn");
+      var einkBindForm = document.getElementById("einkBindForm");
+      var einkDeviceInput = document.getElementById("einkDeviceInput");
+      var einkCredInput = document.getElementById("einkCredInput");
+      var einkBindBtn = document.getElementById("einkBindBtn");
       var inviteRedeemForm = document.getElementById("inviteRedeemForm");
       var inviteCodeInput = document.getElementById("inviteCodeInput");
       var inviteRedeemBtn = document.getElementById("inviteRedeemBtn");
@@ -1277,24 +1294,129 @@
       }
 
       // ==================== WORKER PASS VERIFICATION & GATED BUNDLE LOAD ====================
-      async function verifyPassAndBootReader(inviteCode, reuseExistingWorkerToken) {
+      function loadCloudWorkspaceAndLibrary() {
+        if (currentSession.provider === "google") {
+          return readGoogleLibraryAndWorkspace(currentSession.accessToken, currentSession.googleEdition, currentSession.email);
+        }
+        if (currentSession.provider === "onedrive") {
+          return readOneDriveLibrary(currentSession.accessToken).then(function (lib) {
+            return { workspace: null, library: lib, alternateWorkspaces: [], activeWsIdx: 0 };
+          });
+        }
+        return readDropboxLibrary(currentSession.accessToken).then(function (lib) {
+          return { workspace: null, library: lib, alternateWorkspaces: [], activeWsIdx: 0 };
+        });
+      }
+
+      function extractCloudEntitlements(cloudRes) {
+        var foundPro = null;
+        var foundEink = null;
+        if (!cloudRes) return { proEntitlement: null, einkEntitlement: null };
+        var libs = [];
+        if (cloudRes.library) libs.push(cloudRes.library);
+        if (Array.isArray(cloudRes.alternateWorkspaces)) {
+          cloudRes.alternateWorkspaces.forEach(function (w) {
+            if (w && w.library && libs.indexOf(w.library) === -1) libs.push(w.library);
+          });
+        }
+        for (var i = 0; i < libs.length; i++) {
+          var lib = libs[i];
+          if (!foundPro && lib.proEntitlement && lib.proEntitlement.purchaseJson && lib.proEntitlement.googleSignature) {
+            foundPro = lib.proEntitlement;
+          }
+          if (!foundEink && lib.einkEntitlement && lib.einkEntitlement.deviceCode && lib.einkEntitlement.licenseKey) {
+            foundEink = lib.einkEntitlement;
+          }
+        }
+        return { proEntitlement: foundPro, einkEntitlement: foundEink };
+      }
+
+      function fetchGatedBundle(workerTok) {
+        return fetch(WORKER_BASE + "/api/v1/web-reader/bundle", {
+          method: "GET",
+          headers: { Authorization: "Bearer " + workerTok }
+        }).then(function (r) {
+          if (!r.ok) {
+            var bErr = new Error("核心閱讀器載入授權驗證失敗（HTTP " + r.status + "），請重新登入。");
+            bErr.status = r.status;
+            bErr.isBundleAuth = (r.status === 401 || r.status === 403);
+            throw bErr;
+          }
+          return r.text();
+        });
+      }
+
+      async function tryRefreshCloudTokenOn401(canReuseWorker) {
+        if (currentSession.provider === "dropbox" && currentSession.refreshToken) {
+          var refreshed = await refreshDropboxAccessToken(currentSession.refreshToken);
+          if (refreshed && refreshed.accessToken) {
+            currentSession.accessToken = refreshed.accessToken;
+            currentSession.accessExpiresAt = refreshed.accessExpiresAt;
+            savePersistedSession(currentSession);
+            await verifyPassAndBootReader("", canReuseWorker);
+            return true;
+          }
+        }
+        if (currentSession.provider === "onedrive" && currentSession.refreshToken) {
+          var odRefreshed = await refreshOneDriveAccessToken(currentSession.refreshToken, currentSession.onedriveClientId);
+          if (odRefreshed && odRefreshed.accessToken) {
+            currentSession.accessToken = odRefreshed.accessToken;
+            currentSession.refreshToken = odRefreshed.refreshToken || currentSession.refreshToken;
+            currentSession.accessExpiresAt = odRefreshed.accessExpiresAt;
+            savePersistedSession(currentSession);
+            await verifyPassAndBootReader("", canReuseWorker);
+            return true;
+          }
+        }
+        if (currentSession.provider === "google" && currentSession.email) {
+          clearPersistedSession(currentSession);
+          updateQuickResumeCard(loadPersistedSession());
+          showStatus("", false);
+          return true;
+        }
+        return false;
+      }
+
+      async function verifyPassAndBootReader(claimOpt, reuseExistingWorkerToken) {
         entitleGateCard.style.display = "none";
+        var inviteCode = "";
+        var einkClaim = null;
+        var forceRecheckCloud = false;
+        if (typeof claimOpt === "string") {
+          inviteCode = claimOpt.trim();
+        } else if (claimOpt && typeof claimOpt === "object") {
+          inviteCode = String(claimOpt.inviteCode || "").trim();
+          einkClaim = claimOpt.einkClaim || null;
+          forceRecheckCloud = Boolean(claimOpt.forceRecheckCloud);
+        }
+
         var canReuseWorker = Boolean(
           !inviteCode &&
+          !einkClaim &&
+          !forceRecheckCloud &&
           reuseExistingWorkerToken &&
           currentSession.workerToken &&
           currentSession.workerExpiresAt > Date.now() + 60000
         );
         var authData = null;
+        var preloadedCloudResult = null;
 
         try {
+          // Always start loading cloud library immediately so existing users load in parallel
+          // and first-time Google Play / E-Ink Pro buyers can auto-claim without double-fetching!
+          var cloudPromise = loadCloudWorkspaceAndLibrary();
+          // Prevent unhandled rejection before awaiting cloudPromise
+          cloudPromise.catch(function () {});
+
           if (canReuseWorker) {
             showStatus("⚡ 已自動恢復登入狀態，正在開啟雲端書櫃…", false);
           } else {
             showStatus(
-              inviteCode
-                ? "⏳ 正在核銷通行碼並永久綁定至您的雲端帳號…"
-                : "⏳ 正在向授權伺服器驗證您的網頁閱讀終身通行證…",
+              einkClaim
+                ? "⏳ 正在驗證電子紙買斷資格並綁定至您的雲端帳號…"
+                : (inviteCode
+                    ? "⏳ 正在核銷通行碼並永久綁定至您的雲端帳號…"
+                    : "⏳ 正在核對《讀欣樹・完整買斷版》網頁閱讀權限…"),
               false
             );
             var reqBody = {
@@ -1302,6 +1424,7 @@
               accessToken: currentSession.accessToken
             };
             if (inviteCode) reqBody.inviteCode = inviteCode;
+            if (einkClaim) reqBody.einkClaim = einkClaim;
 
             var authResp = await fetch(WORKER_BASE + "/api/v1/web-reader/auth", {
               method: "POST",
@@ -1310,26 +1433,57 @@
             });
             authData = await authResp.json();
 
+            if (authResp.status === 401) {
+              var verifiedMail401 = authData.verifiedEmail || "";
+              if (verifiedMail401) currentSession.email = verifiedMail401;
+              var recovered = await tryRefreshCloudTokenOn401(reuseExistingWorkerToken);
+              if (recovered) return;
+              showStatus(authData.error || "雲端登入憑證無效，請重新登入。", true);
+              return;
+            }
+
+            // If not yet in KV and user didn't submit manual code, inspect synced cloud library for Play/E-Ink Pro receipt!
+            if ((!authResp.ok || !authData.entitled || !authData.sessionToken) && !inviteCode && !einkClaim) {
+              try {
+                preloadedCloudResult = await cloudPromise;
+              } catch (cloudPreErr) {
+                if (cloudPreErr && cloudPreErr.status === 401) {
+                  var rec2 = await tryRefreshCloudTokenOn401(false);
+                  if (rec2) return;
+                }
+                preloadedCloudResult = null;
+              }
+              var cloudEnts = extractCloudEntitlements(preloadedCloudResult);
+              if (cloudEnts.proEntitlement || cloudEnts.einkEntitlement) {
+                showStatus("⏳ 已從雲端同步紀錄偵測到完整買斷版憑證，正在自動開通網頁閱讀器…", false);
+                var autoBody = {
+                  provider: currentSession.provider,
+                  accessToken: currentSession.accessToken
+                };
+                if (cloudEnts.proEntitlement) autoBody.proEntitlement = cloudEnts.proEntitlement;
+                if (cloudEnts.einkEntitlement) autoBody.einkEntitlement = cloudEnts.einkEntitlement;
+                authResp = await fetch(WORKER_BASE + "/api/v1/web-reader/auth", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(autoBody)
+                });
+                authData = await authResp.json();
+              }
+            }
+
             if (!authResp.ok || !authData.entitled || !authData.sessionToken) {
               var verifiedMail = authData.verifiedEmail || "";
               currentSession.email = verifiedMail;
-              if (authResp.status === 401) {
-                if (reuseExistingWorkerToken && currentSession.provider === "google" && currentSession.email) {
-                  clearPersistedSession(currentSession);
-                  updateQuickResumeCard(loadPersistedSession());
-                  showStatus("", false);
-                  return;
-                }
-                showStatus(authData.error || "雲端登入憑證無效，請重新登入。", true);
-                return;
-              }
               // Clear invalid auto-filled pending code so user can correct it
               if (inviteCode) setPendingInviteCode("");
               showStatus("", false);
               entitleGateMsg.textContent =
-                (authData.error || "此雲端帳號尚未開通《讀欣樹》網頁閱讀終身通行證。") +
+                (authData.error || "此雲端帳號尚未偵測到《讀欣樹・完整買斷版》授權紀錄。") +
                 (verifiedMail ? ("（目前登入帳號：" + verifiedMail + "）") : "");
               gateEmailMirror.textContent = verifiedMail || "您登入的雲端帳號";
+              if (einkCredInput && !einkCredInput.value.trim() && verifiedMail) {
+                einkCredInput.placeholder = verifiedMail + " 或 DXS1-...";
+              }
               entitleGateCard.style.display = "block";
               return;
             }
@@ -1339,42 +1493,27 @@
             pendingInviteBanner.style.display = "none";
             currentSession.email = authData.verifiedEmail || currentSession.email || "";
             currentSession.displayName = authData.displayName || currentSession.displayName || "";
-            currentSession.entitlementLabel = authData.entitlementLabel || "網頁閱讀終身通行證";
+            currentSession.entitlementLabel = authData.entitlementLabel || "完整買斷版網頁權限";
             currentSession.workerToken = authData.sessionToken;
             currentSession.workerExpiresAt = Number(authData.expiresAt || (Date.now() + 11 * 3600 * 1000));
             try { sessionStorage.setItem("dxs_wr_token", authData.sessionToken); } catch (_) {}
             savePersistedSession(currentSession);
 
             showStatus(
-              (authData.newlyActivated ? "🎉 通行碼兌換成功並已永久綁定！" : "✅ 通行證驗證通過") +
+              (authData.newlyActivated ? "🎉 已驗證完整買斷版資格並永久開通！" : "✅ 買斷權限驗證通過") +
               "（" + currentSession.entitlementLabel + "），正在讀取雲端書櫃與載入閱讀器…",
               false
             );
           }
 
-          // Load cloud library & gated reader module in parallel
-          var cloudPromise = currentSession.provider === "google"
-            ? readGoogleLibraryAndWorkspace(currentSession.accessToken, currentSession.googleEdition, currentSession.email)
-            : (currentSession.provider === "onedrive"
-                ? readOneDriveLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [], activeWsIdx: 0 }; })
-                : readDropboxLibrary(currentSession.accessToken).then(function (lib) { return { workspace: null, library: lib, alternateWorkspaces: [], activeWsIdx: 0 }; }));
-
-          var bundlePromise = fetch(WORKER_BASE + "/api/v1/web-reader/bundle", {
-            method: "GET",
-            headers: { Authorization: "Bearer " + currentSession.workerToken }
-          }).then(function (r) {
-            if (!r.ok) {
-              var bErr = new Error("核心閱讀器載入授權驗證失敗（HTTP " + r.status + "），請重新登入。");
-              bErr.status = r.status;
-              bErr.isBundleAuth = (r.status === 401 || r.status === 403);
-              throw bErr;
-            }
-            return r.text();
-          });
+          var bundlePromise = fetchGatedBundle(currentSession.workerToken);
 
           var results;
           try {
-            results = await Promise.all([cloudPromise, bundlePromise]);
+            results = await Promise.all([
+              preloadedCloudResult ? Promise.resolve(preloadedCloudResult) : cloudPromise,
+              bundlePromise
+            ]);
           } catch (loadErr) {
             if (canReuseWorker && loadErr && loadErr.isBundleAuth) {
               currentSession.workerToken = "";
@@ -1382,31 +1521,8 @@
               return verifyPassAndBootReader("", false);
             }
             if (loadErr && loadErr.status === 401) {
-              if (currentSession.provider === "dropbox" && currentSession.refreshToken) {
-                var refreshed = await refreshDropboxAccessToken(currentSession.refreshToken);
-                if (refreshed && refreshed.accessToken) {
-                  currentSession.accessToken = refreshed.accessToken;
-                  currentSession.accessExpiresAt = refreshed.accessExpiresAt;
-                  savePersistedSession(currentSession);
-                  return verifyPassAndBootReader("", canReuseWorker);
-                }
-              }
-              if (currentSession.provider === "onedrive" && currentSession.refreshToken) {
-                var odRefreshed = await refreshOneDriveAccessToken(currentSession.refreshToken, currentSession.onedriveClientId);
-                if (odRefreshed && odRefreshed.accessToken) {
-                  currentSession.accessToken = odRefreshed.accessToken;
-                  currentSession.refreshToken = odRefreshed.refreshToken || currentSession.refreshToken;
-                  currentSession.accessExpiresAt = odRefreshed.accessExpiresAt;
-                  savePersistedSession(currentSession);
-                  return verifyPassAndBootReader("", canReuseWorker);
-                }
-              }
-              if (currentSession.provider === "google" && currentSession.email) {
-                clearPersistedSession(currentSession);
-                updateQuickResumeCard(loadPersistedSession());
-                showStatus("", false);
-                return;
-              }
+              var recoveredLoad = await tryRefreshCloudTokenOn401(canReuseWorker);
+              if (recoveredLoad) return;
             }
             throw loadErr;
           }
@@ -1596,6 +1712,40 @@
         resetToGate("已登出雲端帳號，請選擇其他帳號重新登入。", false);
       });
 
+      if (recheckCloudProBtn) {
+        recheckCloudProBtn.addEventListener("click", function () {
+          if (!currentSession.accessToken) {
+            resetToGate("請先登入您的 Google Drive、Dropbox 或 OneDrive 雲端帳號。", true);
+            return;
+          }
+          recheckCloudProBtn.disabled = true;
+          recheckCloudProBtn.textContent = "⏳ 正在重新讀取雲端同步買斷憑證…";
+          verifyPassAndBootReader({ forceRecheckCloud: true }, false).finally(function () {
+            recheckCloudProBtn.disabled = false;
+            recheckCloudProBtn.textContent = "🔄 我已在手機同步完成，重新檢查並自動開通";
+          });
+        });
+      }
+
+      if (einkBindForm) {
+        einkBindForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!currentSession.accessToken) {
+            resetToGate("請先登入您的 Google Drive、Dropbox 或 OneDrive 雲端帳號。", true);
+            return;
+          }
+          var devVal = einkDeviceInput.value.trim();
+          var credVal = einkCredInput.value.trim();
+          if (!devVal || !credVal) return;
+          einkBindBtn.disabled = true;
+          einkBindBtn.textContent = "⏳ 驗證電子紙買斷資格中…";
+          verifyPassAndBootReader({ einkClaim: { deviceCode: devVal, credential: credVal } }, false).finally(function () {
+            einkBindBtn.disabled = false;
+            einkBindBtn.textContent = "🔓 驗證電子紙買斷資格並綁定本帳號";
+          });
+        });
+      }
+
       inviteRedeemForm.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!currentSession.accessToken) {
@@ -1606,9 +1756,9 @@
         if (!codeVal) return;
         inviteRedeemBtn.disabled = true;
         inviteRedeemBtn.textContent = "⏳ 驗證並綁定中…";
-        verifyPassAndBootReader(codeVal).finally(function () {
+        verifyPassAndBootReader(codeVal, false).finally(function () {
           inviteRedeemBtn.disabled = false;
-          inviteRedeemBtn.textContent = "🔓 立即兌換並永久綁定本帳號";
+          inviteRedeemBtn.textContent = "🎟️ 兌換受邀通行碼並永久綁定";
         });
       });
 
