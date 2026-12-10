@@ -25,9 +25,25 @@ body {
   color: var(--text-main);
   background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
   margin: 0;
-  padding: 0 0 56px 0;
+  padding: 0 0 64px 0;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
+}
+
+.only-mobile {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding-bottom: 76px;
+  }
+  .hide-mobile {
+    display: none;
+  }
+  .only-mobile {
+    display: inline;
+  }
 }
 
 a {
@@ -164,37 +180,67 @@ code {
   border: 1px solid var(--border);
 }
 
-@media (max-width: 640px) {
-  .container {
-    margin: 10px 8px 0 8px;
-    padding: 20px 14px;
-    border-radius: 17px;
+/* 語意詞組不拆行輔助與現代標題平衡斷行 */
+.nw {
+  white-space: nowrap;
+}
+
+@media (max-width: 310px) {
+  .nw {
+    white-space: normal;
   }
-  h1 {
-    font-size: 1.44rem !important;
-  }
-  h2 {
-    font-size: 1.15rem !important;
-    margin-top: 28px !important;
-  }
-  .hero-icon {
-    width: 66px !important;
-    height: 66px !important;
-    border-radius: 16px !important;
-  }
-  .subtitle {
-    font-size: 0.93rem !important;
-  }
+}
+
+h1,
+h2,
+h3,
+h4,
+.demo-title {
+  text-wrap: balance;
+}
+
+p,
+li,
+.subtitle,
+.faq-item summary {
+  text-wrap: pretty;
 }
 
 .hero-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-areas:
+    "icon badge"
+    "icon heading"
+    "icon sub";
+  column-gap: 20px;
   align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+}
+
+.hero-badge {
+  grid-area: badge;
+  justify-self: start;
+}
+
+.hero-heading-group {
+  grid-area: heading;
+  min-width: 0;
+}
+
+.hero-en {
+  font-weight: 700;
+  font-size: 0.86em;
+  color: #255A3E;
+  white-space: nowrap;
+}
+
+.hero-subtitle {
+  grid-area: sub;
+  margin-bottom: 0 !important;
 }
 
 .hero-icon {
+  grid-area: icon;
   width: 84px;
   height: 84px;
   border-radius: 20px;
@@ -203,15 +249,74 @@ code {
   flex-shrink: 0;
 }
 
+@media (max-width: 640px) {
+  .container {
+    margin: 10px 8px 0 8px;
+    padding: 18px 13px 22px 13px;
+    border-radius: 17px;
+  }
+  .hero-row {
+    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-areas:
+      "badge badge"
+      "icon heading"
+      "sub sub";
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .hero-icon {
+    width: 58px !important;
+    height: 58px !important;
+    border-radius: 14px !important;
+  }
+  .hero-heading-group h1 {
+    margin-bottom: 0;
+    font-size: 1.34rem !important;
+    line-height: 1.28;
+  }
+  .hero-en {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #36654C;
+    margin-top: 2px;
+  }
+  h1 {
+    font-size: 1.36rem !important;
+    line-height: 1.34;
+  }
+  h2 {
+    font-size: 1.12rem !important;
+    line-height: 1.4;
+    margin-top: 26px !important;
+  }
+  .subtitle {
+    font-size: 0.92rem !important;
+    line-height: 1.68;
+  }
+}
+
 .badge {
   display: inline-block;
   background: var(--primary-soft);
   color: var(--primary);
   padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.83rem;
+  border-radius: 12px;
+  font-size: 0.82rem;
   font-weight: 700;
+  line-height: 1.45;
   margin-bottom: 8px;
+}
+
+@media (max-width: 640px) {
+  .badge {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    margin-bottom: 4px;
+  }
+  .hero-badge {
+    margin-bottom: 2px;
+  }
 }
 
 h1 {
@@ -284,6 +389,43 @@ h2 {
   background: #BF651A;
 }
 
+/* 雙欄對齊按鈕組與語意雙行按鈕 */
+.dl-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.dl-btn-grid .btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 10px;
+  line-height: 1.38;
+}
+
+.btn-twoline {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.36;
+}
+
+.btn-twoline > span {
+  display: block;
+  white-space: nowrap;
+}
+
+.btn-subnote {
+  font-size: 0.79rem;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
 /* 首頁三大分類專頁入口卡 */
 .portal-grid {
   display: grid;
@@ -333,20 +475,22 @@ h2 {
 }
 
 .portal-tags {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 11px;
 }
 
 .portal-tags span {
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   background: #FFFFFF;
   border: 1px solid #D3E2D8;
   color: #24573D;
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 3px 6px;
+  border-radius: 8px;
   font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .portal-footer {
@@ -355,6 +499,8 @@ h2 {
 
 .portal-footer .btn {
   width: 100%;
+  padding: 11px 12px;
+  font-size: 0.9rem;
 }
 
 /* 動態功能示範圖牆 */
@@ -546,13 +692,17 @@ h2 {
 }
 
 .path-chip {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
   background: #FFFFFF;
   border: 1px solid #BCD5C7;
   color: #164A30;
-  padding: 1.5px 6.5px;
-  margin: 0 1.5px;
+  padding: 1px 6px;
+  margin: 1px 1.5px;
   border-radius: 6px;
   font-size: 0.81rem;
+  line-height: 1.5;
   font-weight: 700;
   font-family: inherit;
   box-decoration-break: clone;
@@ -760,10 +910,11 @@ h2 {
   display: inline-block;
   background: var(--primary);
   color: #FFFFFF;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 999px;
+  line-height: 1.45;
+  padding: 4px 10px;
+  border-radius: 10px;
   margin-bottom: 8px;
   align-self: flex-start;
 }
@@ -778,14 +929,23 @@ h2 {
 .plan-price {
   font-size: 1.75rem;
   font-weight: 800;
+  line-height: 1.3;
   color: #194730;
-  margin: 6px 0 4px 0;
+  margin: 6px 0 6px 0;
 }
 
 .plan-price span {
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.5;
   color: var(--text-sub);
+}
+
+@media (max-width: 520px) {
+  .plan-price .plan-price-sub {
+    display: block;
+    margin-top: 3px;
+  }
 }
 
 .plan-list {
@@ -1522,14 +1682,41 @@ h2 {
   color: #1E5439;
   background: #FFFFFF;
   border: 1px solid #C8DDD0;
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: 999px;
+  white-space: nowrap;
   transition: background 0.14s, border-color 0.14s;
 }
 
 .quick-jump-chip:hover {
   background: var(--primary-soft);
   border-color: var(--primary);
+}
+
+@media (max-width: 560px) {
+  .quick-jump-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 10px;
+  }
+  .quick-jump-label {
+    grid-column: 1 / -1;
+    margin-bottom: 1px;
+  }
+  .quick-jump-chip {
+    border-radius: 9px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 345px) {
+  .quick-jump-bar {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* 首頁雙軌裝置下載分流卡 */
@@ -1560,8 +1747,9 @@ h2 {
   display: inline-block;
   font-size: 0.76rem;
   font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
+  line-height: 1.45;
+  padding: 3px 10px;
+  border-radius: 10px;
   background: #E5F2EB;
   color: #185135;
   margin-bottom: 6px;
@@ -1570,6 +1758,7 @@ h2 {
 .dl-track-card h3 {
   margin: 0 0 6px 0;
   font-size: 1.06rem;
+  line-height: 1.38;
   color: #194730;
 }
 
@@ -1665,6 +1854,22 @@ h2 {
     -webkit-overflow-scrolling: touch;
     padding-bottom: 4px;
     scrollbar-width: thin;
+  }
+  .rp-toggles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .rp-toggles .rp-toggle-btn {
+    justify-content: center;
+    padding: 6px 6px;
+    font-size: 0.77rem;
+  }
+}
+
+@media (max-width: 349px) {
+  .rp-toggles {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1793,7 +1998,154 @@ h2 {
   padding-top: 10px;
 }
 
-/* 手機窄螢幕安全保護覆寫 */
+/* 手機窄螢幕規格比較表卡片化與安全保護覆寫 */
+@media (max-width: 620px) {
+  .spec-table-wrap {
+    overflow-x: visible;
+  }
+  .spec-table,
+  .spec-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .spec-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .spec-table tbody tr {
+    display: block;
+    background: #FFFFFF;
+    border: 1.5px solid #CFE0D5;
+    border-radius: 13px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(20, 45, 30, 0.04);
+  }
+  .spec-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+  .spec-table tbody td {
+    display: block;
+    width: 100% !important;
+    border: none;
+    padding: 10px 13px;
+    font-size: 0.86rem;
+    line-height: 1.68;
+  }
+  .spec-table tbody td:first-child {
+    background: #EAF3ED;
+    color: #17462E;
+    font-size: 0.91rem;
+    padding: 8px 13px;
+    border-bottom: 1px solid #D5E4DA;
+    text-wrap: balance;
+  }
+  .spec-table tbody td:nth-child(2) {
+    border-bottom: 1px dashed #DFEAE3;
+  }
+  .spec-table tbody td:nth-child(2)::before {
+    content: "🌱 免費體驗版（NT$ 0）";
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #486353;
+    margin-bottom: 3px;
+  }
+  .spec-table tbody td.pro-col {
+    background: #F4FBF6;
+  }
+  .spec-table tbody td.pro-col::before {
+    content: "🌳 終身完整買斷版（單次 NT$ 90）";
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #185A3A;
+    margin-bottom: 3px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* 防止 iOS Safari 點擊輸入框時自動放大視窗導致版面偏移 */
+  .form-field input,
+  .wb-select,
+  .wb-input,
+  .dxs-ai-input-bar input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dl-track-card {
+    padding: 16px 14px 15px 14px;
+  }
+  .dl-track-card h3 {
+    font-size: 1.02rem;
+  }
+  .dl-track-tag {
+    font-size: 0.74rem;
+    padding: 3px 9px;
+  }
+  .dl-btn-grid {
+    gap: 8px;
+  }
+  .dl-btn-grid .btn {
+    font-size: 0.85rem;
+    padding: 10px 6px;
+  }
+  .portal-body {
+    padding: 15px 14px;
+  }
+  .portal-body h3 {
+    font-size: 1.03rem;
+  }
+  .portal-footer {
+    padding: 0 14px 15px 14px;
+  }
+  .portal-footer .btn {
+    font-size: 0.86rem;
+    padding: 10px 10px;
+  }
+  .visual-shot-body .btn {
+    width: 100%;
+    font-size: 0.86rem;
+    padding: 10px 12px;
+  }
+  .plan-card {
+    padding: 17px 15px;
+  }
+  .plan-card .btn {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 0.9rem;
+  }
+  .order-box {
+    padding: 16px 14px;
+  }
+  .order-box button[type="submit"] {
+    width: 100%;
+  }
+  .wb-auth-card,
+  .wb-mode-card {
+    padding: 16px 14px;
+  }
+  .wb-auth-actions {
+    width: 100%;
+  }
+  .wb-auth-actions .btn {
+    width: 100%;
+  }
+  .footer {
+    line-height: 1.85;
+  }
+}
+
 @media (max-width: 520px) {
   .pricing-grid,
   .wb-modes-grid,
@@ -1803,12 +2155,14 @@ h2 {
   }
   .btn-row .btn {
     width: 100%;
+    padding: 11px 12px;
+    font-size: 0.9rem;
   }
-  .spec-table {
-    font-size: 0.82rem;
-  }
-  .spec-table th,
-  .spec-table td {
-    padding: 8px 9px;
+}
+
+@media (max-width: 349px) {
+  .dl-btn-grid.single-line-btns,
+  .portal-tags {
+    grid-template-columns: 1fr;
   }
 }

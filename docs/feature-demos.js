@@ -449,6 +449,13 @@
     return escapeHtml(routeStr).replace(/【([^】]+)】/g, '<code class="path-chip">$1</code>');
   }
 
+  function formatTitleHtml(titleStr) {
+    var safe = escapeHtml(titleStr);
+    safe = safe.replace(/(「[^」]{1,12}」|（[^）]{1,20}）|\[\[[^\]]{1,12}\]\]|上下文詞彙級)/g, '<span class="nw">$1</span>');
+    safe = safe.replace(/\s*([＋＆])\s*([^<＋＆：]{2,11})$/, ' <span class="nw">$1 $2</span>');
+    return safe;
+  }
+
   function formatBulletHtml(bulletStr) {
     return escapeHtml(bulletStr)
       .replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -1472,7 +1479,7 @@
 
       var titleEl = document.createElement("h3");
       titleEl.className = "demo-title";
-      titleEl.textContent = topic.title;
+      titleEl.innerHTML = formatTitleHtml(topic.title);
       card.appendChild(titleEl);
 
       var sumEl = document.createElement("p");
@@ -1497,7 +1504,7 @@
             '<path d="M7.6 10h6.4M10.7 6.6L14.2 10l-3.5 3.4" fill="none" stroke="#FFFFFF" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"/>' +
           "</svg>";
         var pathHtml =
-          '<div class="demo-path-header"><span class="demo-path-header-icon">' + headerSvg + "</span><span>App 內開關／調整路徑（Play 商店版實機用字）</span></div>" +
+          '<div class="demo-path-header"><span class="demo-path-header-icon">' + headerSvg + '</span><span><span class="nw">App 內開關／調整路徑</span> <span class="nw">（Play 商店版實機用字）</span></span></div>' +
           '<ul class="demo-path-list">';
         topic.paths.forEach(function (p) {
           pathHtml +=

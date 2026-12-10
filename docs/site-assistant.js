@@ -5,6 +5,41 @@
   var API_BASE = "https://duxinshu-license.duxinshu.workers.dev";
   var SUPPORT_EMAIL = "kashiwaforyt@gmail.com";
 
+  // 手機橫向捲動頂部導覽列：載入子專頁或切換窄螢幕時，自動將目前作用中分頁置中顯示
+  function centerActiveMobileNavPill() {
+    try {
+      var nav = document.querySelector(".nav-links");
+      var active = nav && nav.querySelector(".nav-pill.active");
+      if (!nav || !active || nav.scrollWidth <= nav.clientWidth + 4) return;
+      var navRect = nav.getBoundingClientRect();
+      var actRect = active.getBoundingClientRect();
+      var delta = (actRect.left - navRect.left) - (navRect.width - actRect.width) / 2;
+      nav.scrollLeft = Math.max(0, nav.scrollLeft + delta);
+    } catch (_) {}
+  }
+
+  function scheduleCenterActiveNav() {
+    centerActiveMobileNavPill();
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(centerActiveMobileNavPill);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scheduleCenterActiveNav);
+  } else {
+    scheduleCenterActiveNav();
+  }
+  window.addEventListener("load", scheduleCenterActiveNav);
+  try {
+    var mqNav = window.matchMedia && window.matchMedia("(max-width: 740px)");
+    if (mqNav && mqNav.addEventListener) {
+      mqNav.addEventListener("change", function (e) {
+        if (e.matches) scheduleCenterActiveNav();
+      });
+    }
+  } catch (_) {}
+
   // Google Play 商店版 App 內外連模式（?source=play）：完全停用客服懸浮鈕與開發者伺服器匿名統計，確保零外部導流與零伺服器連線
   try {
     var _params = new URLSearchParams(window.location.search || "");

@@ -9,7 +9,7 @@
   <meta property="og:title" content="電腦端 Google Drive 批次傳書 ＆ 雲端挑書授權工作台 ｜ 讀欣樹" />
   <meta property="og:description" content="100% 符合 Google drive.file 最高隱私規範，在電腦瀏覽器一次拖曳數百本電子書直傳雲端或全選補齊授權，手機與電子紙閱讀器點立即雙向同步即自動入庫。" />
   <meta property="og:image" content="https://c091746.github.io/duxinshu-releases/assets/ch4_cloud.jpg" />
-  <link rel="stylesheet" href="./site.css?v=1.26.15" />
+  <link rel="stylesheet" href="./site.css?v=1.26.17" />
   <script>
     (function () {
       try {
@@ -54,8 +54,8 @@
   </header>
 
   <main class="container">
-    <span class="badge">官方零伺服器直連工具 · 100% 符合 Google drive.file 最高隱私規範 · 免更新 App 即刻生效</span>
-    <h1>💻 電腦端 Google Drive 批次傳書 ＆ 雲端挑書授權工作台</h1>
+    <span class="badge"><span class="nw">官方零伺服器直連工具</span> · <span class="nw">100% 符合 Google drive.file 最高隱私規範</span> · <span class="nw">免更新 App 即刻生效</span></span>
+    <h1><span class="nw">💻 電腦端 Google Drive 批次傳書</span> <span class="nw">＆ 雲端挑書授權工作台</span></h1>
     <p class="subtitle">
       因遵循 Google 官方 <code>drive.file</code> 最小權限資安政策，直接從外部網頁把書丟進 Google Drive 時，App 預設無權讀取。透過本官方工作台，您可直接在電腦瀏覽器<strong>一次拖曳數百本書／整個分類資料夾直傳雲端</strong>，或將<strong>已放在 Google Drive 的現有書檔一鍵批次勾選授權</strong>，手機與電子紙閱讀器點「<strong>立即雙向同步</strong>」（或書閣右上角「<strong>🔄 同步圖示</strong>」）即自動入庫！
     </p>
@@ -89,7 +89,7 @@
           請先點擊右側按鈕登入您在《讀欣樹》App 底部「<strong>設定 → 雲端書林跨裝置同步</strong>」綁定的同一個 Google 帳號（授權時請務必勾選雲端硬碟檔案權限）。
         </div>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <div class="wb-auth-actions" style="display:flex; flex-wrap:wrap; gap:8px;">
         <button id="connectBtn" type="button" class="btn btn-primary" disabled>⏳ 載入 Google 安全元件中…</button>
         <button id="switchAccountBtn" type="button" class="btn btn-outline" style="display:none;">切換帳號</button>
         <button id="signOutBtn" type="button" class="btn btn-outline" style="display:none;">登出</button>
@@ -136,7 +136,7 @@
             ➕ 或新增自訂書櫃分類（App 同步時自動建立同名分類分頁）
           </label>
           <div style="display:flex; gap:8px;">
-            <input id="newCategoryInput" type="text" class="wb-input" placeholder="例如：日本文學、工具書、漫畫收藏" maxlength="40" disabled />
+            <input id="newCategoryInput" type="text" class="wb-input" style="min-width:0;" placeholder="例如：日本文學、工具書、漫畫收藏" maxlength="40" disabled />
             <button id="addCategoryBtn" type="button" class="btn btn-outline" style="white-space:nowrap; padding:9px 14px;" disabled>新增並選用</button>
           </div>
         </div>
@@ -148,26 +148,26 @@
       <!-- 模式 A：電腦硬碟批次拖曳直傳 -->
       <div class="wb-mode-card disabled" id="modeACard">
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <div class="demo-meta-row">
             <span class="demo-cat-badge">模式 A · 書檔在您的電腦裡</span>
             <span class="demo-trial-badge">支援百本佇列 ＆ 資料夾分類</span>
           </div>
-          <h3 style="margin:4px 0 6px 0; color:#194730; font-size:1.13rem;">💻 從電腦批次拖曳書檔／整個資料夾直傳</h3>
+          <h3 style="margin:4px 0 6px 0; color:#194730; font-size:1.1rem;"><span class="nw">💻 從電腦批次拖曳書檔</span><span class="nw">／整個資料夾直傳</span></h3>
           <p style="margin:0 0 10px 0; font-size:0.88rem; color:#4A5E51;">
-            直接從電腦資料夾將多本電子書（或整個分類資料夾）拖入下方虛線框，即以《讀欣樹》官方授權身分直傳至您的 Google Drive <code>讀欣樹/Books</code>。
+            直接從電腦資料夾將多本電子書（或整個分類資料夾）拖入下方虛線框，即以《讀欣樹》官方授權身分直傳至您的 Google Drive <code class="nw">讀欣樹/Books</code>。
           </p>
 
           <div id="dropzone" class="wb-dropzone" role="button" tabindex="0" aria-label="拖曳電子書檔案或資料夾至此處上傳">
             <div class="wb-dropzone-icon">📥</div>
             <div style="font-weight:700; color:#194730; font-size:0.98rem;">將電子書或整個資料夾拖曳至此處</div>
             <div style="font-size:0.82rem; color:#5F7266; margin-top:4px;">
-              支援 <code>.epub</code> · <code>.txt</code> · <code>.pdf</code> · <code>.mobi</code> · <code>.azw3</code> · <code>.cbz</code>（大型 PDF／漫畫自動啟用分段續傳）
+              支援 <code>.epub</code> · <code>.txt</code> · <code>.pdf</code> · <code>.mobi</code> · <code>.azw3</code> · <code>.cbz</code> <span class="nw">（大檔自動分段續傳）</span>
             </div>
           </div>
 
-          <div class="btn-row" style="margin-top:10px; margin-bottom:10px;">
-            <button id="selectFilesBtn" type="button" class="btn btn-primary" style="flex:1;" disabled>📄 選擇多個書檔</button>
-            <button id="selectFolderBtn" type="button" class="btn btn-outline" style="flex:1;" disabled>📁 選擇整個資料夾</button>
+          <div class="dl-btn-grid single-line-btns" style="margin-top:10px; margin-bottom:10px;">
+            <button id="selectFilesBtn" type="button" class="btn btn-primary" disabled>📄 選擇多個書檔</button>
+            <button id="selectFolderBtn" type="button" class="btn btn-outline" disabled>📁 選擇整個資料夾</button>
           </div>
           <input id="fileInput" type="file" multiple accept=".epub,.txt,.pdf,.mobi,.azw3,.cbz" style="display:none;" />
           <input id="folderInput" type="file" webkitdirectory directory multiple style="display:none;" />
@@ -188,11 +188,11 @@
       <!-- 模式 B：Google Drive 現有書檔 Google Picker 批次框選授權 -->
       <div class="wb-mode-card disabled" id="modeBCard">
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <span class="demo-cat-badge">模式 B · 書檔已經在您的 Google Drive 裡</span>
+          <div class="demo-meta-row">
+            <span class="demo-cat-badge">模式 B · 書檔已在 Google Drive 裡</span>
             <span class="demo-trial-badge">免重新上傳 · 1 秒補齊授權</span>
           </div>
-          <h3 style="margin:4px 0 6px 0; color:#194730; font-size:1.13rem;">☁️ 從 Google Drive 批次勾選現有書檔授權歸檔</h3>
+          <h3 style="margin:4px 0 6px 0; color:#194730; font-size:1.1rem;"><span class="nw">☁️ 從 Google Drive 批次勾選</span><span class="nw">現有書檔授權歸檔</span></h3>
           <p style="margin:0 0 10px 0; font-size:0.88rem; color:#4A5E51;">
             若您先前已將大量書檔上傳至 Google Drive（包含<strong>曾直接從網頁丟進 <code>讀欣樹/Books</code> 卻發現閱讀器同步看不到</strong>的書檔），無須重新上傳！透過官方挑書視窗全選，即可瞬間授予《讀欣樹》讀取權限並歸入書庫。
           </p>
@@ -207,7 +207,7 @@
           </div>
 
           <button id="openPickerBtn" type="button" class="btn btn-accent" style="width:100%; margin-top:6px;" disabled>
-            📂 開啟 Google Drive 挑書視窗（支援 Ctrl+A / ⌘+A 全選）
+            📂 開啟 Google Drive 挑書視窗
           </button>
         </div>
 
@@ -248,7 +248,7 @@
     </div>
 
     <!-- 方案額度提醒與其他大量傳書替代方案 -->
-    <h2>📌 版本同步額度提醒 ＆ 其他兩種大量匯入書庫方式</h2>
+    <h2><span class="nw">📌 版本同步額度提醒</span> <span class="nw">＆ 其他兩種大量匯入書庫方式</span></h2>
     <div class="notice-banner warn">
       <strong>💡 免費體驗版 vs 完整買斷版 書庫同步額度提醒：</strong>
       <ul class="point-list">
@@ -277,7 +277,7 @@
     </div>
 
     <div class="footer">
-      © 2026 讀欣樹電子書閱讀器（DuXinShu Reader）· 開發者：黃欣 ｜ <span class="hide-on-play"><a href="./index.html">官方首頁</a> ｜ </span><a href="./privacy-policy.html" data-keep-source="1">隱私權政策</a> ｜ <a href="./terms.html" data-keep-source="1">服務條款</a>
+      <span class="nw">© 2026 讀欣樹電子書閱讀器</span> <span class="nw">（DuXinShu Reader）</span> · <span class="nw">開發者：黃欣</span> ｜ <span class="hide-on-play"><span class="nw"><a href="./index.html">官方首頁</a></span> ｜ </span><span class="nw"><a href="./privacy-policy.html" data-keep-source="1">隱私權政策</a></span> ｜ <span class="nw"><a href="./terms.html" data-keep-source="1">服務條款</a></span>
     </div>
   </main>
 
@@ -439,7 +439,7 @@
         if (!accessToken) {
           connectBtn.disabled = !readyScripts;
           connectBtn.textContent = readyScripts
-            ? "🔐 連結我的 Google Drive（官方安全授權）"
+            ? "🔐 連結我的 Google Drive"
             : "⏳ 載入 Google 安全元件中…";
           connectBtn.style.display = "inline-block";
           switchAccountBtn.style.display = "none";
@@ -466,7 +466,7 @@
         if (active && !pickerLoaded) {
           openPickerBtn.textContent = "⏳ 正在載入 Google Picker 挑書元件…";
         } else {
-          openPickerBtn.textContent = "📂 開啟 Google Drive 挑書視窗（支援 Ctrl+A / ⌘+A 全選）";
+          openPickerBtn.textContent = "📂 開啟 Google Drive 挑書視窗";
         }
 
         if (active) {
@@ -1649,7 +1649,7 @@
       });
     })();
   </script>
-  <script src="./site-assistant.js?v=1.26.15"></script>
+  <script src="./site-assistant.js?v=1.26.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer onload="window.__onGisLoaded && window.__onGisLoaded()"></script>
   <script src="https://apis.google.com/js/api.js" async defer onload="window.__onGapiLoaded && window.__onGapiLoaded()"></script>
 </body>

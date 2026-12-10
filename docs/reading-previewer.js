@@ -36,9 +36,9 @@
   ];
 
   var FONT_STYLES = [
-    { id: "serif", label: "源雲明體（書卷宋體）", stack: '"Noto Serif TC", "Songti TC", "PMingLiU", serif' },
-    { id: "kai", label: "霞鶩文楷 TC", stack: '"Kaiti TC", "STKaiti", "BiauKai", "Noto Serif TC", serif' },
-    { id: "sans", label: "清朗黑體", stack: '-apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif' }
+    { id: "serif", label: "源雲明體（書卷宋體）", shortLabel: "源雲明體", stack: '"Noto Serif TC", "Songti TC", "PMingLiU", serif' },
+    { id: "kai", label: "霞鶩文楷 TC", shortLabel: "霞鶩文楷", stack: '"Kaiti TC", "STKaiti", "BiauKai", "Noto Serif TC", serif' },
+    { id: "sans", label: "清朗黑體", shortLabel: "清朗黑體", stack: '-apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif' }
   ];
 
   function drawDiamond(ctx, cx, cy, r, color, filled, lineW) {
@@ -316,14 +316,14 @@
             '<div class="rp-swatches" id="rpPaperList"></div>' +
           '</div>' +
           '<div class="rp-group">' +
-            '<div class="rp-label">② 點選書頁裝飾邊框（12 款零體積向量邊框 ＋ 無邊框）：</div>' +
+            '<div class="rp-label">② 點選書頁裝飾邊框 <span class="nw">（12 款向量邊框＋無邊框）：</span></div>' +
             '<div class="rp-pills" id="rpBorderList"></div>' +
           '</div>' +
           '<div class="rp-group rp-toggles">' +
             '<button type="button" class="rp-toggle-btn active" id="rpBtnVert">📜 繁體右起直書</button>' +
             '<button type="button" class="rp-toggle-btn" id="rpBtnHoriz">📖 橫排兩端對齊</button>' +
             '<button type="button" class="rp-toggle-btn" id="rpBtnFont">🔤 字體：源雲明體</button>' +
-            '<button type="button" class="rp-toggle-btn eink-btn" id="rpBtnEink">🖥️ E-Ink 高對比模式：關</button>' +
+            '<button type="button" class="rp-toggle-btn eink-btn" id="rpBtnEink">🖥️ E-Ink 模式：關</button>' +
           '</div>' +
         '</div>' +
         '<div class="rp-stage-wrap">' +
@@ -373,9 +373,9 @@
 
       btnVert.className = "rp-toggle-btn" + (state.vertical ? " active" : "");
       btnHoriz.className = "rp-toggle-btn" + (!state.vertical ? " active" : "");
-      btnFont.textContent = "🔤 字體：" + FONT_STYLES[state.fontIdx].label;
+      btnFont.textContent = "🔤 字體：" + FONT_STYLES[state.fontIdx].shortLabel;
       btnEink.className = "rp-toggle-btn eink-btn" + (state.einkMode ? " active" : "");
-      btnEink.textContent = state.einkMode ? "🖥️ E-Ink 高對比模式：開 ✓" : "🖥️ E-Ink 高對比模式：關";
+      btnEink.textContent = state.einkMode ? "🖥️ E-Ink 模式：開 ✓" : "🖥️ E-Ink 模式：關";
     }
 
     function drawPreview() {
