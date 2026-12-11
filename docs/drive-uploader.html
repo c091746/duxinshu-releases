@@ -313,6 +313,10 @@
       var workspace = {
         rootId: "",
         booksId: "",
+        syncId: "",
+        libraryFileId: "",
+        syncedCategories: [],      // ordered category names from Sync/library_and_progress.json
+        deletedCategorySet: {},    // tombstoned category names from deletedCategories
         subfolders: {},            // displayCategoryName -> folderId
         subfolderIdToCat: {},      // folderId -> displayCategoryName
         existingBooks: [],         // [{ id, name, sizeBytes, category, parentId }]
@@ -880,10 +884,160 @@
         return candidates[0].rootId;
       }
 
+      async function loadLibrarySyncCategories() {
+        workspace.syncId = "";
+        workspace.libraryFileId = "";
+        workspace.syncedCategories = [];
+        workspace.deletedCategorySet = {};
+        if (!workspace.rootId) return;
+        try {
+          var qSync = "'" + escapeDriveQuery(workspace.rootId) + "' in parents and mimeType = '" + FOLDER_MIME + "' and name = 'Sync' and trashed = false";
+          var syncRes = await driveApiFetch(
+            "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qSync) +
+            "&orderBy=modifiedTime%20desc&pageSize=5&fields=files(id)&spaces=drive"
+          );
+          var syncFolders = (syncRes && Array.isArray(syncRes.files)) ? syncRes.files : [];
+          if (syncFolders.length === 0) return;
+
+          var bestSyncId = syncFolders[0].id || "";
+          var bestLibId = "";
+          var bestLibModMs = 0;
+          for (var i = 0; i < syncFolders.length; i++) {
+            var sid = syncFolders[i] && syncFolders[i].id;
+            if (!sid) continue;
+            var qLib = "'" + escapeDriveQuery(sid) + "' in parents and name = 'library_and_progress.json' and trashed = false";
+            var libRes = await driveApiFetch(
+              "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qLib) +
+              "&orderBy=modifiedTime%20desc&pageSize=1&fields=files(id,modifiedTime)&spaces=drive"
+            );
+            var lf = (libRes && Array.isArray(libRes.files) && libRes.files[0]) ? libRes.files[0] : null;
+            if (lf && lf.id) {
+              var modMs = lf.modifiedTime ? (Date.parse(lf.modifiedTime) || 0) : 0;
+              if (!bestLibId || modMs > bestLibModMs) {
+                bestSyncId = sid;
+                bestLibId = lf.id;
+                bestLibModMs = modMs;
+              }
+            }
+          }
+          workspace.syncId = bestSyncId;
+          workspace.libraryFileId = bestLibId;
+          if (!bestLibId) return;
+
+          var libPayload = await driveApiFetch(
+            "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(bestLibId) + "?alt=media"
+          );
+          if (!libPayload || typeof libPayload !== "object") return;
+          var delMap = {};
+          if (Array.isArray(libPayload.deletedCategories)) {
+            libPayload.deletedCategories.forEach(function (dc) {
+              if (!dc || !dc.name) return;
+              var nm = String(dc.name).trim();
+              if (!nm || nm === "其他") return;
+              var t = Number(dc.deletedAt || 0);
+              if (!(nm in delMap) || t > delMap[nm]) delMap[nm] = t;
+            });
+          }
+          var activeCatRecs = [];
+          if (Array.isArray(libPayload.categories)) {
+            libPayload.categories.forEach(function (c, idx) {
+              var nm = String((c && typeof c === "object" ? c.name : c) || "").trim();
+              if (!nm || RESERVED_TABS[nm]) return;
+              var createdAt = (c && typeof c === "object") ? Number(c.createdAt || 0) : 0;
+              if (nm !== "其他" && (nm in delMap) && createdAt <= delMap[nm]) return;
+              var ord = (c && typeof c === "object" && typeof c.sortOrder === "number" && isFinite(c.sortOrder))
+                ? c.sortOrder : (nm === "其他" ? 9999 : (100 + idx));
+              activeCatRecs.push({ name: nm, sortOrder: ord, createdAt: createdAt });
+            });
+          }
+          activeCatRecs.sort(function (a, b) {
+            if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+            if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
+            return a.name.localeCompare(b.name, "zh-Hant");
+          });
+          workspace.syncedCategories = activeCatRecs.map(function (r) { return r.name; });
+          workspace.deletedCategorySet = delMap;
+        } catch (_) {}
+      }
+
+      // 將工作台新建立／使用的自訂分類安全合併回 Sync/library_and_progress.json，讓網頁閱讀器與各裝置即刻可見
+      async function syncCategoriesToLibraryJson(catNames) {
+        if (!workspace.libraryFileId || !Array.isArray(catNames) || catNames.length === 0) return;
+        var cleanList = [];
+        var seen = {};
+        catNames.forEach(function (raw) {
+          var clean = sanitizeCategoryName(raw);
+          if (clean && clean !== "其他" && !RESERVED_TABS[clean] && !seen[clean]) {
+            seen[clean] = true;
+            cleanList.push(clean);
+          }
+        });
+        if (cleanList.length === 0) return;
+        try {
+          var lib = await driveApiFetch(
+            "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(workspace.libraryFileId) + "?alt=media"
+          );
+          if (!lib || typeof lib !== "object") return;
+          if (!Array.isArray(lib.categories)) lib.categories = [];
+          if (!Array.isArray(lib.deletedCategories)) lib.deletedCategories = [];
+          var now = Date.now();
+          var changed = false;
+
+          cleanList.forEach(function (cat) {
+            var prevDelLen = lib.deletedCategories.length;
+            lib.deletedCategories = lib.deletedCategories.filter(function (dc) {
+              return dc && String(dc.name || "").trim() !== cat;
+            });
+            if (lib.deletedCategories.length !== prevDelLen) changed = true;
+
+            var exists = lib.categories.some(function (c) {
+              return c && String(c.name || "").trim() === cat;
+            });
+            if (!exists) {
+              var maxNonFallback = -10;
+              var fallbackEntry = null;
+              lib.categories.forEach(function (c) {
+                if (!c || !c.name) return;
+                if (String(c.name).trim() === "其他") {
+                  fallbackEntry = c;
+                } else if (typeof c.sortOrder === "number" && isFinite(c.sortOrder) && c.sortOrder > maxNonFallback) {
+                  maxNonFallback = c.sortOrder;
+                }
+              });
+              var targetOrder = maxNonFallback >= 0 ? (maxNonFallback + 10) : 100;
+              lib.categories.push({ name: cat, sortOrder: targetOrder, createdAt: now, orderUpdatedAt: now });
+              if (fallbackEntry && Number(fallbackEntry.sortOrder || 0) <= targetOrder) {
+                fallbackEntry.sortOrder = Math.max(9999, targetOrder + 10);
+                fallbackEntry.orderUpdatedAt = now;
+              }
+              changed = true;
+            }
+          });
+
+          if (!changed) return;
+          lib.exportedAt = now;
+          await driveApiFetch(
+            "https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(workspace.libraryFileId) + "?uploadType=media",
+            {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json; charset=UTF-8" },
+              body: JSON.stringify(lib, null, 2)
+            }
+          );
+          cleanList.forEach(function (cat) {
+            delete workspace.deletedCategorySet[cat];
+            if (workspace.syncedCategories.indexOf(cat) < 0) {
+              workspace.syncedCategories.push(cat);
+            }
+          });
+        } catch (_) {}
+      }
+
       async function initializeWorkspace() {
         workspace.pendingFolderPromises = {};
         workspace.rootId = await resolveOrCreateCanonicalRootFolder();
         workspace.booksId = await findOrCreateFolder(BOOKS_FOLDER_NAME, workspace.rootId);
+        await loadLibrarySyncCategories();
         await refreshSubfoldersAndBooks();
       }
 
@@ -962,8 +1116,15 @@
         }
 
         pushCat("其他");
-        Object.keys(workspace.subfolders).sort().forEach(pushCat);
-        BUILT_IN_CATEGORIES.forEach(pushCat);
+        (workspace.syncedCategories || []).forEach(pushCat);
+        Object.keys(workspace.subfolders).sort().forEach(function (catName) {
+          if (catName !== "其他" && workspace.deletedCategorySet && (catName in workspace.deletedCategorySet)) return;
+          pushCat(catName);
+        });
+        BUILT_IN_CATEGORIES.forEach(function (catName) {
+          if (catName !== "其他" && workspace.deletedCategorySet && (catName in workspace.deletedCategorySet)) return;
+          pushCat(catName);
+        });
         if (prevSelected && !RESERVED_TABS[prevSelected]) {
           pushCat(prevSelected);
         }
@@ -1125,6 +1286,7 @@
         addCategoryBtn.textContent = "建立中…";
         try {
           await ensureCategoryFolderId(clean);
+          await syncCategoriesToLibraryJson([clean]);
           targetCategorySelect.value = clean;
           newCategoryInput.value = "";
           hasUnappliedCustomInput = false;
@@ -1594,6 +1756,11 @@
 
         var succeededCount = queueItems.filter(function (it) { return it.status === "done"; }).length;
         if (succeededCount > 0) {
+          var usedCats = [];
+          queueItems.forEach(function (it) {
+            if (it.status === "done" && it.targetCategory) usedCats.push(it.targetCategory);
+          });
+          syncCategoriesToLibraryJson(usedCats);
           completionBanner.style.display = "block";
           completionBanner.innerHTML =
             "🎉 <strong>已成功將 " + succeededCount + " 本電子書授權並歸入您的 Google Drive <code>讀欣樹/Books</code>！</strong><br />" +
