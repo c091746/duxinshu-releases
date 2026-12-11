@@ -410,13 +410,14 @@
         if (ext === "cbz") return "application/vnd.comicbook+zip";
         if (ext === "mobi") return "application/x-mobipocket-ebook";
         if (ext === "azw3") return "application/vnd.amazon.ebook";
-        return "text/plain; charset=utf-8";
+        return "text/plain";
       }
 
       function sanitizeCategoryName(raw) {
         var clean = String(raw || "")
           .replace(/[\u0000-\u001F\u007F]/g, "")
           .replace(/[\\:*?"<>|]/g, "_")
+          .replace(/／/g, "/")
           .trim();
         if (!clean || RESERVED_TABS[clean]) return "";
         return clean.slice(0, 40);
@@ -656,10 +657,10 @@
 
       async function findOrCreateFolder(folderName, parentId) {
         var escaped = escapeDriveQuery(folderName);
-        var parentClause = parentId ? " and '" + escapeDriveQuery(parentId) + "' in parents" : "";
+        var parentClause = parentId ? " and '" + escapeDriveQuery(parentId) + "' in parents" : " and 'me' in owners";
         var q = "mimeType = '" + FOLDER_MIME + "' and name = '" + escaped + "' and trashed = false" + parentClause;
         var listUrl = "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(q) +
-          "&pageSize=10&fields=files(id,name)&spaces=drive";
+          "&orderBy=modifiedTime%20desc&pageSize=10&fields=files(id,name,modifiedTime)&spaces=drive";
         var res = await driveApiFetch(listUrl);
         if (res && Array.isArray(res.files) && res.files.length > 0 && res.files[0].id) {
           return res.files[0].id;
@@ -667,11 +668,9 @@
 
         var createBody = {
           name: folderName,
-          mimeType: FOLDER_MIME
+          mimeType: FOLDER_MIME,
+          parents: [parentId || "root"]
         };
-        if (parentId) {
-          createBody.parents = [parentId];
-        }
         var created = await driveApiFetch("https://www.googleapis.com/drive/v3/files?fields=id,name", {
           method: "POST",
           headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -683,9 +682,207 @@
         return created.id;
       }
 
+      function countEffectiveActiveBooksInPayload(lib) {
+        if (!lib || !Array.isArray(lib.books) || lib.books.length === 0) return 0;
+        var tombstones = {};
+        if (Array.isArray(lib.deletedBooks)) {
+          lib.deletedBooks.forEach(function (t) {
+            if (!t || !t.syncKey) return;
+            var dAt = Number(t.deletedAt || 0);
+            if (tombstones[t.syncKey] === undefined || dAt > tombstones[t.syncKey]) {
+              tombstones[t.syncKey] = dAt;
+            }
+          });
+        }
+        var byKey = {};
+        lib.books.forEach(function (b) {
+          if (!b || !b.syncKey || b.isFileDeletedArchive) return;
+          var delAt = tombstones[b.syncKey];
+          if (delAt !== undefined && Number(b.addedAt || 0) <= delAt) return;
+          var prev = byKey[b.syncKey];
+          var bTs = Math.max(Number(b.progressUpdatedAt || 0), Number(b.metadataUpdatedAt || 0));
+          var prevTs = prev ? Math.max(Number(prev.progressUpdatedAt || 0), Number(prev.metadataUpdatedAt || 0)) : -1;
+          if (!prev || bTs >= prevTs) {
+            byKey[b.syncKey] = b;
+          }
+        });
+        var realClaimed = {};
+        Object.keys(byKey).forEach(function (k) {
+          if (k.indexOf("drive_") === 0) return;
+          var b = byKey[k];
+          if (b.driveFileId) realClaimed[b.driveFileId] = true;
+          if (b.cloudFileIds && typeof b.cloudFileIds === "object") {
+            Object.keys(b.cloudFileIds).forEach(function (pk) {
+              if (b.cloudFileIds[pk]) realClaimed[b.cloudFileIds[pk]] = true;
+            });
+          }
+        });
+        var count = 0;
+        Object.keys(byKey).forEach(function (k) {
+          var b = byKey[k];
+          if (k.indexOf("drive_") === 0) {
+            var suffix = k.slice(6);
+            var isDup = (suffix && realClaimed[suffix]) || (b.driveFileId && realClaimed[b.driveFileId]);
+            if (!isDup && b.cloudFileIds && typeof b.cloudFileIds === "object") {
+              isDup = Object.keys(b.cloudFileIds).some(function (pk) {
+                return Boolean(b.cloudFileIds[pk] && realClaimed[b.cloudFileIds[pk]]);
+              });
+            }
+            if (isDup) return;
+          }
+          count++;
+        });
+        return count;
+      }
+
+      async function inspectRootCandidate(rootFolder, myDriveRootId) {
+        var parents = Array.isArray(rootFolder.parents) ? rootFolder.parents : [];
+        var isInRoot = !myDriveRootId || parents.length === 0 || parents.indexOf(myDriveRootId) >= 0;
+        var info = {
+          rootId: rootFolder.id,
+          syncId: "",
+          libraryFileId: "",
+          isInMyDriveRoot: isInRoot,
+          bookCount: 0,
+          hasProReceipt: false,
+          writerFlavor: "",
+          effectiveUpdatedAt: 0
+        };
+        try {
+          var qSync = "'" + escapeDriveQuery(rootFolder.id) + "' in parents and mimeType = '" + FOLDER_MIME + "' and name = 'Sync' and trashed = false";
+          var syncRes = await driveApiFetch(
+            "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qSync) +
+            "&orderBy=modifiedTime%20desc&pageSize=5&fields=files(id,modifiedTime)&spaces=drive"
+          );
+          var syncFiles = (syncRes && Array.isArray(syncRes.files)) ? syncRes.files : [];
+          if (syncFiles.length === 0) return info;
+          info.syncId = syncFiles[0].id || "";
+
+          var bestLibId = "";
+          var bestLibModMs = 0;
+          for (var i = 0; i < syncFiles.length; i++) {
+            var sid = syncFiles[i] && syncFiles[i].id;
+            if (!sid) continue;
+            var qLib = "'" + escapeDriveQuery(sid) + "' in parents and name = 'library_and_progress.json' and trashed = false";
+            var libRes = await driveApiFetch(
+              "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qLib) +
+              "&orderBy=modifiedTime%20desc&pageSize=1&fields=files(id,modifiedTime)&spaces=drive"
+            );
+            var lf = (libRes && Array.isArray(libRes.files) && libRes.files[0]) ? libRes.files[0] : null;
+            if (lf && lf.id) {
+              var modMs = lf.modifiedTime ? (Date.parse(lf.modifiedTime) || 0) : 0;
+              if (!bestLibId || modMs > bestLibModMs) {
+                info.syncId = sid;
+                bestLibId = lf.id;
+                bestLibModMs = modMs;
+              }
+            }
+          }
+          info.libraryFileId = bestLibId;
+          info.effectiveUpdatedAt = bestLibModMs;
+          if (!bestLibId) return info;
+
+          var libPayload = await driveApiFetch(
+            "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(bestLibId) + "?alt=media"
+          );
+          if (libPayload && typeof libPayload === "object") {
+            info.bookCount = countEffectiveActiveBooksInPayload(libPayload);
+            info.hasProReceipt = Boolean(libPayload.proEntitlement && libPayload.proEntitlement.purchaseJson);
+            info.writerFlavor = String(libPayload.writerFlavor || "").trim().toLowerCase();
+            var expAt = Number(libPayload.exportedAt || 0);
+            info.effectiveUpdatedAt = Math.max(expAt, bestLibModMs);
+          }
+        } catch (_) {}
+        return info;
+      }
+
+      // 與 Android GoogleDriveSyncManager 及網頁閱讀器完全一致的 6 層「讀欣樹」主工作區鎖定演算法
+      async function resolveOrCreateCanonicalRootFolder() {
+        var escaped = escapeDriveQuery(ROOT_FOLDER_NAME);
+        var strictQ = "mimeType = '" + FOLDER_MIME + "' and name = '" + escaped + "' and trashed = false and 'me' in owners";
+        var fallbackQ = "mimeType = '" + FOLDER_MIME + "' and name = '" + escaped + "' and trashed = false";
+        var rootRes = null;
+        try {
+          rootRes = await driveApiFetch(
+            "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(strictQ) +
+            "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,parents,modifiedTime,ownedByMe)&spaces=drive"
+          );
+        } catch (err) {
+          if (err && err.status === 400) {
+            rootRes = await driveApiFetch(
+              "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(fallbackQ) +
+              "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,parents,modifiedTime,ownedByMe)&spaces=drive"
+            );
+          } else {
+            throw err;
+          }
+        }
+        var ownedRoots = (rootRes && Array.isArray(rootRes.files))
+          ? rootRes.files.filter(function (f) { return f && f.id && f.ownedByMe !== false; })
+          : [];
+        if (ownedRoots.length === 0) {
+          var created = await driveApiFetch("https://www.googleapis.com/drive/v3/files?fields=id,name", {
+            method: "POST",
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+            body: JSON.stringify({
+              name: ROOT_FOLDER_NAME,
+              mimeType: FOLDER_MIME,
+              parents: ["root"]
+            })
+          });
+          if (!created || !created.id) {
+            throw new Error("無法建立雲端資料夾：" + ROOT_FOLDER_NAME);
+          }
+          return created.id;
+        }
+        if (ownedRoots.length === 1) {
+          return ownedRoots[0].id;
+        }
+
+        var myDriveRootId = "";
+        try {
+          var rootMeta = await driveApiFetch("https://www.googleapis.com/drive/v3/files/root?fields=id");
+          myDriveRootId = (rootMeta && rootMeta.id) || "";
+        } catch (_) {}
+
+        var candidates = await Promise.all(ownedRoots.map(function (rf) {
+          return inspectRootCandidate(rf, myDriveRootId);
+        }));
+
+        function flavorAffinity(c) {
+          if (c.writerFlavor === "play" || c.writerFlavor === "eink" || c.hasProReceipt) return 2;
+          if (!c.writerFlavor) return 1;
+          return 0;
+        }
+
+        candidates.sort(function (a, b) {
+          var aHasBooks = a.bookCount > 0 ? 1 : 0;
+          var bHasBooks = b.bookCount > 0 ? 1 : 0;
+          if (aHasBooks !== bHasBooks) return bHasBooks - aHasBooks;
+          if (aHasBooks === 0) {
+            var aHasLib = a.libraryFileId ? 1 : 0;
+            var bHasLib = b.libraryFileId ? 1 : 0;
+            if (aHasLib !== bHasLib) return bHasLib - aHasLib;
+            var aHasSync = a.syncId ? 1 : 0;
+            var bHasSync = b.syncId ? 1 : 0;
+            if (aHasSync !== bHasSync) return bHasSync - aHasSync;
+          }
+          var aInRoot = a.isInMyDriveRoot ? 1 : 0;
+          var bInRoot = b.isInMyDriveRoot ? 1 : 0;
+          if (aInRoot !== bInRoot) return bInRoot - aInRoot;
+          var aAff = flavorAffinity(a);
+          var bAff = flavorAffinity(b);
+          if (aAff !== bAff) return bAff - aAff;
+          if (a.effectiveUpdatedAt !== b.effectiveUpdatedAt) return b.effectiveUpdatedAt - a.effectiveUpdatedAt;
+          if (a.bookCount !== b.bookCount) return b.bookCount - a.bookCount;
+          return String(a.rootId || "").localeCompare(String(b.rootId || ""));
+        });
+        return candidates[0].rootId;
+      }
+
       async function initializeWorkspace() {
         workspace.pendingFolderPromises = {};
-        workspace.rootId = await findOrCreateFolder(ROOT_FOLDER_NAME, null);
+        workspace.rootId = await resolveOrCreateCanonicalRootFolder();
         workspace.booksId = await findOrCreateFolder(BOOKS_FOLDER_NAME, workspace.rootId);
         await refreshSubfoldersAndBooks();
       }
@@ -870,6 +1067,46 @@
         }
       }
 
+      var hasUnappliedCustomInput = false;
+
+      newCategoryInput.addEventListener("input", function () {
+        hasUnappliedCustomInput = Boolean(newCategoryInput.value.trim());
+      });
+
+      targetCategorySelect.addEventListener("change", function () {
+        hasUnappliedCustomInput = false;
+      });
+
+      // 若使用者在「新增自訂書櫃分類」輸入了名稱卻未按「新增並選用」就直接拖曳／選檔，自動套用該分類避免誤歸入舊預設
+      function resolveEffectiveDefaultCategory() {
+        if (hasUnappliedCustomInput) {
+          var rawPending = newCategoryInput.value.trim();
+          if (rawPending && !RESERVED_TABS[rawPending]) {
+            var cleanPending = sanitizeCategoryName(rawPending);
+            if (cleanPending) {
+              var hasOpt = false;
+              for (var i = 0; i < targetCategorySelect.options.length; i++) {
+                if (targetCategorySelect.options[i].value === cleanPending) {
+                  hasOpt = true;
+                  break;
+                }
+              }
+              if (!hasOpt) {
+                var opt = document.createElement("option");
+                opt.value = cleanPending;
+                opt.textContent = cleanPending;
+                targetCategorySelect.appendChild(opt);
+              }
+              targetCategorySelect.value = cleanPending;
+              newCategoryInput.value = "";
+              hasUnappliedCustomInput = false;
+              return cleanPending;
+            }
+          }
+        }
+        return targetCategorySelect.value || "其他";
+      }
+
       addCategoryBtn.addEventListener("click", async function () {
         if (!isConnected()) return;
         var raw = newCategoryInput.value.trim();
@@ -890,6 +1127,7 @@
           await ensureCategoryFolderId(clean);
           targetCategorySelect.value = clean;
           newCategoryInput.value = "";
+          hasUnappliedCustomInput = false;
         } catch (err) {
           showAlert("❌ 建立分類資料夾失敗：" + escapeHtml(err && err.message ? err.message : String(err)));
         } finally {
@@ -1051,7 +1289,7 @@
       }
 
       function enqueueLocalFiles(entries) {
-        var defaultCat = targetCategorySelect.value || "其他";
+        var defaultCat = resolveEffectiveDefaultCategory();
         var ignoredNonBooks = 0;
         var addedCount = 0;
 
@@ -1160,7 +1398,7 @@
         var docs = data[window.google.picker.Response.DOCUMENTS] || [];
         if (!docs.length) return;
 
-        var defaultCat = targetCategorySelect.value || "其他";
+        var defaultCat = resolveEffectiveDefaultCategory();
         var moveMode = getSelectedPickerMoveMode();
         var added = 0;
         var unsupported = 0;
@@ -1409,9 +1647,37 @@
         updateItemBadge(item, "ok", "✅ 已上傳至 " + item.targetCategory);
       }
 
-      function uploadMultipartBlob(file, parentFolderId, mimeType, onProgress) {
+      function parseDriveErrorFromXhr(xhr, prefix) {
+        if (xhr.status === 401) {
+          return "Google 授權權杖已逾時（HTTP 401），請點擊上方「切換帳號」或重新連結後再繼續。";
+        }
+        var msg = (prefix ? prefix + " " : "") + "HTTP " + xhr.status;
+        try {
+          var parsed = JSON.parse(xhr.responseText || "");
+          if (parsed && parsed.error && parsed.error.message) {
+            msg += " (" + parsed.error.message + ")";
+          }
+        } catch (_) {}
+        return msg;
+      }
+
+      function buildXhrNetworkErrorMessage(fallbackMsg) {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          return "目前已離線，請確認網路連線後重試";
+        }
+        if (tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
+          return "Google 授權權杖已逾時，請點上方「切換帳號」重新連結";
+        }
+        return fallbackMsg;
+      }
+
+      function uploadMultipartBlobOnce(file, parentFolderId, mimeType, onProgress) {
         return new Promise(function (resolve, reject) {
-          var boundary = "-------DuXinShuBoundary" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+          // 重要：WHATWG File API 規範會將 new Blob(parts, { type }) 的 type 全數轉為 ASCII 小寫；
+          // boundary 必須全小寫並顯式設定 Content-Type 標頭，否則 Google UploadServer 會因大小寫不符找不到 MIME 邊界，
+          // 回傳不含 Access-Control-Allow-Origin 的 HTTP 400 而被瀏覽器當成 CORS 網路錯誤觸發 xhr.onerror。
+          var boundary = "-------duxinshuboundary" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+          var contentTypeHeader = "multipart/related; boundary=" + boundary;
           var metadata = {
             name: file.name,
             parents: [parentFolderId]
@@ -1424,12 +1690,13 @@
             "Content-Type: " + mimeType + "\r\n\r\n";
           var epilogue = "\r\n--" + boundary + "--";
           var bodyBlob = new Blob([preamble, file, epilogue], {
-            type: "multipart/related; boundary=" + boundary
+            type: contentTypeHeader
           });
 
           var xhr = new XMLHttpRequest();
           xhr.open("POST", "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,size", true);
           xhr.setRequestHeader("Authorization", "Bearer " + accessToken);
+          xhr.setRequestHeader("Content-Type", contentTypeHeader);
           xhr.upload.onprogress = function (evt) {
             if (evt.lengthComputable && onProgress) {
               onProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
@@ -1443,17 +1710,39 @@
                 reject(new Error("解析上傳回應失敗"));
               }
             } else {
-              reject(new Error("HTTP " + xhr.status));
+              var err = new Error(parseDriveErrorFromXhr(xhr, ""));
+              err.status = xhr.status;
+              reject(err);
             }
           };
           xhr.onerror = function () {
-            reject(new Error("網路連線中斷"));
+            var netErr = new Error(buildXhrNetworkErrorMessage("網路連線中斷"));
+            netErr.isTransientNetwork = true;
+            reject(netErr);
           };
           xhr.send(bodyBlob);
         });
       }
 
-      async function uploadResumableWithFallback(file, parentFolderId, mimeType, onProgress) {
+      async function uploadMultipartBlob(file, parentFolderId, mimeType, onProgress) {
+        var lastErr = null;
+        for (var attempt = 0; attempt < 3; attempt++) {
+          try {
+            return await uploadMultipartBlobOnce(file, parentFolderId, mimeType, onProgress);
+          } catch (err) {
+            lastErr = err;
+            var st = err && err.status;
+            var retryable = Boolean(err && err.isTransientNetwork) || st === 429 || (st >= 500 && st < 600);
+            if (!retryable || attempt >= 2) {
+              throw err;
+            }
+            await new Promise(function (r) { setTimeout(r, attempt === 0 ? 1200 : 2800); });
+          }
+        }
+        throw lastErr;
+      }
+
+      async function uploadResumableOnce(file, parentFolderId, mimeType, onProgress) {
         var initResp = await fetch(
           "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,size",
           {
@@ -1471,8 +1760,24 @@
           }
         );
 
+        if (initResp.status === 401) {
+          var authErr = new Error("Google 授權權杖已逾時（HTTP 401），請點擊上方「切換帳號」或重新連結後再繼續。");
+          authErr.status = 401;
+          throw authErr;
+        }
         if (!initResp.ok) {
-          throw new Error("啟動大檔續傳失敗 (HTTP " + initResp.status + ")");
+          var initErrText = "";
+          try { initErrText = await initResp.text(); } catch (_) {}
+          var initMsg = "啟動大檔續傳失敗 (HTTP " + initResp.status + ")";
+          try {
+            var parsedInit = JSON.parse(initErrText);
+            if (parsedInit && parsedInit.error && parsedInit.error.message) {
+              initMsg += " (" + parsedInit.error.message + ")";
+            }
+          } catch (_) {}
+          var initErr = new Error(initMsg);
+          initErr.status = initResp.status;
+          throw initErr;
         }
         var uploadUrl = initResp.headers.get("Location");
         if (!uploadUrl) {
@@ -1496,14 +1801,36 @@
                 reject(new Error("解析續傳回應失敗"));
               }
             } else {
-              reject(new Error("續傳失敗 HTTP " + xhr.status));
+              var putErr = new Error(parseDriveErrorFromXhr(xhr, "續傳失敗"));
+              putErr.status = xhr.status;
+              reject(putErr);
             }
           };
           xhr.onerror = function () {
-            reject(new Error("大檔上傳連線中斷"));
+            var netErr = new Error(buildXhrNetworkErrorMessage("大檔上傳連線中斷"));
+            netErr.isTransientNetwork = true;
+            reject(netErr);
           };
           xhr.send(file);
         });
+      }
+
+      async function uploadResumableWithFallback(file, parentFolderId, mimeType, onProgress) {
+        var lastErr = null;
+        for (var attempt = 0; attempt < 3; attempt++) {
+          try {
+            return await uploadResumableOnce(file, parentFolderId, mimeType, onProgress);
+          } catch (err) {
+            lastErr = err;
+            var st = err && err.status;
+            var retryable = Boolean(err && err.isTransientNetwork) || st === 429 || (st >= 500 && st < 600);
+            if (!retryable || attempt >= 2) {
+              throw err;
+            }
+            await new Promise(function (r) { setTimeout(r, attempt === 0 ? 1500 : 3200); });
+          }
+        }
+        throw lastErr;
       }
 
       // 單檔 Google Picker 已選取雲端書檔歸檔處理
