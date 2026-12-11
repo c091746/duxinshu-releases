@@ -897,24 +897,218 @@
         };
       }
 
-      async function readOneDriveLibrary(token) {
-        var metaResp = await fetch(
-          "https://graph.microsoft.com/v1.0/me/drive/special/approot:/Sync/library_and_progress.json?$select=id,@microsoft.graph.downloadUrl",
-          { headers: { Authorization: "Bearer " + token } }
-        );
-        if (metaResp.status === 404) return null;
-        if (!metaResp.ok) {
-          var err = new Error("無法讀取 OneDrive 同步檔案（HTTP " + metaResp.status + "）");
-          err.status = metaResp.status;
-          throw err;
+      function extractOneDriveDownloadUrl(meta) {
+        if (!meta || typeof meta !== "object") return "";
+        return String(meta["@microsoft.graph.downloadUrl"] || meta["@content.downloadUrl"] || "").trim();
+      }
+
+      function parseOneDriveJsonText(txt) {
+        if (!txt) return null;
+        var clean = String(txt).replace(/^\uFEFF/, "").trim();
+        if (!clean) return null;
+        try { return JSON.parse(clean); } catch (_) { return null; }
+      }
+
+      async function listOneDriveItemsByUrl(initUrl, token) {
+        var all = [];
+        var nextUrl = initUrl;
+        var pages = 0;
+        while (nextUrl && pages < 20) {
+          pages++;
+          var resp = await fetch(nextUrl, { headers: { Authorization: "Bearer " + token } });
+          if (resp.status === 401) {
+            var e401 = new Error("OneDrive 授權已過期（HTTP 401）");
+            e401.status = 401;
+            throw e401;
+          }
+          if (resp.status === 404) return all;
+          if (!resp.ok) {
+            var eHttp = new Error("無法讀取 OneDrive 目錄（HTTP " + resp.status + "）");
+            eHttp.status = resp.status;
+            throw eHttp;
+          }
+          var data = await resp.json().catch(function () { return {}; });
+          if (data && Array.isArray(data.value)) {
+            for (var i = 0; i < data.value.length; i++) all.push(data.value[i]);
+          }
+          nextUrl = (data && data["@odata.nextLink"]) || "";
         }
-        var meta = await metaResp.json();
-        var dlUrl = meta && meta["@microsoft.graph.downloadUrl"];
-        if (!dlUrl) return null;
-        var fileResp = await fetch(dlUrl);
-        if (!fileResp.ok) return null;
-        var txt = await fileResp.text();
-        try { return txt ? JSON.parse(txt) : null; } catch (_) { return null; }
+        return all;
+      }
+
+      async function downloadOneDriveItemText(itemMeta, fallbackRelPath, token, diag) {
+        var itemId = (itemMeta && itemMeta.id) ? String(itemMeta.id) : "";
+        var dlUrl = extractOneDriveDownloadUrl(itemMeta);
+        // Never use $select=id,@microsoft.graph.downloadUrl: OneDrive Personal omits OData instance annotations when $select is set!
+        if (!dlUrl && itemId) {
+          try {
+            var fullResp = await fetch(
+              "https://graph.microsoft.com/v1.0/me/drive/items/" + encodeURIComponent(itemId),
+              { headers: { Authorization: "Bearer " + token } }
+            );
+            if (fullResp.status === 401) {
+              var e401 = new Error("OneDrive 授權已過期（HTTP 401）");
+              e401.status = 401;
+              throw e401;
+            }
+            if (fullResp.ok) {
+              var fullMeta = await fullResp.json().catch(function () { return null; });
+              dlUrl = extractOneDriveDownloadUrl(fullMeta);
+            }
+          } catch (metaErr) {
+            if (metaErr && metaErr.status === 401) throw metaErr;
+            if (diag) diag.lastError = "meta:" + (metaErr && metaErr.message ? metaErr.message : String(metaErr));
+          }
+        }
+        if (dlUrl) {
+          try {
+            // Pure CORS-simple GET (no Authorization, no cache-control header) to avoid preflight rejection on 1drv/microsoftpersonalcontent
+            var fileResp = await fetch(dlUrl);
+            if (fileResp.ok) {
+              return await fileResp.text();
+            }
+            if (diag) diag.lastError = "downloadUrl HTTP " + fileResp.status;
+          } catch (dlErr) {
+            if (diag) diag.lastError = "downloadUrl:" + (dlErr && dlErr.message ? dlErr.message : String(dlErr));
+          }
+        }
+        // Fallback: direct Graph /content stream (modern browsers strip Authorization across cross-origin 302 redirect)
+        var contentUrl = itemId
+          ? ("https://graph.microsoft.com/v1.0/me/drive/items/" + encodeURIComponent(itemId) + "/content")
+          : ("https://graph.microsoft.com/v1.0/me/drive/special/approot:" + fallbackRelPath + ":/content");
+        try {
+          var contentResp = await fetch(contentUrl, { headers: { Authorization: "Bearer " + token } });
+          if (contentResp.status === 401) {
+            var c401 = new Error("OneDrive 授權已過期（HTTP 401）");
+            c401.status = 401;
+            throw c401;
+          }
+          if (contentResp.ok) {
+            return await contentResp.text();
+          }
+          if (diag && !diag.lastError) diag.lastError = "content HTTP " + contentResp.status;
+        } catch (cErr) {
+          if (cErr && cErr.status === 401) throw cErr;
+          if (diag && !diag.lastError) diag.lastError = "content:" + (cErr && cErr.message ? cErr.message : String(cErr));
+        }
+        return "";
+      }
+
+      async function readOneDriveLibraryAndWorkspace(token) {
+        var diag = {
+          approotId: "",
+          approotName: "",
+          topFolders: [],
+          hasSyncFolder: false,
+          hasBooksFolder: false,
+          hasLibraryFile: false,
+          lastError: ""
+        };
+        var ws = {
+          approotId: "",
+          booksFolderId: "",
+          syncFolderId: "",
+          libraryFileId: "",
+          notesFileId: "",
+          onedriveDiag: diag
+        };
+        var libItem = null;
+
+        // 1. Resolve /me/drive/special/approot first (wakes consumer AppFolder & avoids path-based addressing quirks)
+        try {
+          var approotResp = await fetch(
+            "https://graph.microsoft.com/v1.0/me/drive/special/approot",
+            { headers: { Authorization: "Bearer " + token } }
+          );
+          if (approotResp.status === 401) {
+            var a401 = new Error("OneDrive 授權已過期（HTTP 401）");
+            a401.status = 401;
+            throw a401;
+          }
+          if (approotResp.ok) {
+            var approotObj = await approotResp.json().catch(function () { return null; });
+            if (approotObj && approotObj.id) {
+              ws.approotId = String(approotObj.id);
+              diag.approotId = ws.approotId;
+              diag.approotName = String(approotObj.name || "");
+              var topChildren = await listOneDriveItemsByUrl(
+                "https://graph.microsoft.com/v1.0/me/drive/items/" + encodeURIComponent(ws.approotId) + "/children?$top=200",
+                token
+              );
+              for (var ti = 0; ti < topChildren.length; ti++) {
+                var child = topChildren[ti];
+                if (!child || !child.name) continue;
+                var lower = String(child.name).trim().toLowerCase();
+                if (child.folder) {
+                  diag.topFolders.push(String(child.name));
+                  if (lower === "sync" && !ws.syncFolderId) {
+                    ws.syncFolderId = String(child.id || "");
+                    diag.hasSyncFolder = Boolean(ws.syncFolderId);
+                  } else if (lower === "books" && !ws.booksFolderId) {
+                    ws.booksFolderId = String(child.id || "");
+                    diag.hasBooksFolder = Boolean(ws.booksFolderId);
+                  }
+                }
+              }
+              if (ws.syncFolderId) {
+                var syncChildren = await listOneDriveItemsByUrl(
+                  "https://graph.microsoft.com/v1.0/me/drive/items/" + encodeURIComponent(ws.syncFolderId) + "/children?$top=200",
+                  token
+                );
+                for (var si = 0; si < syncChildren.length; si++) {
+                  var sf = syncChildren[si];
+                  if (!sf || sf.folder || !sf.name) continue;
+                  var sLower = String(sf.name).trim().toLowerCase();
+                  if (sLower === "library_and_progress.json" && !libItem) {
+                    libItem = sf;
+                    ws.libraryFileId = String(sf.id || "");
+                  } else if (sLower === "notes_vault.json" && !ws.notesFileId) {
+                    ws.notesFileId = String(sf.id || "");
+                  }
+                }
+              }
+            }
+          } else if (approotResp.status !== 404) {
+            diag.lastError = "approot HTTP " + approotResp.status;
+          }
+        } catch (apErr) {
+          if (apErr && apErr.status === 401) throw apErr;
+          diag.lastError = "approot:" + (apErr && apErr.message ? apErr.message : String(apErr));
+        }
+
+        // 2. Fallback: direct path lookup WITHOUT $select (so Graph computes @microsoft.graph.downloadUrl)
+        if (!libItem) {
+          var directResp = await fetch(
+            "https://graph.microsoft.com/v1.0/me/drive/special/approot:/Sync/library_and_progress.json",
+            { headers: { Authorization: "Bearer " + token } }
+          );
+          if (directResp.status === 401) {
+            var d401 = new Error("OneDrive 授權已過期（HTTP 401）");
+            d401.status = 401;
+            throw d401;
+          }
+          if (directResp.ok) {
+            libItem = await directResp.json().catch(function () { return null; });
+            if (libItem && libItem.id) ws.libraryFileId = String(libItem.id);
+          } else if (directResp.status !== 404) {
+            var err = new Error("無法讀取 OneDrive 同步檔案（HTTP " + directResp.status + "）");
+            err.status = directResp.status;
+            throw err;
+          }
+        }
+
+        if (!libItem) {
+          return { workspace: ws, library: null, alternateWorkspaces: [], activeWsIdx: 0 };
+        }
+        diag.hasLibraryFile = true;
+        var txt = await downloadOneDriveItemText(libItem, "/Sync/library_and_progress.json", token, diag);
+        var parsedLib = parseOneDriveJsonText(txt);
+        if (parsedLib) {
+          diag.lastError = "";
+        } else if (!diag.lastError) {
+          diag.lastError = txt ? "library JSON 解析失敗" : "無法下載 OneDrive 同步檔內容";
+        }
+        return { workspace: ws, library: parsedLib, alternateWorkspaces: [], activeWsIdx: 0 };
       }
 
       if (onedriveLoginBtn) {
@@ -1090,9 +1284,7 @@
           return readGoogleLibraryAndWorkspace(currentSession.accessToken, currentSession.googleEdition, currentSession.email);
         }
         if (currentSession.provider === "onedrive") {
-          return readOneDriveLibrary(currentSession.accessToken).then(function (lib) {
-            return { workspace: null, library: lib, alternateWorkspaces: [], activeWsIdx: 0 };
-          });
+          return readOneDriveLibraryAndWorkspace(currentSession.accessToken);
         }
         return readDropboxLibrary(currentSession.accessToken).then(function (lib) {
           return { workspace: null, library: lib, alternateWorkspaces: [], activeWsIdx: 0 };
