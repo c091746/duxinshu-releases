@@ -562,13 +562,32 @@
               .catch(function () { return ""; })
           : Promise.resolve("");
 
+        async function listAllDriveFilesPaged(query, fieldsStr, maxPages) {
+          var limit = maxPages || 25;
+          var collected = [];
+          var pageToken = "";
+          var page = 0;
+          do {
+            page++;
+            var pageParam = pageToken ? ("&pageToken=" + encodeURIComponent(pageToken)) : "";
+            var data = await driveJsonFetch(
+              "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(query) +
+                "&orderBy=modifiedTime%20desc&pageSize=100" + pageParam +
+                "&fields=" + encodeURIComponent("nextPageToken,files(" + fieldsStr + ")") + "&spaces=drive",
+              token
+            );
+            if (data && Array.isArray(data.files)) {
+              for (var i = 0; i < data.files.length; i++) collected.push(data.files[i]);
+            }
+            pageToken = (data && data.nextPageToken) ? String(data.nextPageToken) : "";
+          } while (pageToken && page < limit);
+          return collected;
+        }
+
         var qSub = "'" + escapeDriveQ(ws.rootId) + "' in parents and mimeType='" + FOLDER_MIME + "' and trashed=false";
-        var subRes = await driveJsonFetch(
-          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qSub) + "&orderBy=modifiedTime%20desc&pageSize=30&fields=files(id,name,modifiedTime)&spaces=drive",
-          token
-        );
+        var subFiles = await listAllDriveFilesPaged(qSub, "id,name,modifiedTime", 10);
         var syncFolders = [];
-        (subRes.files || []).forEach(function (f) {
+        subFiles.forEach(function (f) {
           if (f.name === "Books" && !ws.booksId) ws.booksId = f.id;
           if (f.name === "Sync") syncFolders.push(f.id);
         });
@@ -588,20 +607,17 @@
           };
         }
 
-        // Check all Sync subfolders (usually 1) and pick the one holding the newest library_and_progress.json
+        // Check all Sync subfolders (paginated so > 20 files in /Sync never hides library_and_progress.json or notes_vault.json!)
         var bestSyncId = syncFolders[0];
         var bestLibId = "";
         var bestNotesId = "";
         var bestLibModMs = 0;
         var syncChecks = await Promise.all(syncFolders.slice(0, 5).map(function (sid) {
           var qFiles = "'" + escapeDriveQ(sid) + "' in parents and trashed=false";
-          return driveJsonFetch(
-            "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qFiles) + "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,modifiedTime)&spaces=drive",
-            token
-          ).then(function (res) {
+          return listAllDriveFilesPaged(qFiles, "id,name,modifiedTime", 20).then(function (allFiles) {
             var libFile = null;
             var notesFile = null;
-            (res.files || []).forEach(function (f) {
+            allFiles.forEach(function (f) {
               if (f.name === "library_and_progress.json" && !libFile) libFile = f;
               if (f.name === "notes_vault.json" && !notesFile) notesFile = f;
             });
@@ -686,25 +702,39 @@
         var emptyWs = { rootId: "", shortId: "", booksId: "", syncId: "", libraryFileId: "", notesFileId: "" };
         var strictQ = "mimeType='" + FOLDER_MIME + "' and name='讀欣樹' and trashed=false and 'me' in owners";
         var fallbackQ = "mimeType='" + FOLDER_MIME + "' and name='讀欣樹' and trashed=false";
-        var rootRes = null;
+        var rootFiles = [];
         try {
-          rootRes = await driveJsonFetch(
-            "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(strictQ) + "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,parents,createdTime,modifiedTime,ownedByMe)&spaces=drive",
-            token
-          );
-        } catch (qErr) {
-          if (qErr && qErr.status === 400) {
-            rootRes = await driveJsonFetch(
-              "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(fallbackQ) + "&orderBy=modifiedTime%20desc&pageSize=20&fields=files(id,name,parents,createdTime,modifiedTime,ownedByMe)&spaces=drive",
+          var rpTok = "";
+          var rpCount = 0;
+          do {
+            rpCount++;
+            var rpParam = rpTok ? ("&pageToken=" + encodeURIComponent(rpTok)) : "";
+            var rData = await driveJsonFetch(
+              "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(strictQ) + "&orderBy=modifiedTime%20desc&pageSize=100" + rpParam + "&fields=nextPageToken,files(id,name,parents,createdTime,modifiedTime,ownedByMe)&spaces=drive",
               token
             );
+            if (rData && Array.isArray(rData.files)) rootFiles = rootFiles.concat(rData.files);
+            rpTok = (rData && rData.nextPageToken) ? String(rData.nextPageToken) : "";
+          } while (rpTok && rpCount < 10);
+        } catch (qErr) {
+          if (qErr && qErr.status === 400) {
+            var fbTok = "";
+            var fbCount = 0;
+            do {
+              fbCount++;
+              var fbParam = fbTok ? ("&pageToken=" + encodeURIComponent(fbTok)) : "";
+              var fbData = await driveJsonFetch(
+                "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(fallbackQ) + "&orderBy=modifiedTime%20desc&pageSize=100" + fbParam + "&fields=nextPageToken,files(id,name,parents,createdTime,modifiedTime,ownedByMe)&spaces=drive",
+                token
+              );
+              if (fbData && Array.isArray(fbData.files)) rootFiles = rootFiles.concat(fbData.files);
+              fbTok = (fbData && fbData.nextPageToken) ? String(fbData.nextPageToken) : "";
+            } while (fbTok && fbCount < 10);
           } else {
             throw qErr;
           }
         }
-        var ownedFiles = (rootRes && Array.isArray(rootRes.files))
-          ? rootRes.files.filter(function (f) { return f && f.ownedByMe !== false; })
-          : [];
+        var ownedFiles = rootFiles.filter(function (f) { return f && f.ownedByMe !== false; });
         if (ownedFiles.length === 0) {
           return { workspace: emptyWs, library: null, alternateWorkspaces: [], activeWsIdx: 0 };
         }
@@ -1014,7 +1044,7 @@
         };
         var libItem = null;
 
-        // 1. Resolve /me/drive/special/approot first (wakes consumer AppFolder & avoids path-based addressing quirks)
+        // 1. Resolve /me/drive/special/approot first (wakes consumer AppFolder & initializes first-time accounts if 404)
         try {
           var approotResp = await fetch(
             "https://graph.microsoft.com/v1.0/me/drive/special/approot",
@@ -1024,6 +1054,42 @@
             var a401 = new Error("OneDrive 授權已過期（HTTP 401）");
             a401.status = 401;
             throw a401;
+          }
+          if (approotResp.status === 404) {
+            // First-time consumer OneDrive AppFolder initialization (matching Android OneDriveSyncManager.ensureApprootInitialized)
+            var initPutResp = await fetch(
+              "https://graph.microsoft.com/v1.0/me/drive/special/approot:/Sync/.duxinshu_init:/content",
+              {
+                method: "PUT",
+                headers: {
+                  Authorization: "Bearer " + token,
+                  "Content-Type": "application/octet-stream"
+                },
+                body: "{}"
+              }
+            );
+            if (initPutResp.status === 401) {
+              var i401 = new Error("OneDrive 授權已過期（HTTP 401）");
+              i401.status = 401;
+              throw i401;
+            }
+            if (initPutResp.ok) {
+              await fetch(
+                "https://graph.microsoft.com/v1.0/me/drive/special/approot:/Books/.duxinshu_init:/content",
+                {
+                  method: "PUT",
+                  headers: {
+                    Authorization: "Bearer " + token,
+                    "Content-Type": "application/octet-stream"
+                  },
+                  body: "{}"
+                }
+              ).catch(function () {});
+              approotResp = await fetch(
+                "https://graph.microsoft.com/v1.0/me/drive/special/approot",
+                { headers: { Authorization: "Bearer " + token } }
+              );
+            }
           }
           if (approotResp.ok) {
             var approotObj = await approotResp.json().catch(function () { return null; });

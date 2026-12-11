@@ -242,6 +242,8 @@
         <div id="progressBarFill" class="wb-progress-fill"></div>
       </div>
 
+      <div id="authPauseBanner" class="notice-banner warn" style="display:none; margin:12px 0;"></div>
+
       <div id="completionBanner" class="notice-banner" style="display:none; background:#EAF7EF; border-left-color:#1E5E3F;"></div>
 
       <div id="queueList" class="wb-queue-list"></div>
@@ -364,10 +366,14 @@
       var progressHeadline = document.getElementById("progressHeadline");
       var progressStatsText = document.getElementById("progressStatsText");
       var progressBarFill = document.getElementById("progressBarFill");
+      var authPauseBanner = document.getElementById("authPauseBanner");
       var completionBanner = document.getElementById("completionBanner");
       var queueList = document.getElementById("queueList");
       var cancelQueueBtn = document.getElementById("cancelQueueBtn");
       var clearQueueBtn = document.getElementById("clearQueueBtn");
+
+      var queuePausedForAuth = false;
+      var authRenewInFlight = false;
 
       function showAlert(htmlMsg) {
         if (!htmlMsg) {
@@ -553,8 +559,49 @@
         }
       });
 
+      function isAuthExpiredError(err) {
+        if (!err) return false;
+        if (err.status === 401 || err.isAuthExpired) return true;
+        var msg = String(err.message || "");
+        return msg.indexOf("HTTP 401") >= 0 || msg.indexOf("授權權杖已逾時") >= 0;
+      }
+
+      function isTokenExpiredOrNearExpiry() {
+        return !accessToken || (tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt - 60000);
+      }
+
+      function pauseQueueForTokenRenewal(reasonMsg) {
+        queuePausedForAuth = true;
+        var pendingCnt = queueItems.filter(function (it) { return it.status === "pending"; }).length;
+        if (authPauseBanner) {
+          authPauseBanner.style.display = "block";
+          authPauseBanner.innerHTML =
+            "<strong>⏸️ 上傳佇列已安全暫停（Google 授權權杖逾時，已完成進度與剩餘 " + pendingCnt + " 本書皆完整保留）</strong><br />" +
+            "<span style='font-size:0.86rem;'>" + escapeHtml(reasonMsg || "Google OAuth 單次授權有效時間約 1 小時；請點擊下方按鈕續簽授權，系統將自動從中斷處無縫續傳，無須重頭選檔！") + "</span><br />" +
+            "<button type='button' id='resumeAuthQueueBtn' class='btn btn-primary' style='margin-top:8px; padding:7px 14px; font-size:0.86rem;'>🔐 重新授權並續傳剩餘 " + pendingCnt + " 本書</button>";
+          var resumeBtn = document.getElementById("resumeAuthQueueBtn");
+          if (resumeBtn) {
+            resumeBtn.addEventListener("click", function () {
+              authRenewInFlight = true;
+              requestSignIn("");
+            });
+          }
+        }
+        updateOverallProgressUi();
+      }
+
+      function clearAuthPauseBanner() {
+        queuePausedForAuth = false;
+        authRenewInFlight = false;
+        if (authPauseBanner) {
+          authPauseBanner.style.display = "none";
+          authPauseBanner.innerHTML = "";
+        }
+      }
+
       async function handleTokenResponse(resp) {
         if (!resp || resp.error) {
+          authRenewInFlight = false;
           var errCode = resp ? resp.error : "unknown";
           if (errCode === "access_denied") {
             showAlert("⚠️ Google 授權未完成（<code>access_denied</code>）：若您取消了視窗請重新點擊連結；若顯示測試版存取限制，請確認您登入的是在《讀欣樹》綁定測試的同一個 Google 帳號。");
@@ -567,6 +614,7 @@
         if (window.google && window.google.accounts && window.google.accounts.oauth2 &&
             !window.google.accounts.oauth2.hasGrantedAllScopes(resp, DRIVE_SCOPE)) {
           accessToken = null;
+          authRenewInFlight = false;
           showAlert(
             "⚠️ <strong>尚未勾選 Google 雲端硬碟檔案權限！</strong><br />" +
             "在 Google 授權畫面時，請務必勾選「查看、編輯、建立及刪除這項應用程式搭配使用的特定 Google 雲端硬碟檔案」核取方塊，否則無法建立 <code>讀欣樹/Books</code> 書庫。<br />" +
@@ -580,9 +628,28 @@
           return;
         }
 
+        var prevEmail = userEmail;
+        var hadPausedQueue = Boolean(queuePausedForAuth && workspace.booksId && queueItems.some(function (it) { return it.status === "pending"; }));
         accessToken = resp.access_token;
         var ttlSec = Math.max(120, (Number(resp.expires_in) || 3600) - 90);
         tokenExpiresAt = Date.now() + ttlSec * 1000;
+
+        if (hadPausedQueue) {
+          try {
+            await fetchUserAbout();
+            if (!prevEmail || !userEmail || prevEmail.toLowerCase() === userEmail.toLowerCase()) {
+              clearAuthPauseBanner();
+              showAlert("");
+              updateControlsState();
+              startQueueWorkers();
+              return;
+            }
+          } catch (_) {
+            // 若查帳號失敗則走完整重連初始化
+          }
+        }
+
+        clearAuthPauseBanner();
         authDetailText.textContent = "⏳ 正在連接您的 Google Drive 並準備「讀欣樹/Books」專屬書庫資料夾…";
         updateControlsState();
 
@@ -593,6 +660,9 @@
           authDetailText.innerHTML =
             "已就緒！您現在可使用下方 <strong>模式 A（電腦拖曳直傳）</strong> 或 <strong>模式 B（雲端挑書一鍵授權）</strong>，完成後在閱讀器點「<strong>立即雙向同步</strong>」（或書閣右上角 🔄 圖示）即可。";
           updateControlsState();
+          if (queueItems.some(function (it) { return it.status === "pending"; })) {
+            startQueueWorkers();
+          }
         } catch (err) {
           accessToken = null;
           workspace.booksId = "";
@@ -605,7 +675,10 @@
       async function driveApiFetch(url, options, retryCount) {
         var attempt = retryCount || 0;
         if (!accessToken) {
-          throw new Error("尚未連結 Google Drive，請先登入授權。");
+          var noTokErr = new Error("尚未連結 Google Drive，請先登入授權。");
+          noTokErr.status = 401;
+          noTokErr.isAuthExpired = true;
+          throw noTokErr;
         }
         var opts = Object.assign({}, options || {});
         opts.headers = Object.assign({}, (options && options.headers) || {}, {
@@ -614,7 +687,10 @@
 
         var resp = await fetch(url, opts);
         if (resp.status === 401) {
-          throw new Error("Google 授權權杖已逾時（HTTP 401），請點擊上方「切換帳號」或重新連結後再繼續。");
+          var authErr = new Error("Google 授權權杖已逾時（HTTP 401），請重新授權後無縫續傳。");
+          authErr.status = 401;
+          authErr.isAuthExpired = true;
+          throw authErr;
         }
         if ((resp.status === 429 || resp.status >= 500) && attempt < 2) {
           var delayMs = attempt === 0 ? 1200 : 2800;
@@ -1041,27 +1117,42 @@
         await refreshSubfoldersAndBooks();
       }
 
+      async function listAllDriveFilesPaged(query, fieldsStr, maxPages) {
+        var limit = maxPages || 25;
+        var out = [];
+        var pageToken = "";
+        var page = 0;
+        do {
+          page++;
+          var pageParam = pageToken ? ("&pageToken=" + encodeURIComponent(pageToken)) : "";
+          var url = "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(query) +
+            "&orderBy=modifiedTime%20desc&pageSize=100" + pageParam +
+            "&fields=" + encodeURIComponent("nextPageToken,files(" + fieldsStr + ")") + "&spaces=drive";
+          var data = await driveApiFetch(url);
+          if (data && Array.isArray(data.files)) {
+            out = out.concat(data.files);
+          }
+          pageToken = (data && data.nextPageToken) ? String(data.nextPageToken) : "";
+        } while (pageToken && page < limit);
+        return out;
+      }
+
       async function refreshSubfoldersAndBooks() {
         if (!workspace.booksId) return;
-        // 1. 讀取讀欣樹/Books 底下的分類子資料夾
+        // 1. 完整分頁讀取讀欣樹/Books 底下的分類子資料夾
         var qFolders = "'" + escapeDriveQuery(workspace.booksId) + "' in parents and mimeType = '" + FOLDER_MIME + "' and trashed = false";
-        var folderRes = await driveApiFetch(
-          "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(qFolders) +
-          "&pageSize=200&fields=files(id,name)&spaces=drive"
-        );
+        var folderFiles = await listAllDriveFilesPaged(qFolders, "id,name,modifiedTime", 15);
         var subMap = {};
         var idToCat = {};
-        if (folderRes && Array.isArray(folderRes.files)) {
-          folderRes.files.forEach(function (f) {
-            if (!f || !f.id || !f.name) return;
-            var disp = fromDriveFolderName(f.name);
-            if (!disp || RESERVED_TABS[disp]) return;
-            if (!subMap[disp]) {
-              subMap[disp] = f.id;
-              idToCat[f.id] = disp;
-            }
-          });
-        }
+        folderFiles.forEach(function (f) {
+          if (!f || !f.id || !f.name) return;
+          var disp = fromDriveFolderName(f.name);
+          if (!disp || RESERVED_TABS[disp]) return;
+          if (!subMap[disp]) {
+            subMap[disp] = f.id;
+            idToCat[f.id] = disp;
+          }
+        });
         workspace.subfolders = subMap;
         workspace.subfolderIdToCat = idToCat;
         rebuildCategorySelectOptions();
@@ -1099,35 +1190,63 @@
             pageToken = (data && data.nextPageToken) ? data.nextPageToken : "";
           } while (pageToken);
         }
+        // 依標準資料夾排序（同步 sortOrder -> 雲端資料夾 zh-Hant 排序 -> 「其他」殿後）與自然書名排序
+        var catOrderRank = computeStandardCategoryOrderMap();
+        books.sort(function (a, b) {
+          var ra = (a.category in catOrderRank) ? catOrderRank[a.category] : 9000;
+          var rb = (b.category in catOrderRank) ? catOrderRank[b.category] : 9000;
+          if (ra !== rb) return ra - rb;
+          var cc = String(a.category || "").localeCompare(String(b.category || ""), "zh-Hant", { numeric: true });
+          if (cc !== 0) return cc;
+          return String(a.name || "").localeCompare(String(b.name || ""), "zh-Hant", { numeric: true });
+        });
         workspace.existingBooks = books;
         renderCloudInventory();
       }
 
+      // 標準資料夾排序（對齊 Android CategoryDefaults 與網頁閱讀器：自訂／同步排序優先、其餘資料夾 zh-Hant 自然排序、「其他」固定殿後）
+      function computeStandardCategoryList(extraSelected) {
+        var nonFallback = [];
+        var seen = {};
+        function pushNonFallback(name) {
+          var clean = sanitizeCategoryName(name);
+          if (!clean || clean === "其他" || RESERVED_TABS[clean] || seen[clean]) return;
+          seen[clean] = true;
+          nonFallback.push(clean);
+        }
+
+        (workspace.syncedCategories || []).forEach(pushNonFallback);
+        Object.keys(workspace.subfolders || {})
+          .sort(function (a, b) { return a.localeCompare(b, "zh-Hant", { numeric: true }); })
+          .forEach(function (catName) {
+            if (workspace.deletedCategorySet && (catName in workspace.deletedCategorySet)) return;
+            pushNonFallback(catName);
+          });
+        BUILT_IN_CATEGORIES.forEach(function (catName) {
+          if (workspace.deletedCategorySet && (catName in workspace.deletedCategorySet)) return;
+          pushNonFallback(catName);
+        });
+        if (extraSelected && extraSelected !== "其他" && !RESERVED_TABS[extraSelected]) {
+          pushNonFallback(extraSelected);
+        }
+        nonFallback.push("其他");
+        return nonFallback;
+      }
+
+      function computeStandardCategoryOrderMap() {
+        var list = computeStandardCategoryList("");
+        var rank = {};
+        list.forEach(function (cat, idx) {
+          rank[cat] = (cat === "其他") ? 9999 : idx;
+        });
+        return rank;
+      }
+
       function rebuildCategorySelectOptions() {
         var prevSelected = targetCategorySelect.value || "其他";
-        var allCats = [];
+        var allCats = computeStandardCategoryList(prevSelected);
         var seen = {};
-
-        function pushCat(name) {
-          var clean = sanitizeCategoryName(name);
-          if (!clean || seen[clean]) return;
-          seen[clean] = true;
-          allCats.push(clean);
-        }
-
-        pushCat("其他");
-        (workspace.syncedCategories || []).forEach(pushCat);
-        Object.keys(workspace.subfolders).sort().forEach(function (catName) {
-          if (catName !== "其他" && workspace.deletedCategorySet && (catName in workspace.deletedCategorySet)) return;
-          pushCat(catName);
-        });
-        BUILT_IN_CATEGORIES.forEach(function (catName) {
-          if (catName !== "其他" && workspace.deletedCategorySet && (catName in workspace.deletedCategorySet)) return;
-          pushCat(catName);
-        });
-        if (prevSelected && !RESERVED_TABS[prevSelected]) {
-          pushCat(prevSelected);
-        }
+        allCats.forEach(function (c) { seen[c] = true; });
 
         targetCategorySelect.innerHTML = "";
         allCats.forEach(function (cat) {
@@ -1667,7 +1786,10 @@
         var overallPct = total > 0 ? Math.min(100, Math.round(pctSum / total)) : 0;
         progressBarFill.style.width = overallPct + "%";
 
-        if (running > 0 || pending > 0) {
+        if (queuePausedForAuth && pending > 0) {
+          progressHeadline.textContent = "⏸️ 等待授權續期以續傳（已完成 " + finishedTotal + " / " + total + "，尚餘 " + pending + " 本）";
+          cancelQueueBtn.style.display = "inline-block";
+        } else if (running > 0 || pending > 0) {
           progressHeadline.textContent = "⏳ 正在處理書檔佇列（" + finishedTotal + " / " + total + "，進度 " + overallPct + "%）…";
           cancelQueueBtn.style.display = "inline-block";
         } else {
@@ -1699,13 +1821,17 @@
       });
 
       async function startQueueWorkers() {
-        if (isProcessingQueue) return;
+        if (isProcessingQueue || queuePausedForAuth) return;
         isProcessingQueue = true;
         cancelRequested = false;
 
         var CONCURRENCY = 3;
         async function workerLoop() {
-          while (!cancelRequested) {
+          while (!cancelRequested && !queuePausedForAuth) {
+            if (isTokenExpiredOrNearExpiry()) {
+              pauseQueueForTokenRenewal("Google 授權權杖即將或已經逾時，已暫停佇列等待續簽。");
+              break;
+            }
             var nextItem = null;
             for (var i = 0; i < queueItems.length; i++) {
               if (queueItems[i].status === "pending") {
@@ -1724,6 +1850,13 @@
                 await processPickerItem(nextItem);
               }
             } catch (err) {
+              if (isAuthExpiredError(err)) {
+                nextItem.status = "pending";
+                nextItem.progressPct = 0;
+                updateItemBadge(nextItem, "", "⏸️ 等待授權續期…");
+                pauseQueueForTokenRenewal(err && err.message ? err.message : "Google 授權權杖已逾時（HTTP 401）");
+                break;
+              }
               nextItem.status = "error";
               updateItemBadge(nextItem, "err", "❌ 失敗：" + (err && err.message ? err.message : "網路錯誤"));
             }
@@ -1739,6 +1872,10 @@
         isProcessingQueue = false;
         renderCloudInventory();
         updateOverallProgressUi();
+
+        if (queuePausedForAuth) {
+          return;
+        }
 
         var newModeADone = 0;
         var newModeBDone = 0;
@@ -1879,12 +2016,18 @@
             } else {
               var err = new Error(parseDriveErrorFromXhr(xhr, ""));
               err.status = xhr.status;
+              if (xhr.status === 401) err.isAuthExpired = true;
               reject(err);
             }
           };
           xhr.onerror = function () {
             var netErr = new Error(buildXhrNetworkErrorMessage("網路連線中斷"));
-            netErr.isTransientNetwork = true;
+            if (tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
+              netErr.status = 401;
+              netErr.isAuthExpired = true;
+            } else {
+              netErr.isTransientNetwork = true;
+            }
             reject(netErr);
           };
           xhr.send(bodyBlob);
@@ -1928,8 +2071,9 @@
         );
 
         if (initResp.status === 401) {
-          var authErr = new Error("Google 授權權杖已逾時（HTTP 401），請點擊上方「切換帳號」或重新連結後再繼續。");
+          var authErr = new Error("Google 授權權杖已逾時（HTTP 401），請重新授權後無縫續傳。");
           authErr.status = 401;
+          authErr.isAuthExpired = true;
           throw authErr;
         }
         if (!initResp.ok) {
@@ -1970,12 +2114,18 @@
             } else {
               var putErr = new Error(parseDriveErrorFromXhr(xhr, "續傳失敗"));
               putErr.status = xhr.status;
+              if (xhr.status === 401) putErr.isAuthExpired = true;
               reject(putErr);
             }
           };
           xhr.onerror = function () {
             var netErr = new Error(buildXhrNetworkErrorMessage("大檔上傳連線中斷"));
-            netErr.isTransientNetwork = true;
+            if (tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
+              netErr.status = 401;
+              netErr.isAuthExpired = true;
+            } else {
+              netErr.isTransientNetwork = true;
+            }
             reject(netErr);
           };
           xhr.send(file);
