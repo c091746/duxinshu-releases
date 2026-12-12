@@ -273,9 +273,25 @@
           params.delete("code");
           urlDirty = true;
         }
+        // 電子紙付款成功頁帶來的裝置碼；存入 sessionStorage 以撐過 Dropbox／OneDrive 登入跳轉
+        var devRaw = String(params.get("device") || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+        if (params.has("device")) {
+          if (devRaw.length === 8) {
+            try { sessionStorage.setItem("dxs_wr_pending_device", devRaw.slice(0, 4) + "-" + devRaw.slice(4)); } catch (_) {}
+          }
+          params.delete("device");
+          urlDirty = true;
+        }
         if (urlDirty) {
           var rest = params.toString();
           window.history.replaceState({}, document.title, window.location.pathname + (rest ? "?" + rest : ""));
+        }
+        var pendingDevice = "";
+        try { pendingDevice = String(sessionStorage.getItem("dxs_wr_pending_device") || ""); } catch (_) {}
+        if (pendingDevice && einkDeviceInput) {
+          einkDeviceInput.value = pendingDevice;
+          pendingInviteBanner.textContent = "🖥️ 已帶入閱讀器裝置碼 " + pendingDevice + "：請點選下方雲端服務登入。登入購買時填寫的 Email 帳號會自動開通；其他帳號請在登入後貼上 DXS1- 啟用碼。";
+          pendingInviteBanner.style.display = "block";
         }
         var pending = getPendingInviteCode();
         if (pending) {
@@ -1637,6 +1653,7 @@
 
             // Pass verified! Clear any pending invite code and save persisted session
             setPendingInviteCode("");
+            try { sessionStorage.removeItem("dxs_wr_pending_device"); } catch (_) {}
             pendingInviteBanner.style.display = "none";
             currentSession.email = authData.verifiedEmail || currentSession.email || "";
             currentSession.displayName = authData.displayName || currentSession.displayName || "";
