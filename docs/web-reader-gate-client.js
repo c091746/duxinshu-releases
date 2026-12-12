@@ -76,6 +76,7 @@
       var googleEdition = "standard";
       var activeAuthGoogleEdition = "standard";
       var rememberedGoogleHint = null;
+      var pendingGoogleReauth = null;
       var currentSession = {
         provider: "",
         googleEdition: "standard",
@@ -319,11 +320,13 @@
           workerExpiresAt: 0
         };
         try { sessionStorage.removeItem("dxs_wr_token"); } catch (_) {}
-        try {
-          Object.keys(localStorage).forEach(function (k) {
-            if (k && k.indexOf("dxs_wr_pref_ws_v1:") === 0) localStorage.removeItem(k);
-          });
-        } catch (_) {}
+        if (opts && opts.clearWorkspacePrefs) {
+          try {
+            Object.keys(localStorage).forEach(function (k) {
+              if (k && k.indexOf("dxs_wr_pref_ws_v1:") === 0) localStorage.removeItem(k);
+            });
+          } catch (_) {}
+        }
         readerMount.innerHTML = "";
         var openReaderShell = document.getElementById("dwr-reader-shell");
         if (openReaderShell) openReaderShell.remove();
@@ -344,7 +347,20 @@
             client_id: prof.clientId,
             scope: prof.scope,
             include_granted_scopes: false,
-            callback: handleGoogleTokenResp
+            callback: handleGoogleTokenResp,
+            error_callback: function (err) {
+              var errType = (err && err.type) ? String(err.type) : "cancelled";
+              var friendly = errType === "popup_blocked"
+                ? "瀏覽器封鎖了 Google 驗證彈窗，請允許彈出視窗後再按一次。"
+                : "Google 重新驗證彈窗已關閉或取消，請再點擊一次重新驗證。";
+              if (pendingGoogleReauth) {
+                var reauth = pendingGoogleReauth;
+                pendingGoogleReauth = null;
+                reauth.reject(new Error(friendly));
+              } else {
+                showStatus(friendly, true);
+              }
+            }
           });
           return tokenClients[key];
         }
@@ -822,6 +838,26 @@
       }
 
       async function handleGoogleTokenResp(resp) {
+        if (pendingGoogleReauth) {
+          var reauth = pendingGoogleReauth;
+          pendingGoogleReauth = null;
+          if (!resp || resp.error) {
+            reauth.reject(new Error("Google 重新驗證未完成（" + (resp ? resp.error : "cancelled") + "），請再試一次。"));
+            return;
+          }
+          var reauthProf = GOOGLE_PROFILES[reauth.edition] || GOOGLE_PROFILES.standard;
+          if (window.google && window.google.accounts && window.google.accounts.oauth2 &&
+              !window.google.accounts.oauth2.hasGrantedAllScopes(resp, reauthProf.scope)) {
+            reauth.reject(new Error("請勾選 Google 雲端硬碟檔案存取權限，才能繼續同步您的閱讀進度。"));
+            return;
+          }
+          var reauthExpSec = Number(resp.expires_in || 3600);
+          currentSession.accessToken = resp.access_token;
+          currentSession.accessExpiresAt = Date.now() + Math.max(300, reauthExpSec - 90) * 1000;
+          savePersistedSession(currentSession);
+          reauth.resolve(resp.access_token);
+          return;
+        }
         if (!resp || resp.error) {
           showStatus("Google 登入未完成（" + (resp ? resp.error : "cancelled") + "），請重試。", true);
           return;
@@ -839,6 +875,33 @@
         currentSession.accessExpiresAt = Date.now() + Math.max(300, expiresInSec - 90) * 1000;
         currentSession.refreshToken = "";
         await verifyPassAndBootReader(getPendingInviteCode(), false);
+      }
+
+      function requestGoogleReauthInPlace(emailHint, edition) {
+        return new Promise(function (resolve, reject) {
+          initGisIfReady();
+          var targetEd = edition === "friends" ? "friends" : (currentSession.googleEdition === "friends" ? "friends" : "standard");
+          var client = getOrCreateTokenClient(targetEd);
+          if (!client) {
+            reject(new Error("Google 安全登入元件尚未載入完成，請檢查網路後重試。"));
+            return;
+          }
+          if (pendingGoogleReauth) {
+            pendingGoogleReauth.reject(new Error("已有新的續簽請求正在進行。"));
+            pendingGoogleReauth = null;
+          }
+          activeAuthGoogleEdition = targetEd;
+          pendingGoogleReauth = { resolve: resolve, reject: reject, edition: targetEd };
+          var reqOpts = { prompt: "" };
+          var hintMail = String(emailHint || currentSession.email || "").trim();
+          if (hintMail) reqOpts.hint = hintMail;
+          try {
+            client.requestAccessToken(reqOpts);
+          } catch (reqErr) {
+            pendingGoogleReauth = null;
+            reject(reqErr);
+          }
+        });
       }
 
       // ==================== DROPBOX OAUTH 2.0 PKCE ====================
@@ -1417,14 +1480,18 @@
         });
       }
 
-      async function tryRefreshCloudTokenOn401(canReuseWorker) {
+      async function tryRefreshCloudTokenOn401(canReuseWorker, auth401RetryCount) {
+        var usedRetries = Number(auth401RetryCount || 0);
+        if (usedRetries >= 1) {
+          return false;
+        }
         if (currentSession.provider === "dropbox" && currentSession.refreshToken) {
           var refreshed = await refreshDropboxAccessToken(currentSession.refreshToken);
           if (refreshed && refreshed.accessToken) {
             currentSession.accessToken = refreshed.accessToken;
             currentSession.accessExpiresAt = refreshed.accessExpiresAt;
             savePersistedSession(currentSession);
-            await verifyPassAndBootReader("", canReuseWorker);
+            await verifyPassAndBootReader("", canReuseWorker, usedRetries + 1);
             return true;
           }
         }
@@ -1435,7 +1502,7 @@
             currentSession.refreshToken = odRefreshed.refreshToken || currentSession.refreshToken;
             currentSession.accessExpiresAt = odRefreshed.accessExpiresAt;
             savePersistedSession(currentSession);
-            await verifyPassAndBootReader("", canReuseWorker);
+            await verifyPassAndBootReader("", canReuseWorker, usedRetries + 1);
             return true;
           }
         }
@@ -1448,7 +1515,8 @@
         return false;
       }
 
-      async function verifyPassAndBootReader(claimOpt, reuseExistingWorkerToken) {
+      async function verifyPassAndBootReader(claimOpt, reuseExistingWorkerToken, _auth401RetryCount) {
+        var auth401RetryCount = Number(_auth401RetryCount || 0);
         entitleGateCard.style.display = "none";
         var inviteCode = "";
         var einkClaim = null;
@@ -1509,9 +1577,9 @@
             if (authResp.status === 401) {
               var verifiedMail401 = authData.verifiedEmail || "";
               if (verifiedMail401) currentSession.email = verifiedMail401;
-              var recovered = await tryRefreshCloudTokenOn401(reuseExistingWorkerToken);
+              var recovered = await tryRefreshCloudTokenOn401(reuseExistingWorkerToken, auth401RetryCount);
               if (recovered) return;
-              showStatus(authData.error || "雲端登入憑證無效，請重新登入。", true);
+              showStatus(authData.error || "雲端登入憑證無效或重試後仍過期（HTTP 401），請重新點擊登入。", true);
               return;
             }
 
@@ -1527,7 +1595,7 @@
                 preloadedCloudResult = await cloudPromise;
               } catch (cloudPreErr) {
                 if (cloudPreErr && cloudPreErr.status === 401) {
-                  var rec2 = await tryRefreshCloudTokenOn401(false);
+                  var rec2 = await tryRefreshCloudTokenOn401(false, auth401RetryCount);
                   if (rec2) return;
                 }
                 preloadedCloudResult = null;
@@ -1603,10 +1671,10 @@
             if (canReuseWorker && loadErr && loadErr.isBundleAuth) {
               currentSession.workerToken = "";
               currentSession.workerExpiresAt = 0;
-              return verifyPassAndBootReader("", false);
+              return verifyPassAndBootReader("", false, auth401RetryCount);
             }
             if (loadErr && loadErr.status === 401) {
-              var recoveredLoad = await tryRefreshCloudTokenOn401(canReuseWorker);
+              var recoveredLoad = await tryRefreshCloudTokenOn401(canReuseWorker, auth401RetryCount);
               if (recoveredLoad) return;
             }
             throw loadErr;
@@ -1669,6 +1737,29 @@
               }
               return "";
             },
+            onRequestGoogleReauth: function (emailHint, edition) {
+              return requestGoogleReauthInPlace(emailHint, edition);
+            },
+            onSwitchGoogleEdition: function (targetEd) {
+              var nextEd = targetEd === "friends" ? "friends" : "standard";
+              var prevMail = currentSession.email || "";
+              setGoogleEdition(nextEd, true);
+              resetToGate(
+                nextEd === "friends"
+                  ? "🤝 正在切換至「親友版 Google Drive 專屬通道」，請於彈出視窗完成授權…"
+                  : "☁️ 正在切回「正式版／電子紙版 Google Drive 通道」，請於彈出視窗完成授權…",
+                false,
+                { keepGoogleHint: false }
+              );
+              initGisIfReady();
+              var client = getOrCreateTokenClient(nextEd);
+              if (client) {
+                activeAuthGoogleEdition = nextEd;
+                var reqOpts = { prompt: "" };
+                if (prevMail) reqOpts.hint = prevMail;
+                client.requestAccessToken(reqOpts);
+              }
+            },
             onSignOut: function () {
               if (currentSession.provider === "google" && currentSession.accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
                 try { window.google.accounts.oauth2.revoke(currentSession.accessToken, function () {}); } catch (_) {}
@@ -1680,7 +1771,7 @@
                   }).catch(function () {});
                 } catch (_) {}
               }
-              resetToGate("已安全登出並清除本機登入憑證。", false);
+              resetToGate("已安全登出並清除本機登入憑證。", false, { clearWorkspacePrefs: true });
             },
             onAuthExpired: function (msg) {
               var isGoogle = currentSession.provider === "google";
@@ -1791,7 +1882,7 @@
       }
 
       gateSignOutBtn.addEventListener("click", function () {
-        resetToGate("已登出雲端帳號，請選擇其他帳號重新登入。", false);
+        resetToGate("已登出雲端帳號，請選擇其他帳號重新登入。", false, { clearWorkspacePrefs: true });
       });
 
       if (recheckCloudProBtn) {
