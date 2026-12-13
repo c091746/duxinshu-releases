@@ -88,8 +88,8 @@
       <h3>2. 官網／GitHub 無商店電子紙獨立版（Standalone E-Ink APK Edition）與內部親友測試版</h3>
       <p>無商店電子紙獨立版專為未內建 Google Play 商店之開放式電子紙閱讀器（如文石 BOOX、MooInk、HyRead 等）提供：</p>
       <ul>
-        <li><strong>不可逆雜湊裝置碼與授權驗證</strong>：僅在您主動線上購買／查詢單機永久啟用碼，或透過同一雲端帳號連動啟用 Google Play 買斷資格（每筆訂單最多綁定 2 台閱讀器）時，App 會將本機以 <code>ANDROID_ID</code> 加鹽計算之<strong>不可逆 8 碼 SHA-256 雜湊裝置碼（<code>XXXX-XXXX</code>，絕不收集 IMEI、MAC 位址或硬體序號）</strong>及加密收據簽章，經由 <code>HTTPS</code> 傳送至授權驗證服務（<code>duxinshu-license.duxinshu.workers.dev</code>）簽發離線憑證。</li>
-        <li><strong>獨立版金流處理</strong>：官網單機啟用碼付款由第三方合格金流商「藍新金流（NewebPay）」加密處理，開發者僅接收訂單編號、授權裝置碼與寄送啟用碼所需之電子信箱（該信箱亦用於自助查碼及網頁版閱讀器開通核對），絕不經手或儲存信用卡號與銀行帳號。（非公開內部親友測試版 <code>com.duxinshu.reader</code> 則僅於檢查更新時連線私密加密更新通道核對最新組建編號並於本機解密驗證安裝包，不上傳任何閱讀資料。）</li>
+        <li><strong>不可逆雜湊裝置碼與授權驗證</strong>：僅在您主動線上購買／查詢單機永久啟用碼，或透過同一雲端帳號連動啟用 Google Play 買斷資格（每筆訂單最多綁定 2 台閱讀器）時，App 會將本機以 <code>ANDROID_ID</code>（少數讀不到此值的閱讀器改用本機隨機產生之識別值）加鹽計算之<strong>不可逆 8 碼 SHA-256 雜湊裝置碼（<code>XXXX-XXXX</code>，絕不收集 IMEI、MAC 位址或硬體序號）</strong>及加密收據簽章，經由 <code>HTTPS</code> 傳送至授權驗證服務（<code>duxinshu-license.duxinshu.workers.dev</code>）簽發離線憑證。</li>
+        <li><strong>獨立版金流處理</strong>：官網單機啟用碼付款由第三方合格金流商「藍新金流（NewebPay）」加密處理，開發者僅接收訂單編號、授權裝置碼與寄送啟用碼所需之電子信箱（該信箱亦用於自助查碼及網頁版閱讀器開通核對），絕不經手或儲存信用卡號與銀行帳號。付款成功後的啟用碼通知信由郵件寄送服務商 Resend 代為寄出，僅傳送收件信箱與信件內容（訂單編號、裝置碼、啟用碼與開通步驟）。Google Play 買斷讀者連動電子紙或開通網頁閱讀器時，授權伺服器會以購買憑證向 Google Play Developer API 查詢該筆訂單是否仍有效或已退款。（非公開內部親友測試版 <code>com.duxinshu.reader</code> 則僅於檢查更新時連線私密加密更新通道核對最新組建編號並於本機解密驗證安裝包，不上傳任何閱讀資料。）</li>
       </ul>
     </div>
     <div class="edition-box">
