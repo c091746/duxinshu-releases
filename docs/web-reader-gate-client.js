@@ -1917,6 +1917,20 @@
         });
       }
 
+      function stripInvisibleAndSpace(raw) {
+        return String(raw || "")
+          .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\s\u00A0\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]+/g, "");
+      }
+
+      function sanitizeEinkCredentialInput(raw) {
+        var cleaned = stripInvisibleAndSpace(raw);
+        var normalizedDash = cleaned.replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-").replace(/\uFF3F/g, "_");
+        if (/^DXS1-/i.test(normalizedDash)) {
+          return "DXS1-" + normalizedDash.slice(5);
+        }
+        return cleaned;
+      }
+
       if (einkBindForm) {
         einkBindForm.addEventListener("submit", function (e) {
           e.preventDefault();
@@ -1924,8 +1938,10 @@
             resetToGate("請先登入您的 Google Drive、Dropbox 或 OneDrive 雲端帳號。", true);
             return;
           }
-          var devVal = einkDeviceInput.value.trim();
-          var credVal = einkCredInput.value.trim();
+          var devVal = stripInvisibleAndSpace(einkDeviceInput.value);
+          var credVal = sanitizeEinkCredentialInput(einkCredInput.value);
+          einkDeviceInput.value = devVal;
+          einkCredInput.value = credVal;
           if (!devVal || !credVal) return;
           einkBindBtn.disabled = true;
           einkBindBtn.textContent = "⏳ 驗證電子紙買斷資格中…";
@@ -1942,7 +1958,8 @@
           resetToGate("請先登入您的 Google Drive、Dropbox 或 OneDrive 雲端帳號。", true);
           return;
         }
-        var codeVal = inviteCodeInput.value.trim();
+        var codeVal = stripInvisibleAndSpace(inviteCodeInput.value).replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-");
+        inviteCodeInput.value = codeVal;
         if (!codeVal) return;
         inviteRedeemBtn.disabled = true;
         inviteRedeemBtn.textContent = "⏳ 驗證並綁定中…";
