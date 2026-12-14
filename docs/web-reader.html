@@ -3,9 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#194730" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="讀欣樹閱讀器" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://accounts.google.com https://cdn.jsdelivr.net https://duxinshu-license.duxinshu.workers.dev; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://duxinshu-license.duxinshu.workers.dev https://cdn.jsdelivr.net https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://*.googleapis.com https://*.googleusercontent.com https://api.dropboxapi.com https://content.dropboxapi.com https://*.dropboxusercontent.com https://login.microsoftonline.com https://graph.microsoft.com https://*.microsoftpersonalcontent.com https://*.files.1drv.com https://*.1drv.com https://*.1drv.ms https://*.onedrive.live.com https://*.onedrive.com https://*.livefilestore.com https://*.storage.live.com https://*.sharepoint.com https://*.sharepointonline.com https://*.svc.ms https://*.blob.core.windows.net; frame-src https://accounts.google.com; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; manifest-src 'self'; object-src 'none'; script-src 'self' https://accounts.google.com https://cdn.jsdelivr.net https://duxinshu-license.duxinshu.workers.dev; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://duxinshu-license.duxinshu.workers.dev https://cdn.jsdelivr.net https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://*.googleapis.com https://*.googleusercontent.com https://api.dropboxapi.com https://content.dropboxapi.com https://*.dropboxusercontent.com https://login.microsoftonline.com https://graph.microsoft.com https://*.microsoftpersonalcontent.com https://*.files.1drv.com https://*.1drv.com https://*.1drv.ms https://*.onedrive.live.com https://*.onedrive.com https://*.livefilestore.com https://*.storage.live.com https://*.sharepoint.com https://*.sharepointonline.com https://*.svc.ms https://*.blob.core.windows.net; frame-src https://accounts.google.com; form-action 'self';" />
   <title>網頁版雲端閱讀器（完整買斷版免費享有）｜ 讀欣樹電子書閱讀器官方網站</title>
+  <link rel="manifest" href="./web-reader.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/app-icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <meta name="description" content="《讀欣樹》網頁版雲端閱讀器（完整買斷版免費附贈・不另收費）：登入 Google Drive、Dropbox 或 OneDrive 立即接續閱讀 EPUB、TXT、PDF、CBZ、MOBI、AZW3，進度、書籤、劃線筆記、詞彙替換與 PDF 手寫批註與 Android 及電子紙閱讀器雙向即時同步。" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="網頁版雲端閱讀器（完整買斷版免費享有）｜ 讀欣樹" />
@@ -79,6 +87,31 @@
 
     <div id="pendingInviteBanner" class="wr-invite-banner"></div>
 
+    <div id="pwaInstallCard" class="wr-invite-banner" style="background:#F4F9F6;border-color:#9EC8B0;display:none;margin-top:12px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="flex:1;min-width:240px;">
+          <div id="pwaInstallTitle" style="font-size:0.94rem;color:#14462C;font-weight:800;">📲 可安裝為獨立桌面閱讀器 App（支援斷網離線開書）</div>
+          <div id="pwaInstallDesc" style="font-size:0.83rem;color:#395A48;font-weight:500;margin-top:3px;line-height:1.55;">安裝後擁有無網址列全螢幕閱讀視窗，勾選「記住登入狀態」後即使在飛機、高鐵無網路環境也能直接開啟已快取書籍閱讀！</div>
+        </div>
+        <div class="wr-resume-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button id="pwaInstallBtn" type="button" class="btn btn-primary" style="padding:8px 15px;font-size:0.86rem;display:none;">📲 安裝桌面閱讀器</button>
+          <button id="pwaDismissBtn" type="button" class="btn btn-outline" style="padding:7px 11px;font-size:0.82rem;">稍後</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="offlineResumeCard" class="wr-invite-banner" style="background:#FFF8EA;border-color:#E2BC6B;color:#5B3A06;display:none;margin-top:12px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="flex:1;min-width:240px;">
+          <div style="font-size:0.94rem;color:#5B3A06;font-weight:800;">✈️ 偵測到本機離線書櫃快取（無網路亦可直接開書閱讀）</div>
+          <div id="offlineResumeMeta" style="font-size:0.83rem;color:#6E4B10;font-weight:500;margin-top:3px;"></div>
+        </div>
+        <div class="wr-resume-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="offlineResumeBtn" type="button" class="btn btn-primary" style="padding:8px 16px;font-size:0.88rem;">✈️ 離線開啟已快取書櫃</button>
+        </div>
+      </div>
+    </div>
+
     <div id="quickResumeCard" class="wr-invite-banner" style="background:#EEF7F2;border-color:#7BB897;display:none;margin-top:12px;">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div>
@@ -87,6 +120,7 @@
         </div>
         <div class="wr-resume-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="quickResumeBtn" type="button" class="btn btn-primary" style="padding:8px 16px;font-size:0.88rem;" disabled>⏳ 載入 Google 元件中…</button>
+          <button id="quickResumeOfflineBtn" type="button" class="btn btn-outline" style="padding:8px 13px;font-size:0.84rem;display:none;">✈️ 離線開啟快取書櫃</button>
           <button id="quickResumeForgetBtn" type="button" class="btn btn-outline" style="padding:8px 12px;font-size:0.84rem;">清除記憶帳號</button>
         </div>
       </div>
@@ -95,7 +129,7 @@
     <div style="margin:12px 0 4px;">
       <label style="display:inline-flex;align-items:flex-start;gap:8px;font-size:0.86rem;color:#234935;font-weight:600;cursor:pointer;line-height:1.55;">
         <input type="checkbox" id="rememberDeviceChk" style="margin-top:3px;accent-color:#1E5E3F;" />
-        <span>在這台個人專用裝置記住登入狀態（為保護憑證安全預設關閉，僅暫存於本分頁 <code>sessionStorage</code> 並於關閉分頁時自動清除；勾選後 Dropbox／OneDrive 可跨重開免重登，共用電腦請勿勾選）</span>
+        <span>在這台個人專用裝置記住登入狀態（為保護憑證安全預設關閉，僅暫存於本分頁 <code>sessionStorage</code> 並於關閉分頁時自動清除；<strong>勾選後支援 PWA 桌面 App 斷網離線開書</strong>且 Dropbox／OneDrive 可跨重開免重登，共用電腦請勿勾選）</span>
       </label>
     </div>
 
@@ -210,8 +244,8 @@
         電腦大螢幕反白劃線寫心得、收攏同步 Android 套書與集數順序、批次編輯書名與作者，立即同步回手機與電子紙閱讀器，絕不覆蓋您的自由筆記與小屋存檔。
       </div>
       <div class="wr-mini-feat">
-        <strong>🎨 14 款紙色 × 繁體右起直排</strong>
-        完整延續《讀欣樹》14 款護眼紙色、字體字級調整、繁體直排直書與即時繁簡轉換，並內建瀏覽器離線書檔快取。
+        <strong>📲 桌面 App 安裝 × 斷網離線開書</strong>
+        支援 Chrome／Edge 網址列一鍵安裝為獨立桌面 App（以及 iPad／iPhone 加入主畫面全螢幕模式），已快取書檔在飛機、高鐵無網路時也能直接開啟閱讀，連網後自動補同步進度與筆記。
       </div>
       <div class="wr-mini-feat">
         <strong>🛡️ 零書檔經手伺服器承諾</strong>
@@ -227,7 +261,7 @@
   <!-- 通過通行證驗證後，由 Worker 動態載入的核心閱讀器掛載區 -->
   <div id="readerMount"></div>
 
-  <script src="./web-reader-gate-client.js?v=20261213"></script>
+  <script src="./web-reader-gate-client.js?v=20261215"></script>
   <script src="./site-assistant.js?v=1.26.17"></script>
   <script id="gisClientScript" src="https://accounts.google.com/gsi/client" async defer></script>
 </body>

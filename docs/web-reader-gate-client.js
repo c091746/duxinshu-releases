@@ -47,9 +47,18 @@
       var customOneDriveClientInput = document.getElementById("customOneDriveClientInput");
       var statusBox = document.getElementById("statusBox");
       var pendingInviteBanner = document.getElementById("pendingInviteBanner");
+      var pwaInstallCard = document.getElementById("pwaInstallCard");
+      var pwaInstallTitle = document.getElementById("pwaInstallTitle");
+      var pwaInstallDesc = document.getElementById("pwaInstallDesc");
+      var pwaInstallBtn = document.getElementById("pwaInstallBtn");
+      var pwaDismissBtn = document.getElementById("pwaDismissBtn");
+      var offlineResumeCard = document.getElementById("offlineResumeCard");
+      var offlineResumeMeta = document.getElementById("offlineResumeMeta");
+      var offlineResumeBtn = document.getElementById("offlineResumeBtn");
       var quickResumeCard = document.getElementById("quickResumeCard");
       var quickResumeMeta = document.getElementById("quickResumeMeta");
       var quickResumeBtn = document.getElementById("quickResumeBtn");
+      var quickResumeOfflineBtn = document.getElementById("quickResumeOfflineBtn");
       var quickResumeForgetBtn = document.getElementById("quickResumeForgetBtn");
       var rememberDeviceChk = document.getElementById("rememberDeviceChk");
       var entitleGateCard = document.getElementById("entitleGateCard");
@@ -70,8 +79,15 @@
       var LEGACY_REMEMBER_PREF_KEY = "dxs_wr_remember_device_v1";
       var REMEMBER_PREF_KEY = "dxs_wr_remember_optin_v2";
       var SESSION_STORAGE_KEY = "dxs_wr_saved_session_v1";
+      var OFFLINE_LEASE_TTL_MS = 14 * 86400 * 1000;
+      var AUTH_BUNDLE_CACHE_NAME = "dxs-wr-auth-bundle-v1";
+      var CANONICAL_BUNDLE_CACHE_URL = "https://duxinshu-license.duxinshu.workers.dev/__offline_cache__/web-reader-bundle-v1";
+      var CACHED_BUNDLE_SRI_KEY = "dxs_wr_cached_bundle_sri_v1";
+      var PWA_DISMISS_SESSION_KEY = "dxs_wr_pwa_banner_dismissed_v1";
 
       var gisLoaded = false;
+      var deferredInstallPrompt = null;
+      var activeReaderPwaNotify = null;
       var tokenClients = { standard: null, friends: null };
       var googleEdition = "standard";
       var activeAuthGoogleEdition = "standard";
@@ -80,6 +96,7 @@
       var currentSession = {
         provider: "",
         googleEdition: "standard",
+        onedriveClientId: "",
         accessToken: "",
         accessExpiresAt: 0,
         refreshToken: "",
@@ -90,8 +107,250 @@
         alternateWorkspaces: [],
         initialLibrary: null,
         workerToken: "",
-        workerExpiresAt: 0
+        workerExpiresAt: 0,
+        bundleIntegrity: "",
+        lastOnlineVerifiedAt: 0
       };
+
+      function isStandalonePwaMode() {
+        try {
+          if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+          if (window.navigator && window.navigator.standalone === true) return true;
+        } catch (_) {}
+        return false;
+      }
+
+      function isIosSafariInstallCandidate() {
+        if (isStandalonePwaMode()) return false;
+        var ua = (window.navigator && window.navigator.userAgent) ? String(window.navigator.userAgent) : "";
+        var isIos = /iPad|iPhone|iPod/.test(ua) || (window.navigator && window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
+        if (!isIos || window.MSStream) return false;
+        return /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+      }
+
+      function createOfflineSnapshotDb() {
+        var DB_NAME = "dxs_web_reader_offline_v1";
+        var STORE = "snapshots";
+        var openPromise = null;
+        function openDb() {
+          if (openPromise) return openPromise;
+          openPromise = new Promise(function (resolve) {
+            if (!window.indexedDB) { resolve(null); return; }
+            try {
+              var req = window.indexedDB.open(DB_NAME, 1);
+              req.onupgradeneeded = function () {
+                var db = req.result;
+                if (!db.objectStoreNames.contains(STORE)) {
+                  db.createObjectStore(STORE, { keyPath: "id" });
+                }
+              };
+              req.onsuccess = function () { resolve(req.result); };
+              req.onerror = function () { resolve(null); };
+            } catch (_) {
+              resolve(null);
+            }
+          });
+          return openPromise;
+        }
+        return {
+          getActive: function () {
+            return openDb().then(function (db) {
+              if (!db) return null;
+              return new Promise(function (resolve) {
+                try {
+                  var tx = db.transaction(STORE, "readonly");
+                  var req = tx.objectStore(STORE).get("active");
+                  req.onsuccess = function () { resolve(req.result || null); };
+                  req.onerror = function () { resolve(null); };
+                } catch (_) {
+                  resolve(null);
+                }
+              });
+            });
+          },
+          saveActive: function (record) {
+            return openDb().then(function (db) {
+              if (!db || !record) return;
+              return new Promise(function (resolve) {
+                try {
+                  var tx = db.transaction(STORE, "readwrite");
+                  tx.objectStore(STORE).put(Object.assign({}, record, { id: "active", savedAt: Date.now() }));
+                  tx.oncomplete = function () { resolve(); };
+                  tx.onerror = function () { resolve(); };
+                } catch (_) {
+                  resolve();
+                }
+              });
+            });
+          },
+          clear: function () {
+            return openDb().then(function (db) {
+              if (!db) return;
+              return new Promise(function (resolve) {
+                try {
+                  var tx = db.transaction(STORE, "readwrite");
+                  tx.objectStore(STORE).clear();
+                  tx.oncomplete = function () { resolve(); };
+                  tx.onerror = function () { resolve(); };
+                } catch (_) {
+                  resolve();
+                }
+              });
+            });
+          }
+        };
+      }
+      var offlineSnapshotDb = createOfflineSnapshotDb();
+
+      function purgeOfflineAuthAndSnapshot() {
+        offlineSnapshotDb.clear();
+        try { localStorage.removeItem(CACHED_BUNDLE_SRI_KEY); } catch (_) {}
+        try {
+          if (window.caches) {
+            window.caches.delete(AUTH_BUNDLE_CACHE_NAME).catch(function () {});
+          }
+        } catch (_) {}
+        try {
+          if (window.navigator && window.navigator.serviceWorker && window.navigator.serviceWorker.controller) {
+            window.navigator.serviceWorker.controller.postMessage({ type: "DXS_CLEAR_AUTH_CACHE" });
+          }
+        } catch (_) {}
+      }
+
+      function warmAuthBundleCache(workerToken, expectedIntegrity) {
+        if (!workerToken || !window.caches) return;
+        window.caches.open(AUTH_BUNDLE_CACHE_NAME).then(function (cache) {
+          return cache.match(CANONICAL_BUNDLE_CACHE_URL).then(function (existing) {
+            var savedSri = "";
+            try { savedSri = String(localStorage.getItem(CACHED_BUNDLE_SRI_KEY) || ""); } catch (_) {}
+            if (existing && (!expectedIntegrity || savedSri === expectedIntegrity)) {
+              return;
+            }
+            var bundleUrl = WORKER_BASE + "/api/v1/web-reader/bundle?token=" + encodeURIComponent(workerToken);
+            return fetch(bundleUrl, { mode: "cors", credentials: "omit" }).then(function (resp) {
+              if (resp && resp.status === 200 && resp.type === "cors") {
+                return cache.put(CANONICAL_BUNDLE_CACHE_URL, resp).then(function () {
+                  if (expectedIntegrity) {
+                    try { localStorage.setItem(CACHED_BUNDLE_SRI_KEY, expectedIntegrity); } catch (_) {}
+                  }
+                });
+              }
+            });
+          });
+        }).catch(function () {});
+      }
+
+      function persistOfflineSnapshotPatch(patch) {
+        if (!currentSession || !currentSession.provider || !currentSession.email) return;
+        offlineSnapshotDb.getActive().then(function (prev) {
+          var sameAccount = Boolean(
+            prev &&
+            prev.provider === currentSession.provider &&
+            String(prev.email || "").toLowerCase() === String(currentSession.email || "").toLowerCase() &&
+            (currentSession.provider !== "google" || (prev.googleEdition || "standard") === (currentSession.googleEdition || "standard"))
+          );
+          var base = sameAccount ? prev : {};
+          var nextRec = {
+            provider: currentSession.provider,
+            googleEdition: currentSession.googleEdition || "standard",
+            onedriveClientId: currentSession.onedriveClientId || "",
+            email: currentSession.email,
+            displayName: currentSession.displayName || base.displayName || "",
+            entitlementLabel: currentSession.entitlementLabel || base.entitlementLabel || "完整買斷版網頁權限",
+            workspace: (patch && patch.workspace !== undefined) ? patch.workspace : (currentSession.workspace || base.workspace || null),
+            alternateWorkspaces: (patch && patch.alternateWorkspaces !== undefined) ? patch.alternateWorkspaces : (currentSession.alternateWorkspaces || base.alternateWorkspaces || []),
+            activeWsIdx: (patch && typeof patch.activeWsIdx === "number") ? patch.activeWsIdx : (typeof currentSession.activeWsIdx === "number" ? currentSession.activeWsIdx : Number(base.activeWsIdx || 0)),
+            workspacePrefKey: (patch && patch.workspacePrefKey !== undefined) ? patch.workspacePrefKey : (currentSession.workspacePrefKey || base.workspacePrefKey || ""),
+            library: (patch && patch.library) ? patch.library : (currentSession.initialLibrary || base.library || null),
+            notesVault: (patch && patch.notesVault) ? patch.notesVault : (base.notesVault || null),
+            bundleIntegrity: currentSession.bundleIntegrity || base.bundleIntegrity || "",
+            lastOnlineVerifiedAt: Number(currentSession.lastOnlineVerifiedAt || base.lastOnlineVerifiedAt || 0)
+          };
+          if (!nextRec.library) return;
+          return offlineSnapshotDb.saveActive(nextRec);
+        }).catch(function () {});
+      }
+
+      function registerWebReaderServiceWorker() {
+        if (!("serviceWorker" in navigator)) return;
+        if (window.location.protocol !== "https:" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+          return;
+        }
+        navigator.serviceWorker.register("./web-reader-sw.js", { scope: "./" }).catch(function () {});
+      }
+
+      function updatePwaInstallBannerUi() {
+        if (!pwaInstallCard) return;
+        var dismissed = false;
+        try { dismissed = sessionStorage.getItem(PWA_DISMISS_SESSION_KEY) === "1"; } catch (_) {}
+        if (isStandalonePwaMode() || dismissed) {
+          pwaInstallCard.style.display = "none";
+          return;
+        }
+        if (deferredInstallPrompt) {
+          if (pwaInstallTitle) pwaInstallTitle.textContent = "📲 可一鍵安裝為獨立桌面閱讀器 App（支援斷網離線開書）";
+          if (pwaInstallDesc) pwaInstallDesc.textContent = "像電腦原生軟體一樣擁有無網址列純淨視窗，並可釘選在 Dock／工作列；搭配勾選「記住登入狀態」，飛機／高鐵斷網也能直接開啟已快取書籍！";
+          if (pwaInstallBtn) pwaInstallBtn.style.display = "inline-flex";
+          pwaInstallCard.style.display = "block";
+          return;
+        }
+        if (isIosSafariInstallCandidate()) {
+          if (pwaInstallTitle) pwaInstallTitle.textContent = "📲 iPad／iPhone 可加入主畫面成為獨立閱讀 App（支援離線開書）";
+          if (pwaInstallDesc) pwaInstallDesc.textContent = "點選 Safari 工具列的「分享 ⬆️ → 加入主畫面」，並勾選下方「記住登入狀態」，即可擁有無網址列全螢幕閱讀視窗且斷網也能開書！";
+          if (pwaInstallBtn) pwaInstallBtn.style.display = "none";
+          pwaInstallCard.style.display = "block";
+          return;
+        }
+        pwaInstallCard.style.display = "none";
+      }
+
+      function triggerPwaInstallPrompt() {
+        if (!deferredInstallPrompt) return Promise.resolve(false);
+        var promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        return Promise.resolve()
+          .then(function () { return promptEvent.prompt(); })
+          .then(function () { return promptEvent.userChoice ? promptEvent.userChoice : { outcome: "accepted" }; })
+          .then(function (choice) {
+            var accepted = Boolean(choice && choice.outcome === "accepted");
+            if (!accepted) {
+              deferredInstallPrompt = null;
+            }
+            updatePwaInstallBannerUi();
+            if (typeof activeReaderPwaNotify === "function") activeReaderPwaNotify();
+            return accepted;
+          })
+          .catch(function () {
+            updatePwaInstallBannerUi();
+            if (typeof activeReaderPwaNotify === "function") activeReaderPwaNotify();
+            return false;
+          });
+      }
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updatePwaInstallBannerUi();
+        if (typeof activeReaderPwaNotify === "function") activeReaderPwaNotify();
+      });
+
+      window.addEventListener("appinstalled", function () {
+        deferredInstallPrompt = null;
+        updatePwaInstallBannerUi();
+        if (typeof activeReaderPwaNotify === "function") activeReaderPwaNotify();
+      });
+
+      if (pwaInstallBtn) {
+        pwaInstallBtn.addEventListener("click", function () {
+          triggerPwaInstallPrompt();
+        });
+      }
+      if (pwaDismissBtn) {
+        pwaDismissBtn.addEventListener("click", function () {
+          try { sessionStorage.setItem(PWA_DISMISS_SESSION_KEY, "1"); } catch (_) {}
+          updatePwaInstallBannerUi();
+        });
+      }
 
       function isRememberDeviceEnabled() {
         if (rememberDeviceChk) return Boolean(rememberDeviceChk.checked);
@@ -107,6 +366,11 @@
         } catch (_) {}
         if (!enabled) {
           try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+          var hasTabSession = false;
+          try { hasTabSession = Boolean(sessionStorage.getItem(SESSION_STORAGE_KEY)); } catch (_) {}
+          if (!hasTabSession) {
+            purgeOfflineAuthAndSnapshot();
+          }
         }
         if (rememberDeviceChk) {
           rememberDeviceChk.checked = enabled;
@@ -117,6 +381,10 @@
             if (existing) savePersistedSession(existing);
             if (!next) {
               try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+              if (!currentSession || !currentSession.provider) {
+                purgeOfflineAuthAndSnapshot();
+                refreshOfflineResumeCards(null);
+              }
             }
           });
         }
@@ -157,7 +425,9 @@
           displayName: sess.displayName || "",
           entitlementLabel: sess.entitlementLabel || "",
           workerToken: sess.workerToken || "",
-          workerExpiresAt: Number(sess.workerExpiresAt || 0)
+          workerExpiresAt: Number(sess.workerExpiresAt || 0),
+          bundleIntegrity: sess.bundleIntegrity || "",
+          lastOnlineVerifiedAt: Number(sess.lastOnlineVerifiedAt || 0)
         });
         try {
           if (isRememberDeviceEnabled()) {
@@ -196,12 +466,58 @@
             displayName: keepGoogleHint.displayName || "",
             entitlementLabel: keepGoogleHint.entitlementLabel || "",
             workerToken: keepGoogleHint.workerToken || "",
-            workerExpiresAt: Number(keepGoogleHint.workerExpiresAt || 0)
+            workerExpiresAt: Number(keepGoogleHint.workerExpiresAt || 0),
+            bundleIntegrity: keepGoogleHint.bundleIntegrity || "",
+            lastOnlineVerifiedAt: Number(keepGoogleHint.lastOnlineVerifiedAt || 0)
           });
           return;
         }
         try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
         try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+        purgeOfflineAuthAndSnapshot();
+      }
+
+      function isOfflineSnapshotEligible(snap, savedHint) {
+        if (!snap || !snap.library || !snap.provider || !snap.email) return false;
+        if (savedHint && savedHint.provider && savedHint.email) {
+          if (snap.provider !== savedHint.provider) return false;
+          if (String(snap.email).toLowerCase() !== String(savedHint.email).toLowerCase()) return false;
+        }
+        var lastVerified = Math.max(
+          Number((savedHint && savedHint.lastOnlineVerifiedAt) || 0),
+          Number(snap.lastOnlineVerifiedAt || 0)
+        );
+        if (!lastVerified || (Date.now() - lastVerified) > OFFLINE_LEASE_TTL_MS) return false;
+        return true;
+      }
+
+      function refreshOfflineResumeCards(saved) {
+        var hint = saved !== undefined ? saved : loadPersistedSession();
+        offlineSnapshotDb.getActive().then(function (snap) {
+          var eligible = Boolean(hint && isOfflineSnapshotEligible(snap, hint));
+          if (quickResumeOfflineBtn) {
+            quickResumeOfflineBtn.style.display = (eligible && quickResumeCard && quickResumeCard.style.display !== "none")
+              ? "inline-flex"
+              : "none";
+          }
+          if (offlineResumeCard) {
+            var showStandaloneCard = Boolean(
+              eligible && (!quickResumeCard || quickResumeCard.style.display === "none")
+            );
+            if (showStandaloneCard) {
+              var bookCount = (snap.library && Array.isArray(snap.library.books))
+                ? snap.library.books.filter(function (b) { return b && !b.isFileDeletedArchive; }).length
+                : 0;
+              var provName = snap.provider === "dropbox" ? "Dropbox" : (snap.provider === "onedrive" ? "OneDrive" : "Google Drive");
+              if (offlineResumeMeta) {
+                offlineResumeMeta.textContent = "記憶帳號：" + snap.email + "（" + provName + " · 書櫃快照 " + bookCount + " 本藏書）";
+              }
+              offlineResumeCard.style.display = "block";
+            } else {
+              offlineResumeCard.style.display = "none";
+            }
+          }
+        }).catch(function () {});
       }
 
       function updateQuickResumeCard(saved) {
@@ -219,6 +535,7 @@
           rememberedGoogleHint = null;
           quickResumeCard.style.display = "none";
         }
+        refreshOfflineResumeCards(saved);
       }
 
       function setGoogleEdition(ed, persist) {
@@ -314,6 +631,7 @@
       }
 
       function resetToGate(noticeMsg, isError, opts) {
+        activeReaderPwaNotify = null;
         var keepHint = opts && opts.keepGoogleHint ? Object.assign({}, currentSession) : null;
         if (keepHint && keepHint.provider === "google" && keepHint.email) {
           clearPersistedSession(keepHint);
@@ -323,6 +641,7 @@
         currentSession = {
           provider: "",
           googleEdition: googleEdition,
+          onedriveClientId: "",
           accessToken: "",
           accessExpiresAt: 0,
           refreshToken: "",
@@ -333,7 +652,9 @@
           alternateWorkspaces: [],
           initialLibrary: null,
           workerToken: "",
-          workerExpiresAt: 0
+          workerExpiresAt: 0,
+          bundleIntegrity: "",
+          lastOnlineVerifiedAt: 0
         };
         try { sessionStorage.removeItem("dxs_wr_token"); } catch (_) {}
         if (opts && opts.clearWorkspacePrefs) {
@@ -349,6 +670,7 @@
         document.body.classList.remove("dwr-reading-active");
         gateContainer.style.display = "block";
         entitleGateCard.style.display = "none";
+        updatePwaInstallBannerUi();
         updateQuickResumeCard(loadPersistedSession());
         showStatus(noticeMsg || "", Boolean(isError));
       }
@@ -417,11 +739,21 @@
           client.requestAccessToken(reqOpts);
         });
       }
+      if (quickResumeOfflineBtn) {
+        quickResumeOfflineBtn.addEventListener("click", function () {
+          tryBootReaderOffline(loadPersistedSession(), true);
+        });
+      }
+      if (offlineResumeBtn) {
+        offlineResumeBtn.addEventListener("click", function () {
+          tryBootReaderOffline(loadPersistedSession(), true);
+        });
+      }
       if (quickResumeForgetBtn) {
         quickResumeForgetBtn.addEventListener("click", function () {
           clearPersistedSession(null);
           updateQuickResumeCard(null);
-          showStatus("已清除本機記憶的登入帳號。", false);
+          showStatus("已清除本機記憶的登入帳號與離線書櫃快照。", false);
         });
       }
 
@@ -991,13 +1323,21 @@
         form.set("grant_type", "refresh_token");
         form.set("refresh_token", refreshToken);
         form.set("scope", ONEDRIVE_SCOPES);
-        var resp = await fetch("https://login.microsoftonline.com/consumers/oauth2/v2.0/token", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: form.toString()
-        });
+        var resp;
+        try {
+          resp = await fetch("https://login.microsoftonline.com/consumers/oauth2/v2.0/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: form.toString()
+          });
+        } catch (_) {
+          return { networkError: true };
+        }
         var data = await resp.json().catch(function () { return {}; });
-        if (!resp.ok || !data.access_token) return null;
+        if (!resp.ok || !data.access_token) {
+          if (resp.status >= 500) return { networkError: true };
+          return null;
+        }
         var expiresInSec = Number(data.expires_in || 3600);
         return {
           accessToken: data.access_token,
@@ -1270,13 +1610,21 @@
         form.set("grant_type", "refresh_token");
         form.set("refresh_token", refreshToken);
         form.set("client_id", DROPBOX_APP_KEY);
-        var resp = await fetch("https://api.dropboxapi.com/oauth2/token", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: form.toString()
-        });
+        var resp;
+        try {
+          resp = await fetch("https://api.dropboxapi.com/oauth2/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: form.toString()
+          });
+        } catch (_) {
+          return { networkError: true };
+        }
         var data = await resp.json().catch(function () { return {}; });
-        if (!resp.ok || !data.access_token) return null;
+        if (!resp.ok || !data.access_token) {
+          if (resp.status >= 500) return { networkError: true };
+          return null;
+        }
         var expiresInSec = Number(data.expires_in || 14400);
         return {
           accessToken: data.access_token,
@@ -1466,34 +1814,244 @@
         var ticket = opts && opts.ticket ? String(opts.ticket).trim() : "";
         var token = opts && opts.token ? String(opts.token).trim() : "";
         var integrity = opts && opts.integrity ? String(opts.integrity).trim() : "";
-        var qs = ticket
-          ? ("ticket=" + encodeURIComponent(ticket))
-          : ("token=" + encodeURIComponent(token));
-        return new Promise(function (resolve, reject) {
-          var s = document.createElement("script");
-          s.src = WORKER_BASE + "/api/v1/web-reader/bundle?" + qs;
-          s.async = true;
-          s.crossOrigin = "anonymous";
-          if (integrity) {
-            s.integrity = integrity;
-          }
-          s.onload = function () {
-            try { s.remove(); } catch (_) {}
-            if (typeof window.__DXS_WEB_READER_BOOT__ !== "function") {
-              reject(new Error("核心閱讀器初始化異常，請重新整理後再試。"));
-              return;
+        var allowOffline = Boolean(opts && opts.allowOffline);
+        var params = [];
+        if (ticket) params.push("ticket=" + encodeURIComponent(ticket));
+        else if (token) params.push("token=" + encodeURIComponent(token));
+        if (allowOffline) params.push("allow_offline=1");
+
+        var waitSwReady = (allowOffline && window.navigator && window.navigator.serviceWorker && !window.navigator.serviceWorker.controller)
+          ? Promise.race([
+              window.navigator.serviceWorker.ready.catch(function () {}),
+              new Promise(function (r) { setTimeout(r, 1200); })
+            ])
+          : Promise.resolve();
+
+        return waitSwReady.then(function () {
+          return new Promise(function (resolve, reject) {
+            var s = document.createElement("script");
+            s.src = WORKER_BASE + "/api/v1/web-reader/bundle?" + params.join("&");
+            s.async = true;
+            s.crossOrigin = "anonymous";
+            if (integrity) {
+              s.integrity = integrity;
             }
-            resolve(true);
-          };
-          s.onerror = function () {
-            try { s.remove(); } catch (_) {}
-            var bErr = new Error("核心閱讀器載入或完整性驗證（SRI）失敗，請重新登入。");
-            bErr.status = 403;
-            bErr.isBundleAuth = true;
-            reject(bErr);
-          };
-          document.head.appendChild(s);
+            s.onload = function () {
+              try { s.remove(); } catch (_) {}
+              if (typeof window.__DXS_WEB_READER_BOOT__ !== "function") {
+                reject(new Error("核心閱讀器初始化異常，請重新整理後再試。"));
+                return;
+              }
+              resolve(true);
+            };
+            s.onerror = function () {
+              try { s.remove(); } catch (_) {}
+              var bErr = new Error("核心閱讀器載入或完整性驗證（SRI）失敗，請重新登入。");
+              bErr.status = 403;
+              bErr.isBundleAuth = true;
+              reject(bErr);
+            };
+            document.head.appendChild(s);
+          });
         });
+      }
+
+      function isLikelyNetworkFailure(err) {
+        if (!err) return false;
+        if (err.isBundleAuth || typeof err.status === "number") return false;
+        if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+        var msg = String(err.message || err || "");
+        return /Failed to fetch|NetworkError|Load failed|網路連線|network/i.test(msg);
+      }
+
+      function mountCoreReader(extraOpts) {
+        var opts = extraOpts || {};
+        if (typeof window.__DXS_WEB_READER_BOOT__ !== "function") {
+          throw new Error("核心閱讀器初始化異常，請重新整理後再試。");
+        }
+
+        showStatus("", false);
+        gateContainer.style.display = "none";
+        entitleGateCard.style.display = "none";
+        if (quickResumeCard) quickResumeCard.style.display = "none";
+        if (offlineResumeCard) offlineResumeCard.style.display = "none";
+        if (pwaInstallCard) pwaInstallCard.style.display = "none";
+
+        var resolvedProviderLabel = currentSession.provider === "dropbox"
+          ? "📦 Dropbox"
+          : (currentSession.provider === "onedrive"
+              ? "🟦 OneDrive"
+              : (GOOGLE_PROFILES[currentSession.googleEdition] || GOOGLE_PROFILES.standard).providerLabel);
+
+        window.__DXS_WEB_READER_BOOT__({
+          mountEl: readerMount,
+          provider: currentSession.provider,
+          googleEdition: currentSession.googleEdition,
+          providerLabel: resolvedProviderLabel,
+          accessToken: currentSession.accessToken,
+          email: currentSession.email,
+          displayName: currentSession.displayName,
+          entitlementLabel: currentSession.entitlementLabel || "網頁閱讀終身通行證",
+          initialLibrary: currentSession.initialLibrary,
+          initialNotesVault: opts.initialNotesVault || null,
+          initialOfflineMode: Boolean(opts.initialOfflineMode),
+          workspace: currentSession.workspace,
+          alternateWorkspaces: currentSession.alternateWorkspaces,
+          activeWsIdx: currentSession.activeWsIdx,
+          workspacePrefKey: currentSession.workspacePrefKey,
+          onSaveOfflineSnapshot: function (patch) {
+            persistOfflineSnapshotPatch(patch);
+          },
+          canInstallPwa: function () {
+            return Boolean(deferredInstallPrompt) && !isStandalonePwaMode();
+          },
+          onTriggerInstallPwa: function () {
+            return triggerPwaInstallPrompt();
+          },
+          registerPwaStateListener: function (fn) {
+            activeReaderPwaNotify = typeof fn === "function" ? fn : null;
+          },
+          onRefreshAccessToken: async function () {
+            if (currentSession.provider === "dropbox" && currentSession.refreshToken) {
+              var nextTok = await refreshDropboxAccessToken(currentSession.refreshToken);
+              if (nextTok && nextTok.accessToken) {
+                currentSession.accessToken = nextTok.accessToken;
+                currentSession.accessExpiresAt = nextTok.accessExpiresAt;
+                savePersistedSession(currentSession);
+                return nextTok.accessToken;
+              }
+            }
+            if (currentSession.provider === "onedrive" && currentSession.refreshToken) {
+              var nextOd = await refreshOneDriveAccessToken(currentSession.refreshToken, currentSession.onedriveClientId);
+              if (nextOd && nextOd.accessToken) {
+                currentSession.accessToken = nextOd.accessToken;
+                currentSession.refreshToken = nextOd.refreshToken || currentSession.refreshToken;
+                currentSession.accessExpiresAt = nextOd.accessExpiresAt;
+                savePersistedSession(currentSession);
+                return nextOd.accessToken;
+              }
+            }
+            return "";
+          },
+          onRequestGoogleReauth: function (emailHint, edition) {
+            return requestGoogleReauthInPlace(emailHint, edition).then(function (tok) {
+              if (tok) {
+                currentSession.accessToken = tok;
+                savePersistedSession(currentSession);
+              }
+              return tok;
+            });
+          },
+          onSwitchGoogleEdition: function (targetEd) {
+            var nextEd = targetEd === "friends" ? "friends" : "standard";
+            var prevMail = currentSession.email || "";
+            setGoogleEdition(nextEd, true);
+            resetToGate(
+              nextEd === "friends"
+                ? "🤝 正在切換至「親友版 Google Drive 專屬通道」，請於彈出視窗完成授權…"
+                : "☁️ 正在切回「正式版／電子紙版 Google Drive 通道」，請於彈出視窗完成授權…",
+              false,
+              { keepGoogleHint: false }
+            );
+            initGisIfReady();
+            var client = getOrCreateTokenClient(nextEd);
+            if (client) {
+              activeAuthGoogleEdition = nextEd;
+              var reqOpts = { prompt: "" };
+              if (prevMail) reqOpts.hint = prevMail;
+              client.requestAccessToken(reqOpts);
+            }
+          },
+          onSignOut: function () {
+            if (currentSession.provider === "google" && currentSession.accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
+              try { window.google.accounts.oauth2.revoke(currentSession.accessToken, function () {}); } catch (_) {}
+            } else if (currentSession.provider === "dropbox" && currentSession.accessToken) {
+              try {
+                fetch("https://api.dropboxapi.com/2/auth/token/revoke", {
+                  method: "POST",
+                  headers: { Authorization: "Bearer " + currentSession.accessToken }
+                }).catch(function () {});
+              } catch (_) {}
+            }
+            resetToGate("已安全登出並清除本機登入憑證與離線快取快照。", false, { clearWorkspacePrefs: true });
+          },
+          onAuthExpired: function (msg) {
+            var isGoogle = currentSession.provider === "google";
+            resetToGate(
+              isGoogle ? "" : (msg || "雲端權杖已過期，請重新登入繼續閱讀。"),
+              !isGoogle,
+              { keepGoogleHint: isGoogle }
+            );
+          },
+          onTrackEvent: function (ev) {
+            if (window.dxsTrackEvent) window.dxsTrackEvent(ev);
+          }
+        });
+      }
+
+      async function tryBootReaderOffline(savedHint, explicitUserClick) {
+        try {
+          var snap = await offlineSnapshotDb.getActive();
+          if (!isOfflineSnapshotEligible(snap, savedHint)) {
+            if (explicitUserClick) {
+              showStatus("本機尚無可用的離線書櫃快照（或離線授權已超過 14 天），請先在有網路時勾選「記住登入狀態」並登入一次。", true);
+            }
+            return false;
+          }
+          showStatus("✈️ 正在載入本機離線書櫃與閱讀器核心…", false);
+          var savedSri = "";
+          try { savedSri = String(localStorage.getItem(CACHED_BUNDLE_SRI_KEY) || ""); } catch (_) {}
+          var integrityToUse = (savedHint && savedHint.bundleIntegrity) || snap.bundleIntegrity || savedSri || "";
+          var tokenToUse = (savedHint && savedHint.workerToken) || "";
+          await loadGatedBundleScript({
+            allowOffline: true,
+            token: tokenToUse,
+            integrity: integrityToUse
+          });
+
+          currentSession.provider = snap.provider;
+          currentSession.googleEdition = snap.googleEdition || "standard";
+          currentSession.onedriveClientId = (savedHint && savedHint.onedriveClientId) || snap.onedriveClientId || "";
+          var validSavedAccess = Boolean(
+            savedHint &&
+            savedHint.accessToken &&
+            Number(savedHint.accessExpiresAt || 0) > Date.now() + 30000
+          );
+          currentSession.accessToken = validSavedAccess ? savedHint.accessToken : "";
+          currentSession.accessExpiresAt = validSavedAccess ? Number(savedHint.accessExpiresAt || 0) : 0;
+          currentSession.refreshToken = (savedHint && savedHint.refreshToken) || "";
+          currentSession.email = snap.email || (savedHint && savedHint.email) || "";
+          currentSession.displayName = snap.displayName || (savedHint && savedHint.displayName) || "";
+          currentSession.entitlementLabel = snap.entitlementLabel || (savedHint && savedHint.entitlementLabel) || "完整買斷版網頁權限";
+          currentSession.workerToken = tokenToUse;
+          currentSession.workerExpiresAt = Number((savedHint && savedHint.workerExpiresAt) || 0);
+          currentSession.bundleIntegrity = integrityToUse;
+          currentSession.lastOnlineVerifiedAt = Math.max(
+            Number((savedHint && savedHint.lastOnlineVerifiedAt) || 0),
+            Number(snap.lastOnlineVerifiedAt || 0)
+          );
+          currentSession.workspace = snap.workspace || null;
+          currentSession.initialLibrary = snap.library;
+          currentSession.alternateWorkspaces = snap.alternateWorkspaces || [];
+          currentSession.activeWsIdx = Number(snap.activeWsIdx || 0);
+          currentSession.workspacePrefKey = snap.workspacePrefKey || "";
+
+          mountCoreReader({
+            initialOfflineMode: true,
+            initialNotesVault: snap.notesVault || null
+          });
+          return true;
+        } catch (offErr) {
+          if (explicitUserClick) {
+            var isOnlineNow = typeof navigator === "undefined" || navigator.onLine !== false;
+            if (isOnlineNow && offErr && offErr.isBundleAuth) {
+              showStatus("目前已連上網路且離線通行階段已逾 12 小時，請點選雲端登入或一鍵續簽以更新離線通行權限（無網路環境下 14 天內可直接離線開啟）。", true);
+            } else {
+              showStatus("無法啟動離線閱讀模式：請先在有網路時登入開啟一次書櫃以完成離線核心快取。", true);
+            }
+          }
+          return false;
+        }
       }
 
       async function tryRefreshCloudTokenOn401(canReuseWorker, auth401RetryCount) {
@@ -1635,6 +2193,9 @@
             }
 
             if (!authResp.ok || !authData.entitled || !authData.sessionToken) {
+              if (isRevokedReason) {
+                purgeOfflineAuthAndSnapshot();
+              }
               var verifiedMail = authData.verifiedEmail || "";
               currentSession.email = verifiedMail;
               // Clear invalid auto-filled pending code so user can correct it
@@ -1662,6 +2223,10 @@
             currentSession.workerExpiresAt = Number(authData.expiresAt || (Date.now() + 11 * 3600 * 1000));
             freshBundleTicket = String(authData.bundleTicket || "");
             freshBundleIntegrity = String(authData.bundleIntegrity || "");
+            if (freshBundleIntegrity) {
+              currentSession.bundleIntegrity = freshBundleIntegrity;
+            }
+            currentSession.lastOnlineVerifiedAt = Date.now();
             try { sessionStorage.setItem("dxs_wr_token", authData.sessionToken); } catch (_) {}
             savePersistedSession(currentSession);
 
@@ -1672,10 +2237,11 @@
             );
           }
 
+          var effectiveIntegrity = freshBundleIntegrity || currentSession.bundleIntegrity || "";
           var bundlePromise = loadGatedBundleScript({
             ticket: freshBundleTicket,
             token: currentSession.workerToken,
-            integrity: freshBundleIntegrity
+            integrity: effectiveIntegrity
           });
 
           var results;
@@ -1702,114 +2268,41 @@
           currentSession.alternateWorkspaces = results[0].alternateWorkspaces || [];
           currentSession.activeWsIdx = Number(results[0].activeWsIdx || 0);
           currentSession.workspacePrefKey = results[0].workspacePrefKey || "";
-
-          if (typeof window.__DXS_WEB_READER_BOOT__ !== "function") {
-            throw new Error("核心閱讀器初始化異常，請重新整理後再試。");
+          currentSession.lastOnlineVerifiedAt = Date.now();
+          if (effectiveIntegrity) {
+            currentSession.bundleIntegrity = effectiveIntegrity;
           }
-
-          showStatus("", false);
-          gateContainer.style.display = "none";
-          entitleGateCard.style.display = "none";
-          if (quickResumeCard) quickResumeCard.style.display = "none";
-
-          var resolvedProviderLabel = currentSession.provider === "dropbox"
-            ? "📦 Dropbox"
-            : (currentSession.provider === "onedrive"
-                ? "🟦 OneDrive"
-                : (GOOGLE_PROFILES[currentSession.googleEdition] || GOOGLE_PROFILES.standard).providerLabel);
-
-          window.__DXS_WEB_READER_BOOT__({
-            mountEl: readerMount,
-            provider: currentSession.provider,
-            googleEdition: currentSession.googleEdition,
-            providerLabel: resolvedProviderLabel,
-            accessToken: currentSession.accessToken,
-            email: currentSession.email,
-            displayName: currentSession.displayName,
-            entitlementLabel: currentSession.entitlementLabel || "網頁閱讀終身通行證",
-            initialLibrary: currentSession.initialLibrary,
+          savePersistedSession(currentSession);
+          warmAuthBundleCache(currentSession.workerToken, currentSession.bundleIntegrity);
+          persistOfflineSnapshotPatch({
             workspace: currentSession.workspace,
             alternateWorkspaces: currentSession.alternateWorkspaces,
             activeWsIdx: currentSession.activeWsIdx,
             workspacePrefKey: currentSession.workspacePrefKey,
-            onRefreshAccessToken: async function () {
-              if (currentSession.provider === "dropbox" && currentSession.refreshToken) {
-                var nextTok = await refreshDropboxAccessToken(currentSession.refreshToken);
-                if (nextTok && nextTok.accessToken) {
-                  currentSession.accessToken = nextTok.accessToken;
-                  currentSession.accessExpiresAt = nextTok.accessExpiresAt;
-                  savePersistedSession(currentSession);
-                  return nextTok.accessToken;
-                }
-              }
-              if (currentSession.provider === "onedrive" && currentSession.refreshToken) {
-                var nextOd = await refreshOneDriveAccessToken(currentSession.refreshToken, currentSession.onedriveClientId);
-                if (nextOd && nextOd.accessToken) {
-                  currentSession.accessToken = nextOd.accessToken;
-                  currentSession.refreshToken = nextOd.refreshToken || currentSession.refreshToken;
-                  currentSession.accessExpiresAt = nextOd.accessExpiresAt;
-                  savePersistedSession(currentSession);
-                  return nextOd.accessToken;
-                }
-              }
-              return "";
-            },
-            onRequestGoogleReauth: function (emailHint, edition) {
-              return requestGoogleReauthInPlace(emailHint, edition);
-            },
-            onSwitchGoogleEdition: function (targetEd) {
-              var nextEd = targetEd === "friends" ? "friends" : "standard";
-              var prevMail = currentSession.email || "";
-              setGoogleEdition(nextEd, true);
-              resetToGate(
-                nextEd === "friends"
-                  ? "🤝 正在切換至「親友版 Google Drive 專屬通道」，請於彈出視窗完成授權…"
-                  : "☁️ 正在切回「正式版／電子紙版 Google Drive 通道」，請於彈出視窗完成授權…",
-                false,
-                { keepGoogleHint: false }
-              );
-              initGisIfReady();
-              var client = getOrCreateTokenClient(nextEd);
-              if (client) {
-                activeAuthGoogleEdition = nextEd;
-                var reqOpts = { prompt: "" };
-                if (prevMail) reqOpts.hint = prevMail;
-                client.requestAccessToken(reqOpts);
-              }
-            },
-            onSignOut: function () {
-              if (currentSession.provider === "google" && currentSession.accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
-                try { window.google.accounts.oauth2.revoke(currentSession.accessToken, function () {}); } catch (_) {}
-              } else if (currentSession.provider === "dropbox" && currentSession.accessToken) {
-                try {
-                  fetch("https://api.dropboxapi.com/2/auth/token/revoke", {
-                    method: "POST",
-                    headers: { Authorization: "Bearer " + currentSession.accessToken }
-                  }).catch(function () {});
-                } catch (_) {}
-              }
-              resetToGate("已安全登出並清除本機登入憑證。", false, { clearWorkspacePrefs: true });
-            },
-            onAuthExpired: function (msg) {
-              var isGoogle = currentSession.provider === "google";
-              resetToGate(
-                isGoogle ? "" : (msg || "雲端權杖已過期，請重新登入繼續閱讀。"),
-                !isGoogle,
-                { keepGoogleHint: isGoogle }
-              );
-            },
-            onTrackEvent: function (ev) {
-              if (window.dxsTrackEvent) window.dxsTrackEvent(ev);
-            }
+            library: currentSession.initialLibrary
           });
+
+          mountCoreReader({ initialOfflineMode: false });
         } catch (err) {
+          if (!inviteCode && !einkClaim && !forceRecheckCloud && isLikelyNetworkFailure(err)) {
+            var bootedOffline = await tryBootReaderOffline(loadPersistedSession() || currentSession, false);
+            if (bootedOffline) return;
+          }
           showStatus("❌ 驗證或載入失敗：" + (err && err.message ? err.message : String(err)), true);
         }
       }
 
       async function tryAutoRestoreSession() {
         var saved = loadPersistedSession();
-        if (!saved || !saved.provider) return;
+        if (!saved || !saved.provider) {
+          refreshOfflineResumeCards(null);
+          return;
+        }
+
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          var bootedDirectOffline = await tryBootReaderOffline(saved, false);
+          if (bootedDirectOffline) return;
+        }
 
         if (saved.provider === "dropbox") {
           currentSession.provider = "dropbox";
@@ -1822,6 +2315,8 @@
           currentSession.entitlementLabel = saved.entitlementLabel || "網頁閱讀終身通行證";
           currentSession.workerToken = saved.workerToken || "";
           currentSession.workerExpiresAt = Number(saved.workerExpiresAt || 0);
+          currentSession.bundleIntegrity = saved.bundleIntegrity || "";
+          currentSession.lastOnlineVerifiedAt = Number(saved.lastOnlineVerifiedAt || 0);
 
           if (currentSession.accessToken && currentSession.accessExpiresAt > Date.now() + 30000) {
             await verifyPassAndBootReader("", true);
@@ -1835,6 +2330,13 @@
               currentSession.accessExpiresAt = refreshed.accessExpiresAt;
               savePersistedSession(currentSession);
               await verifyPassAndBootReader("", true);
+              return;
+            }
+            if (refreshed && refreshed.networkError) {
+              var dbxOfflineOk = await tryBootReaderOffline(saved, false);
+              if (dbxOfflineOk) return;
+              refreshOfflineResumeCards(saved);
+              showStatus("目前無法連線至 Dropbox（網路未連線），若先前已快取書籍可點選上方「離線開啟已快取書櫃」。", true);
               return;
             }
             clearPersistedSession(null);
@@ -1855,6 +2357,8 @@
           currentSession.entitlementLabel = saved.entitlementLabel || "網頁閱讀終身通行證";
           currentSession.workerToken = saved.workerToken || "";
           currentSession.workerExpiresAt = Number(saved.workerExpiresAt || 0);
+          currentSession.bundleIntegrity = saved.bundleIntegrity || "";
+          currentSession.lastOnlineVerifiedAt = Number(saved.lastOnlineVerifiedAt || 0);
 
           if (currentSession.accessToken && currentSession.accessExpiresAt > Date.now() + 30000) {
             await verifyPassAndBootReader("", true);
@@ -1869,6 +2373,13 @@
               currentSession.accessExpiresAt = odRef.accessExpiresAt;
               savePersistedSession(currentSession);
               await verifyPassAndBootReader("", true);
+              return;
+            }
+            if (odRef && odRef.networkError) {
+              var odOfflineOk = await tryBootReaderOffline(saved, false);
+              if (odOfflineOk) return;
+              refreshOfflineResumeCards(saved);
+              showStatus("目前無法連線至 OneDrive（網路未連線），若先前已快取書籍可點選上方「離線開啟已快取書櫃」。", true);
               return;
             }
             clearPersistedSession(null);
@@ -1891,6 +2402,8 @@
             currentSession.entitlementLabel = saved.entitlementLabel || "網頁閱讀終身通行證";
             currentSession.workerToken = saved.workerToken || "";
             currentSession.workerExpiresAt = Number(saved.workerExpiresAt || 0);
+            currentSession.bundleIntegrity = saved.bundleIntegrity || "";
+            currentSession.lastOnlineVerifiedAt = Number(saved.lastOnlineVerifiedAt || 0);
             await verifyPassAndBootReader("", true);
           } else if (saved.email) {
             updateQuickResumeCard(saved);
@@ -1970,7 +2483,9 @@
       });
 
       document.addEventListener("DOMContentLoaded", function () {
+        registerWebReaderServiceWorker();
         initRememberCheckbox();
+        updatePwaInstallBannerUi();
         captureInviteCodeFromUrl();
         var gisScriptEl = document.getElementById("gisClientScript");
         if (gisScriptEl) {

@@ -1,0 +1,29 @@
+{
+  "id": "./web-reader.html",
+  "name": "讀欣樹雲端閱讀器",
+  "short_name": "讀欣樹閱讀器",
+  "description": "《讀欣樹》跨平台網頁版雲端與離線電子書閱讀器：支援 EPUB、TXT、PDF、CBZ、MOBI、AZW3 離線快取閱讀與雙向雲端同步。",
+  "lang": "zh-Hant",
+  "dir": "ltr",
+  "start_url": "./web-reader.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F3E8",
+  "theme_color": "#194730",
+  "categories": ["books", "education", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
