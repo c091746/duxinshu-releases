@@ -8,7 +8,7 @@
  */
 "use strict";
 
-var SHELL_CACHE = "dxs-wr-shell-v1";
+var SHELL_CACHE = "dxs-wr-shell-v2";
 var CDN_CACHE = "dxs-wr-cdn-v1";
 var AUTH_BUNDLE_CACHE = "dxs-wr-auth-bundle-v1";
 var CANONICAL_BUNDLE_CACHE_URL = "https://duxinshu-license.duxinshu.workers.dev/__offline_cache__/web-reader-bundle-v1";
@@ -17,6 +17,7 @@ var SHELL_RELATIVE_PATHS = [
   "./web-reader.html",
   "./web-reader.webmanifest",
   "./site.css",
+  "./web-reader-cloud-auth.js",
   "./web-reader-gate-client.js",
   "./site-assistant.js",
   "./assets/app-icon.png",
