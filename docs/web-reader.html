@@ -23,6 +23,7 @@
   <style>
     .wr-gate-wrap { max-width: 980px; margin: 0 auto; }
     .wr-invite-banner { display: none; background: #E7F5ED; border: 1.5px solid #9ECDB4; color: #16492F; border-radius: 14px; padding: 14px 18px; margin: 14px 0 4px; font-size: 0.92rem; font-weight: 600; }
+    .wr-account-tip { background: #FFF8E6; border: 1.5px solid #E8C877; color: #5A4310; border-radius: 12px; padding: 11px 16px; margin: 14px 0 0; font-size: 0.9rem; font-weight: 600; line-height: 1.6; }
     .wr-provider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin: 20px 0; }
     body.dwr-reading-active { overflow: hidden !important; }
     body.dwr-reading-active #siteHeader,
@@ -131,6 +132,10 @@
         <input type="checkbox" id="rememberDeviceChk" style="margin-top:3px;accent-color:#1E5E3F;" />
         <span>在這台個人專用裝置記住登入狀態（為保護憑證安全預設關閉，僅暫存於本分頁 <code>sessionStorage</code> 並於關閉分頁時自動清除；<strong>勾選後支援 PWA 桌面 App 斷網離線開書</strong>且 Dropbox／OneDrive 可跨重開免重登，共用電腦請勿勾選）</span>
       </label>
+    </div>
+
+    <div class="wr-account-tip" id="syncAccountTip">
+      💡 請登入<strong>與 App「雲端同步」相同的雲端服務與帳號</strong>（例如 App 用 Dropbox 同步，這裡就選 Dropbox）。網頁版是從您雲端裡的同步紀錄核對買斷資格，不是看 Google Play 購買用的帳號。
     </div>
 
     <div class="wr-provider-grid">
