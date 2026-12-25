@@ -105,7 +105,8 @@
         <br />• Dropbox：<a href="https://www.dropbox.com/account/connected_apps" target="_blank" rel="noopener">Dropbox 已連結的應用程式</a>（刪除 <code>/Apps/DuXinShu</code> 資料夾）
         <br />• Microsoft OneDrive：<a href="https://account.live.com/consent/Manage" target="_blank" rel="noopener">Microsoft 帳號應用程式與服務權限</a>（刪除 <code>/Apps/DuXinShu</code> 資料夾）
       </li>
-      <li><strong>官網授權紀錄查詢或刪除請求</strong>：電子紙獨立版購買者或網頁閱讀器綁定用戶若需查詢、換綁或申請移除授權配對紀錄，可隨時來信聯絡信箱辦理。</li>
+      <li><strong>官網授權紀錄或問題回報紀錄查詢／刪除請求</strong>：電子紙獨立版購買者、網頁閱讀器綁定用戶或曾主動送出障礙排除問題回報之使用者，若需查詢、換綁或申請移除紀錄，可隨時來信聯絡信箱辦理。</li>
+      <li><strong>App 內主動問題回報（僅於使用者點擊送出時傳輸）</strong>：當您主動於 App「設定 → 障礙排除與問題回報」點擊「直接送出回報」時，App 才會經 <code>HTTPS</code> 將脫敏後的版本號、通道、機型、設定參數、書庫數量統計（<strong>不含書名、書檔、筆記內容與雲端帳號／憑證</strong>）、本機最近錯誤與閃退堆疊摘要、您填寫的問題描述與選填回覆信箱傳送至客服支援後台（<code>duxinshu-license.duxinshu.workers.dev</code>）供開發者排查問題，絕不會在背景自動上傳。</li>
     </ul>
 
     <h2>六、兒童隱私保護與政策修訂</h2>
@@ -138,6 +139,7 @@
         <br />• <strong>Official Website Web Cloud Reader</strong> (included free with the one-time Pro lifetime license): When a user signs into <code>web-reader.html</code> with <strong>Google Drive, Dropbox, or Microsoft OneDrive</strong>, the browser transmits a one-time cloud OAuth verification token and synced cryptographic Pro/E-Ink entitlement envelope (or device license / invite code) over <code>HTTPS</code> to our Cloudflare Worker solely to verify the irreversible hash of the user's cloud account and issue a 12-hour session token; the Worker never stores OAuth tokens and never proxies or stores any e-book files, reading progress, or highlight notes (all book files and sync JSON flow 100% directly between the user's browser and their own Google Drive, Dropbox, or Microsoft OneDrive).
       </li>
       <li><strong>Data Deletion &amp; Token Revocation</strong>: Users can delete local/synced books, notes, and attachments inside the app, uninstall the app to erase all local data, sign out in Settings to wipe local tokens, and revoke OAuth permissions anytime via <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google Account Permissions</a>, <a href="https://www.dropbox.com/account/connected_apps" target="_blank" rel="noopener">Dropbox Connected Apps</a>, or <a href="https://account.live.com/consent/Manage" target="_blank" rel="noopener">Microsoft Consent Management</a>.</li>
+      <li><strong>Optional User-Initiated Support &amp; Diagnostics Reports</strong>: Only when a user explicitly opens "Troubleshooting &amp; Report Issue" in Settings and taps "Submit Report" does the app transmit sanitized technical diagnostics (app version, flavor, device model, sync settings, aggregate book counts—never book titles, files, notes, emails, or cloud tokens), recent sanitized error/crash summaries, the user's description, and an optional reply email over <code>HTTPS</code> to our support backend (<code>duxinshu-license.duxinshu.workers.dev</code>) solely to troubleshoot the issue. Nothing is uploaded automatically in the background, and users may email us anytime to request deletion of submitted reports.</li>
       <li><strong>Contact</strong>: Hsin (黃欣) — <a href="mailto:kashiwaforyt@gmail.com">kashiwaforyt@gmail.com</a>.</li>
     </ul>
 
